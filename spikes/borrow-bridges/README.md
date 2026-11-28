@@ -5,6 +5,14 @@ a spike before settling the proposed borrowed-lookup API. This records results
 and recommendations; it adopts no new language semantics or trusted facts.
 Nothing outside this spike may depend on its implementation.
 
+**Subsequent owner decision, 28 November 2026:** the
+[borrowed lookup design](../../design/borrowed-lookup.md) replaces this spike's
+separate `borrow_verified` and forwarding-provider architecture with refinement
+evidence on the actual native `Borrow` implementation. It retains the projection,
+validity, equivalence, hash and full-order obligations, deriving tree equivalence
+from the order bridge. The tests and source below are historical experiments;
+they do not implement the new certificate registry or the `EqOf` library.
+
 ## Result
 
 The proposed projection/equivalence/hash/order architecture survives these

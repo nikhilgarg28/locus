@@ -1,0 +1,50 @@
+pub trait Source {
+    fn read(&mut self) -> u32;
+}
+
+pub trait SmallSource refines Source {
+    fn read(&mut self) -> (n: u32) # { small: @(n < 4) };
+}
+
+pub trait Reader {
+    fn read_one<S: Source>(&self, s: &mut S) -> u32;
+}
+
+// NEW proposal: stronger generic evidence in the proof interface only.
+pub trait SmallReader refines Reader {
+    fn read_one<S: SmallSource>(&self, s: &mut S)
+        -> (n: u32) # { small: @(n < 4) };
+}
+
+pub struct Relay;
+impl SmallReader for Relay {
+    fn read_one<S: SmallSource>(&self, s: &mut S)
+        -> (n: u32) # { small: @(n < 4) }
+    {
+        // The selected native callee is Source::read in both checks.
+        // Only the refined context receives the conditional result fact.
+        let n = s.read();
+        n # { small: _ }
+    }
+}
+
+fn native<R: Reader, S: Source>(r: &R, s: &mut S) -> u32 {
+    <R as Reader>::read_one(r, s)
+}
+
+fn certified<R: SmallReader, S: SmallSource>(r: &R, s: &mut S)
+    -> (n: u32) # { small: @(n < 4) }
+{
+    let n # { small: p } = <R as SmallReader>::read_one(r, s);
+    n # { small: p }
+}
+
+fn explicitly_base<R: SmallReader, S: SmallSource>(r: &R, s: &mut S) -> u32 {
+    // Explicit base selection does not export the small-result proof.
+    <R as Reader>::read_one(r, s)
+}
+
+fn ordinary_source<R: SmallReader, S: Source>(r: &R, s: &mut S) -> u32 {
+    // The refined method is inapplicable, despite R's stronger bound.
+    <R as Reader>::read_one(r, s)
+}

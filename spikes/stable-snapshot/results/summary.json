@@ -1,0 +1,59 @@
+{
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "cases": [
+    {
+      "case": "naive_recursive",
+      "expected": "E0275",
+      "errors": [
+        "E0275"
+      ],
+      "compile_exit": 1,
+      "run_exit": null,
+      "passed": true
+    },
+    {
+      "case": "naive_unstable_concrete",
+      "expected": "E0277",
+      "errors": [
+        "E0277"
+      ],
+      "compile_exit": 1,
+      "run_exit": null,
+      "passed": true
+    },
+    {
+      "case": "normalized_recursive",
+      "expected": "compile and run",
+      "errors": [],
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    },
+    {
+      "case": "normalized_unstable_leaf",
+      "expected": "E0277",
+      "errors": [
+        "E0277"
+      ],
+      "compile_exit": 1,
+      "run_exit": null,
+      "passed": true
+    },
+    {
+      "case": "omit_impossible_impl",
+      "expected": "compile and run",
+      "errors": [],
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    },
+    {
+      "case": "barrier_without_payload_bound",
+      "expected": "compile and run",
+      "errors": [],
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    }
+  ]
+}

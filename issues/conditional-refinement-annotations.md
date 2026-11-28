@@ -1,0 +1,63 @@
+# Named conditional evidence and refinement-only annotations
+
+- **Kind:** design
+- **Status:** open
+- **Blocks:** general verified collection hashing after the first conditional-evidence milestone
+- **Rules:** `runtime.loops`, `runtime.proofs.assigned`, `traits.evidence`, `traits.bounds`, `contracts.invariants.observed`
+
+## Scope
+
+The owner approved the [native-validity rule and first milestone](../design/meta-results-and-refinement.md#conditional-evidence-and-native-validity).
+The first milestone allows anonymous conditional facts in refined meta-result
+proofs, but not named conditional meta bindings or refinement-only internal
+annotations. This issue is the required next design milestone, not a later
+backlog item. It does not reopen native validity or authorize new trust.
+
+Support names for conditional proofs and logical witnesses, and internal proof
+annotations including loop invariants, in their applicable verification view.
+The native checking skeleton omits those unavailable entries without omitting
+runtime effects. Conditional evidence must never justify a native precondition,
+sealed construction, ownership obligation or proof-dependent runtime path.
+
+## Questions to answer
+
+- Choose [annotation selection](conditional-refinement-annotation-selection.md):
+  explicit marking, classification by well-formedness under each view, or a
+  combination, with predictable diagnostics.
+- Specify dependency and scope for named witnesses and proofs, assignment,
+  branches, joins, reborrows and invalidation. Preserve unconditional meta
+  bindings and facts shared with native checking.
+- Check invariant initialization, preservation, `continue`, `break` and all
+  normal exits in the applicable view. Every ancestor contract still has its
+  own obligation under its own assumptions.
+- Preserve native call identities and evaluation, including effectful calls
+  that produce an erased proof. Specify the actual certificate/VC construction;
+  manually routing formulas in a harness is not an implementation.
+
+## Acceptance workload
+
+[Linked-list hashing](../litmus/conditional-refinement/linked-list-hash.open.lc)
+must verify the actual non-contiguous traversal in Locus. Its invariant relates
+the current state and remaining suffix to the entry state and full trace.
+Verify the loop and any traversal helpers; assuming a whole-traversal helper
+contract is insufficient. Proved sequence/run lemmas are ordinary dependencies.
+The example is open and uncompiled; it uses the proposed hashing vocabulary
+without adopting that independent library contract choice.
+
+Include positive cases for named conditional proof and witness bindings,
+unconditional helper facts, and all loop edges. Include negative cases where
+a conditional binding or invariant is used to discharge a native obligation,
+where an old-state fact is reused after invalidating mutation, and where only
+the strongest contract is checked. Compare actual runtime resolutions too.
+
+Do not claim general verified collection hashing until this workload is checked
+with the required library proofs and the relevant hashing contracts settled.
+
+## Log
+
+### 2026-11-28, owner decision on PR #27
+
+Created as the explicitly required follow-up to option 1. The owner approved
+named conditional bindings and view-specific annotations as the next milestone,
+with a linked-list traversal acceptance test. Syntax remains open. This issue
+is scheduled by dependency, not assigned a calendar deadline.

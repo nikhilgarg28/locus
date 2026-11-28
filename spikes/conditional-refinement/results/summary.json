@@ -1,0 +1,18 @@
+{
+  "rust_tests_per_profile": 13,
+  "profiles": [
+    "debug",
+    "optimized"
+  ],
+  "compile_run_cases": 4,
+  "expected_compiler_rejections": 7,
+  "call_target_comparisons": 7,
+  "logic_evidence": "Hand-written event-order countermodel; no compiler verification",
+  "illustrations": {
+    "smt_queries": 29,
+    "policy_examples": 14,
+    "context_separation_encoded_not_tested": true
+  },
+  "locus_programs_compiled": 0,
+  "all_passed": true
+}

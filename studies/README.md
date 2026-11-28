@@ -9,6 +9,8 @@ are independent experiments, not implementations used by these Locus modules.
   native and wrapped collections, ownership/interior-state interfaces and clients.
 - [Mutable-loan study](mutable-loans/README.md): the worked invariant-preserving
   native Vec acquisition and its support interface.
+- [Conditional-refinement study](conditional-refinement/README.md): generic
+  contract views, native Hash/Hasher signatures and candidate rejection cases.
 
 Each directory has a Cargo manifest with a `.lc` library root, following the
 intended crate shape. The compiler and required library support do not exist yet;

@@ -3,7 +3,8 @@ from pathlib import Path
 import re,tomllib
 root=Path(__file__).resolve().parent
 count=0
-for crate in ('stdlib','mutable-loans'):
+crates=('stdlib','mutable-loans','conditional-refinement')
+for crate in crates:
     directory=root/crate
     data=tomllib.loads((directory/'Cargo.toml').read_text())
     lib=directory/data['lib']['path']
@@ -18,4 +19,4 @@ for crate in ('stdlib','mutable-loans'):
     for target in data.get('bin',[]):
         assert (directory/target['path']).is_file(),target
     count+=len(modules)
-print(f'2 future crate layouts; {count} declared modules; no Locus compilation performed')
+print(f'{len(crates)} future crate layouts; {count} declared modules; no Locus compilation performed')

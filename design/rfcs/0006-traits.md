@@ -15,6 +15,33 @@ tracks the required RFC, specification, lowering and litmus work, including the
 remaining integration gates. Publishing the design note does not change this
 RFC's status or any existing rule or decided example.
 
+**Conditional-evidence decision, 28 November 2026:** the owner adopted
+[native validity plus conditional certificates](../meta-results-and-refinement.md#conditional-evidence-and-native-validity)
+for methods and hand-written generic implementations, extending the earlier
+derive-only case. First-milestone refined annotations are limited to meta
+results, without named conditional bindings. The required
+[annotation milestone](../../issues/conditional-refinement-annotations.md)
+remains open, with a linked-list hashing acceptance workload. This records the
+decision for reconciliation; it does not mark this draft accepted.
+
+**I08b decision, 28 November 2026:** [borrowed lookup and equality policies](../borrowed-lookup.md)
+records the owner-approved `Borrow` refinement and separate compatibility laws,
+`PartialEq::equiv`/`EqOf<T>`, and the optional checked lawful-extension helper.
+Additional logical evidence bounds may appear on refinement trait parameters
+when their runtime projection remains the base trait's. The
+[reconciliation and certificate issue](../../issues/borrowed-lookup-certificates.md)
+tracks the identity certificate as the first test and preserves the remaining
+lowering, library and stability obligations.
+
+**Stability decision, 28 November 2026:** the owner approved
+[StableSnapshot](../stable-snapshots.md), derived from capture recipes and
+required on certified collection operations for keys, queries and builders
+where needed. It adds no bound to the ordinary runtime container declaration.
+[Implementation and normative reconciliation](../../issues/stable-snapshot-implementation.md)
+remain open. The separate [model-default capture mismatch](../../issues/model-capture-and-trait-observations.md)
+is recorded explicitly; this notice changes neither capture policy nor the
+observation domain of an existing trait.
+
 ## Summary
 
 There is one set of traits, and it is Rust's. A trait is implemented for a runtime type or for a logical type, `Logical` is one bound among others, and rustc does all of the resolution: Locus has no resolver. A trait may also hold logic functions, logical associated types, and proofs in the signatures of its methods, and Locus checks what rustc cannot see. In the core, a bound is a parameter: a record of evidence for the implementation that rustc selected. Whether a member is a logic function is part of its declaration in the trait. A program gives a logical type only traits with no method that runs, so a specification and the code that meets it are two traits, one a supertrait of the other. In runtime code an operator always means what it means in Rust, and tells Locus nothing on a type of the program's own; in logical code it is built in on `Int`, `Nat`, and `Bool`, and otherwise a logic function of a trait of Locus's library. The conversion of a `Bool` to a proposition becomes one bound. A law that the standard library documents and cannot check is a trait of Locus's own beside the standard one, such as `CloneEq`, and the fact comes from that trait's method, called by name.

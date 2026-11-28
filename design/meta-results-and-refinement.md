@@ -104,7 +104,7 @@ Operators use their designated Locus refinement as the static contract view when
 
 `trait R: Supers refines B` declares a stronger interface to the runtime implementation of `B`. `R` implies `B`, may add logical members and laws, and may add meta results to methods. A law is an ordinary logic function returning a proof. Refinement adds no runtime method, parameter or precondition.
 
-Every listed method matches the base method's runtime receiver, parameters, result, generics, lifetimes and where clauses. Associated runtime types, constants and their constraints are preserved. Logical supertraits provide evidence, while the runtime projection of the supertrait requirements remains compatible with the base trait. Only strengthened methods are redeclared; unlisted methods keep their inherited contracts, including defaults. A new native provided method acquires no guarantee automatically.
+Every listed method matches the base method's runtime receiver, parameters, result, generics and lifetimes. Its bounds and where clauses have the same runtime projection; conditional refinement may require additional logical evidence as described below. Associated runtime types, constants and their runtime constraints are preserved. Logical supertraits provide evidence, while the runtime projection of the supertrait requirements remains compatible with the base trait. Only strengthened methods are redeclared; unlisted methods keep their inherited contracts, including defaults. A new native provided method acquires no guarantee automatically.
 
 ```locus
 trait Measure {
@@ -133,11 +133,101 @@ Rust checks orphan rules and overlap for generated implementations. Ownership of
 
 An existing or foreign implementation can receive a checked certificate derived from an available verified contract. Independently instrumenting an existing body with additional proof annotations remains deferred. When no sufficient verified contract is available, an explicitly trusted adapter may state the correspondence and is listed in the trust report. Foreign ownership by itself is neither a proof nor a reason to require trust.
 
+## Conditional evidence and native validity
+
+**Owner decision, 28 November 2026:** conditional evidence is supported for
+method parameters and implementation parameters, including hand-written
+implementations. This extends the earlier conditional-derive case. One native
+implementation serves all eligible native callers; stronger bounds determine
+when its additional certificates are available, never which runtime body runs.
+
+For example, a `Reader` method accepts `S: Source`, while its `SmallReader`
+refinement offers a stronger result under `S: SmallSource`. At implementation
+level, `Wrapper<T>` may implement ordinary Rust `PartialEq` when
+`T: std::PartialEq`, with certification of that same implementation available
+when `T` also has the required Locus comparison evidence. The checking skeleton
+may have stronger bounds; the generated Rust implementation must retain the
+base bounds. The exact source spelling of implementation-level certificate
+conditions remains part of reconciliation, not an extra runtime implementation.
+
+The permanent rule has two checks:
+
+1. **Native validity:** check the body under the original native bounds. Every
+   runtime precondition, invariant-bearing construction, resource obligation
+   and proof-dependent runtime path must be justified there. Unconditional
+   verified helper contracts and ordinary control-flow facts remain available.
+2. **Refined guarantees:** under the applicable stronger bounds, prove the
+   additional results. Each exposed ancestor's contract is established under
+   its own assumptions; success under the strongest assumptions does not prove
+   a weaker interface's guarantee. Conditional facts cannot rescue a failed
+   native obligation.
+
+The refined check can reuse facts established by native checking at the
+corresponding program point, with the same scope, captured versions and framing.
+This includes ordinary loop invariants. It does not retain invalidated facts or
+assume downstream results before their dependencies are established. There is
+no need to prove a native runtime obligation again with stronger assumptions.
+Free functions keep their declared bounds: a function genuinely requiring
+`SmallSource` has no invented `Source` view.
+
+### First milestone
+
+Refinement-only proof annotations are initially limited to meta results.
+Conditional call facts enter the refined context anonymously. For a call whose
+native view has no `small` result, the following distinction applies:
+
+```locus
+// Inside a refined method that also serves a weaker Source interface:
+let n = source.read();
+n # { small: _ }                    // supported: refined result proof
+
+// Initial limitation: not a binding available in the native view.
+let n # { small: p } = source.read();
+```
+
+The second form is not supported in the first milestone. This is a restriction
+on explicit bindings of conditional meta entries, not a soundness requirement
+that proof names can never be supported. Unconditional meta entries can still
+be named. Refined-only logical witnesses, local proof bindings and loop
+annotations need the follow-up's context-aware elaboration. A diagnostic names
+the weaker view and explains that its contract has no such entry.
+
+The native and refined typing skeletons must resolve runtime operations to the
+same implementations with corresponding substitutions and adjustments. The
+initial lowering compares resolutions and rejects a mismatch, requesting source
+qualification. Logical stubs have no method receivers. Automatically resolving
+then rewriting qualified calls is a separate compiler design, not assumed by
+textual lowering. Public Rust marker implementations are not certificates;
+checked registration remains necessary.
+
+### Required next milestone
+
+[Refinement-only annotations](../issues/conditional-refinement-annotations.md)
+is open design work, required before claiming general verified collection
+hashing. It adds named conditional bindings and internal proof annotations,
+including loop invariants, without changing the native-validity rule. The
+[annotation selection decision](../issues/conditional-refinement-annotation-selection.md)
+keeps explicit marking versus classification by well-formedness open.
+
+The acceptance workload is an actual linked-list hashing traversal in Locus,
+with a refined invariant relating the current hasher state to the processed
+prefix or remaining suffix. It must verify the loop and its helpers, including
+initialization, preservation and exits. A call to a library helper that merely
+assumes the whole desired traversal contract does not close the milestone.
+Ordinary proved sequence lemmas are allowed. The
+[open example](../litmus/conditional-refinement/linked-list-hash.open.lc)
+records the body and required invariant without adopting annotation syntax.
+
+These decisions change no snapshot policy or trust entry. In particular, they
+do not by themselves settle the separate I04 state-effect versus exact-emission
+contract choice. RFC/specification reconciliation and actual Locus checking
+remain necessary; the Rust spike validates selected encoding shapes only.
+
 ## Logical relations and standard traits
 
 Logical-only traits remain ordinary named traits. User-defined implementations for logical types contain only logical members; language-provided marker implementations retain their existing exceptions. `===` is non-overridable logical sameness. Logical `==` selects the domain type's `PartialEquiv` implementation. `PartialEquiv<Domain = Self>` and `Equiv<Domain = Self>` also serve as mathematical collection policies; a policy does not redirect the domain type's global `==`.
 
-A runtime comparison refinement specifies how the result of the actual Rust comparison relates to a chosen logical relation over observations. That relation can be declared as a logical member or connected explicitly to a library policy. It is not automatically the canonical equality of `Snap<Self>`. Heterogeneous comparison must state the required relationships between operand types rather than treating a policy's domain parameter as Rust's `Rhs` parameter.
+A runtime comparison refinement specifies how the result of the actual Rust comparison relates to a chosen logical relation over observations. The owner-approved [borrowed lookup and equality policy design](borrowed-lookup.md) fixes the homogeneous interface: `PartialEq::equiv` with symmetry/transitivity on all snapshots, `Eq` adding reflexivity of the same relation, and the ordinary logical policy `EqOf<T>` delegating to that designated certificate. The relation can delegate to another library policy; it is not automatically the canonical equality of `Snap<Self>`. Heterogeneous comparison must state the required relationships between operand types rather than treating a policy's domain parameter as Rust's `Rhs` parameter.
 
 | Runtime interface | Logical guarantee |
 |---|---|
@@ -154,11 +244,30 @@ The integration with refinement is open. The runtime signature remains `fn hash<
 
 A model-preserving clone contract uses `===` on models. It need not preserve allocation identity, capacity, representation, or runtime `PartialEq`. Logical policies, snapshot construction and the choice of default capture remain governed by their own specifications; meta results do not choose a new capture policy.
 
+Borrowed lookup uses a refinement of the actual `Borrow<Q>` method plus separate
+`BorrowEquiv`, `BorrowHash` and `BorrowOrd` laws. Standard-shaped runtime maps
+use `EqOf<K>`; query policy `EqOf<Q>` comes from the query's designated comparison.
+Hash lookup needs borrowed equivalence and hash compatibility. Tree lookup needs
+full borrowed order compatibility, deriving equivalence through the certified
+order/equality bridges. Logical `Map`/`Set` retain their existing policy choice.
+The optional lawful-extension helper, all-snapshots laws, certificate inventory,
+key stability boundary and first identity-certificate test are in the
+[canonical borrowing note](borrowed-lookup.md). The old separate verified
+borrowing method and forwarding provider are superseded by this direction.
+
+Certified collection operations also use the approved
+[StableSnapshot property](stable-snapshots.md) for keys, query types and builders
+where needed. These logical prerequisites do not strengthen the native
+projection or the runtime container declaration. Structural derivation and
+collection framing remain implementation obligations. The later model-default
+direction is tracked in the [capture reconciliation](../issues/model-capture-and-trait-observations.md);
+this note's snapshot contracts do not resolve that mismatch.
+
 ## Files and derived implementations
 
 Locus files import the library's refinements under familiar names. Rust files retain Rust's prelude and runtime meaning. An explicit ordinary Rust trait bound requests only that ordinary interface. A refinement bound requests its checked evidence. Runtime operators and calls always execute the implementation Rust resolves.
 
-A builtin derive can supply refinement evidence when the required field evidence is available and the generated implementation is verified. For a generic type, the native implementation may exist under ordinary Rust bounds while its certificate exists only under stronger logical bounds. There is still one native implementation. Lowering never weakens the requirements of an arbitrary verified body simply to widen its export.
+A builtin derive can supply refinement evidence when the required field evidence is available and the generated implementation is verified. For a generic type, the native implementation may exist under ordinary Rust bounds while its certificate exists only under stronger logical bounds. The same conditional-evidence mechanism applies to hand-written implementations under the native-validity rule above. There is still one native implementation. This is explicit verification of a native projection, not silently weakening the requirements of an arbitrary verified body to widen its export.
 
 Recursive derives must satisfy the existing logical termination and evidence rules. Private fields are not made public by deriving; clients use exported logical interfaces and laws within their visibility rules. Running a verified method inside ordinary Rust does not verify the surrounding Rust algorithm or supply a contract for a standard collection; those still require their own specification.
 
@@ -174,7 +283,7 @@ In a Locus build, verified clients use the full contracts and evidence. In Rust 
 | No exposed logical ordinary results | An ordinary result cannot expose a proof, logical value or container of them. |
 | Meta results may be discarded | An otherwise eligible function exports its ordinary Rust signature. Its callers receive no meta evidence. |
 | Sealed types may cross | Rust may hold, move, store, drop and use eligible methods of a sealed value. Proof fields and fields their propositions constrain remain inaccessible. |
-| No required Locus bounds in public exports | Generic functions and implementations requiring refinement, law, Snapshot or View evidence remain Locus-only. Such bounds are never silently erased or weakened. |
+| No required Locus bounds in public exports | Generic functions and implementations whose runtime validity requires refinement, law, Snapshot or View evidence remain Locus-only. A separately checked native projection of a conditional implementation may export under its original Rust bounds; its certificate does not export. No bound is silently weakened. |
 | Refinement evidence stays in Locus | Rust receives eligible native implementations, not publicly implementable certificates or proof constructors. |
 | Callback obligations remain protected | An eligible output-only meta contract can be forgotten for an ordinary runtime callback view. An arbitrary Rust callback cannot be treated as satisfying it. |
 
@@ -188,4 +297,4 @@ Forgetting a contract preserves the runtime operation and its inputs. It can dis
 
 The initial supported projections are refinement to an ancestor and forgetting an eligible meta result for a plain runtime view. General subtyping through callbacks, mutable containers and arbitrary dependent result records is deferred. Trait objects with logical refinement evidence are deferred until their hidden implementation, snapshot and certificate representation is established; Rust upcasting alone does not establish it. Existing Rust dyn-compatibility requirements still apply.
 
-The remaining implementation gates are the encoding and registration syntax for certificates derived from existing contracts; cross-crate evidence identity and conditional derives; complete source lookup for contract views; elaboration of dependent named and positional results and their assignment to mutable locals; and obligations on exits introduced by `?` and macros. Independently proving an additional sibling contract from an existing body requires a separate source form and checking rules. Hash sink acquisition, invocation trace identity and the native method's meta contract are open integration work. Meta results on logic functions, combined implementation blocks for a trait and its logical supertraits, and protocols beyond the existing returned-loan rules remain outside the initial scope. None of these gates authorizes dropping a proof obligation or assuming a missing certificate.
+The remaining implementation gates are the encoding and registration syntax for certificates derived from existing contracts; cross-crate evidence identity and conditional implementations; complete source lookup for contract views; elaboration of dependent named and positional results and their assignment to mutable locals; and obligations on exits introduced by `?` and macros. Independently proving an additional sibling contract from an existing body requires a separate source form and checking rules. Hash sink acquisition, invocation trace identity and the native method's meta contract are open integration work. Meta results on logic functions, combined implementation blocks for a trait and its logical supertraits, and protocols beyond the existing returned-loan rules remain outside the initial scope. None of these gates authorizes dropping a proof obligation or assuming a missing certificate.

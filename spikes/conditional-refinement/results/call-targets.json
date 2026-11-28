@@ -1,0 +1,74 @@
+[
+  {
+    "case": "drift",
+    "native": [
+      "<T as BorrowGo>::go"
+    ],
+    "refined": [
+      "<T as ValueGo>::go"
+    ],
+    "comparison": "REJECT"
+  },
+  {
+    "case": "pinned",
+    "native": [
+      "<T as BorrowGo>::go"
+    ],
+    "refined": [
+      "<T as BorrowGo>::go"
+    ],
+    "comparison": "MATCH"
+  },
+  {
+    "case": "logical_receiver",
+    "native": [
+      "<T as BorrowGo>::go"
+    ],
+    "refined": [
+      "<T as LogicalReceiverStub>::go"
+    ],
+    "comparison": "REJECT"
+  },
+  {
+    "case": "logical_no_receiver",
+    "native": [
+      "<T as BorrowGo>::go"
+    ],
+    "refined": [
+      "<T as BorrowGo>::go"
+    ],
+    "comparison": "MATCH"
+  },
+  {
+    "case": "relay",
+    "native": [
+      "<S as Source>::read"
+    ],
+    "refined": [
+      "<S as Source>::read"
+    ],
+    "comparison": "MATCH"
+  },
+  {
+    "case": "key",
+    "native": [
+      "<H as std::hash::Hasher>::write_u32",
+      "<H as std::hash::Hasher>::write_u8"
+    ],
+    "refined": [
+      "<H as std::hash::Hasher>::write_u32",
+      "<H as std::hash::Hasher>::write_u8"
+    ],
+    "comparison": "MATCH"
+  },
+  {
+    "case": "wrapper",
+    "native": [
+      "<T as PartialEq>::eq"
+    ],
+    "refined": [
+      "<T as PartialEq>::eq"
+    ],
+    "comparison": "MATCH"
+  }
+]
