@@ -10,7 +10,9 @@
 records the owner-adopted I04 architecture. This issue retains the later work;
 it does not reopen the trace/sink/adapter decision or claim an implementation.
 
-- **Borrowed lookup (I08).** For the actual `Borrow<Q>` implementation, connect
+- **Borrowed lookup (I08).** The [owner-approved design](../design/borrowed-lookup.md)
+  and [open certificate work](borrowed-lookup-certificates.md) now replace the
+  earlier provider/twin-method direction. For the actual `Borrow<Q>` implementation, connect
   the returned reference to the specified projection, prove agreement of the
   selected equalities, and prove equal key/query traces on the table's actual
   routes. `String`/`str` is the first case. A fieldwise-hashed newtype does not
@@ -54,3 +56,12 @@ Created while recording the owner's request to adopt the restricted hashing
 architecture and update its RFC and PR. The deferred capabilities above were
 explicitly retained so that implementing the first stage does not silently
 certify standard batching, arbitrary Borrow bodies, or arbitrary hashers.
+
+### 2026-11-28, I08b refinement architecture adopted
+
+The owner approved the native Borrow refinement and independent compatibility
+laws, with canonical EqOf policies for standard-shaped runtime collections.
+Borrowing certificate work is now tracked as open in its own issue, starting
+with core's existing identity implementation. The remaining batch/container,
+hasher and recovery work here retains its status; no standard implementation
+or adapter is certified merely by this design record.

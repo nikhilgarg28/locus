@@ -227,7 +227,7 @@ remain necessary; the Rust spike validates selected encoding shapes only.
 
 Logical-only traits remain ordinary named traits. User-defined implementations for logical types contain only logical members; language-provided marker implementations retain their existing exceptions. `===` is non-overridable logical sameness. Logical `==` selects the domain type's `PartialEquiv` implementation. `PartialEquiv<Domain = Self>` and `Equiv<Domain = Self>` also serve as mathematical collection policies; a policy does not redirect the domain type's global `==`.
 
-A runtime comparison refinement specifies how the result of the actual Rust comparison relates to a chosen logical relation over observations. That relation can be declared as a logical member or connected explicitly to a library policy. It is not automatically the canonical equality of `Snap<Self>`. Heterogeneous comparison must state the required relationships between operand types rather than treating a policy's domain parameter as Rust's `Rhs` parameter.
+A runtime comparison refinement specifies how the result of the actual Rust comparison relates to a chosen logical relation over observations. The owner-approved [borrowed lookup and equality policy design](borrowed-lookup.md) fixes the homogeneous interface: `PartialEq::equiv` with symmetry/transitivity on all snapshots, `Eq` adding reflexivity of the same relation, and the ordinary logical policy `EqOf<T>` delegating to that designated certificate. The relation can delegate to another library policy; it is not automatically the canonical equality of `Snap<Self>`. Heterogeneous comparison must state the required relationships between operand types rather than treating a policy's domain parameter as Rust's `Rhs` parameter.
 
 | Runtime interface | Logical guarantee |
 |---|---|
@@ -243,6 +243,17 @@ Hashing retains the write-only sink and designated-adapter architecture: unrestr
 The integration with refinement is open. The runtime signature remains `fn hash<H: Hasher>(&self, state: &mut H)`: it cannot replace `state` with a sink. The library/compiler protocol must specify how a body obtains a controlled sink over `state`, how the resulting trace is connected to that invocation, and how its meta result certifies the actual writes. A log maintained by defined call semantics is a possible design requiring its own event and framing rules; it is distinct from a freely assignable ghost log. No log-maintenance mechanism or sink-construction API is established by this document.
 
 A model-preserving clone contract uses `===` on models. It need not preserve allocation identity, capacity, representation, or runtime `PartialEq`. Logical policies, snapshot construction and the choice of default capture remain governed by their own specifications; meta results do not choose a new capture policy.
+
+Borrowed lookup uses a refinement of the actual `Borrow<Q>` method plus separate
+`BorrowEquiv`, `BorrowHash` and `BorrowOrd` laws. Standard-shaped runtime maps
+use `EqOf<K>`; query policy `EqOf<Q>` comes from the query's designated comparison.
+Hash lookup needs borrowed equivalence and hash compatibility. Tree lookup needs
+full borrowed order compatibility, deriving equivalence through the certified
+order/equality bridges. Logical `Map`/`Set` retain their existing policy choice.
+The optional lawful-extension helper, all-snapshots laws, certificate inventory,
+key stability boundary and first identity-certificate test are in the
+[canonical borrowing note](borrowed-lookup.md). The old separate verified
+borrowing method and forwarding provider are superseded by this direction.
 
 ## Files and derived implementations
 

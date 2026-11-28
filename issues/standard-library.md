@@ -7,6 +7,11 @@
 
 ## Question
 
+The owner-approved [borrowed lookup and equality policy design](../design/borrowed-lookup.md)
+now settles the I08b architecture. Its [open implementation issue](borrowed-lookup-certificates.md)
+tracks the identity certificate, library inventory, optional equality-extension
+lemmas and remaining stability/reconciliation work.
+
 What Locus's library provides on top of the language core in RFC 0002 (`design/rfcs/0002-logical-layer.md`). RFC 0002's decisions 80 to 83 settle how it reaches Rust's standard library: through types of its own, named by an explicit import, whose contracts are in their signatures and are assumed with `unsafe assume!` until they are verified. Decisions 113 to 118 say what a collection among them is: a struct that keeps its contents in a logical field, with contracts that speak of the elements' snapshots. What the library holds is below. The list remains proposed except for the decisions cited here and in the log. I06 adopts ordinary inductive `Seq`/`Maybe`; the partial I07b decision adopts logical `Set<K>` and `Map<K,V>::keys() -> Set<K>`, with representation and proofs retained in [finite-map-set-representation](finite-map-set-representation.md).
 
 ### 1. Logical types
@@ -411,3 +416,13 @@ representative. Enriching existing logical contents is one route, without a
 mandated extra field or new ghost-restoration protocol. The record adds no
 trusted observer axiom or compiler rule. Actual Eq/Hash/Ord/Borrow compatibility
 and the final observer/method contracts remain I08b/library work.
+
+### 2026-11-28, owner approves I08b borrowing design
+
+The owner agreed with snapshot adequacy, the domain qualification and the
+optional extension helper, and approved recording one Borrow refinement plus
+separate compatibility laws. Standard-shaped runtime collections use EqOf<K>;
+logical collections retain their policy parameters. Equality laws hold over
+all snapshots. Core's existing Borrow<T> for T certificate is the first test,
+with no duplicate runtime blanket implementation. The linked design issue
+keeps registry, library proofs, snapshot support and key stability work open.

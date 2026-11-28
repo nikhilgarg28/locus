@@ -24,6 +24,14 @@ by a linked-list hashing loop. This settles that general trait-system gate;
 the separate I04 state-effect/emission contract migration remains reconciliation
 work and is not silently selected by this decision.
 
+**I08b decision, 28 November 2026:** [borrowed lookup and equality policies](../borrowed-lookup.md)
+replaces the old `borrow_verified`/forwarding-provider direction with a
+certificate on the actual `Borrow` method. Hash lookup uses `BorrowEquiv` and
+`BorrowHash`; tree lookup uses `BorrowOrd`, deriving the equivalence law.
+Standard-shaped runtime collections use `EqOf<K>`. This direction is approved;
+the [certificate and reconciliation work](../../issues/borrowed-lookup-certificates.md)
+remains open and does not add a trusted identity blanket or another native impl.
+
 ## Summary
 
 **Draft proposal, with an adopted hashing decision.** Checked traits may contain nested `impl` blocks that supply ordinary trait implementations. These are per-implementation templates, not blanket impls. Locus generates and verifies the bodies; rustc retains ownership, overlap and trait-selection rules. The initial library connects equality, cloning and ordering to Rust traits. Hashing uses a checked emitter and a logical trace, retaining Rust's unrestricted `Hash::hash<H: Hasher>` signature.

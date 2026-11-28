@@ -27,7 +27,7 @@ Keep the existing issue histories and decisions. Reconciliation must identify ea
 ## Open integration gates
 
 - **I04, hashing through the native signature.** Keep `Hash::hash<H: Hasher>(&self, state: &mut H)`. Specify how its body obtains the controlled sink, how the trace identifies that invocation, and how the meta result certifies actual writes. A freely assignable ghost log is not evidence of emission. Preserve shared events, designated leaf and builder trust entries, the failure restriction, and the separation of trace emission from `EquivHash`. No sink-acquisition API or new trust entry is adopted by the note.
-- **I08b, borrowed lookup certificates.** Adapt the parked `Borrow` certificate design and spike to refinement evidence. The actual returned borrow must be connected to the intended observation, the selected equality must agree with the borrowed type's equality, and hashing must emit equal traces. Keep all three obligations; fieldwise hashing alone establishes only the trace relationship.
+- **I08b, borrowed lookup certificates.** The owner approved the [borrowing design](../design/borrowed-lookup.md): one native `Borrow` refinement, separate `BorrowEquiv`/`BorrowHash`/`BorrowOrd` laws, designated `PartialEq::equiv` and `EqOf<T>`, and the optional lawful extension. Hash lookup needs the first two compatibility laws; tree lookup derives equivalence from full order compatibility. [Certificate work](borrowed-lookup-certificates.md) starts with core's existing identity implementation, then the recorded inventory. Full normative migration, snapshot support, policy lowering and key stability remain required; fieldwise hashing alone never certifies an arbitrary borrow.
 - **Additional certificates.** The initial mechanism derives a sibling certificate from an existing verified contract, using captured inputs, the actual result and existing meta results. Settle its registration syntax and verify non-circular dependency checking. Independently attaching another proof annotation to an existing body remains deferred, as do duplicate runtime bodies.
 - **Conditional evidence and lookup.** The owner adopted the [native-validity rule and first milestone](../design/meta-results-and-refinement.md#conditional-evidence-and-native-validity), covering method and implementation conditions including hand-written bodies. Reconcile it into RFCs/rules, validate generic and recursive derives, evidence for complete trait references, comparable and incomparable source-level views, and designated operator views. Monomorphization must not add hidden stronger facts. The required [annotation follow-up](conditional-refinement-annotations.md) is open, with named conditional bindings and a real linked-list hashing loop as acceptance work.
 - **Dependent elaboration.** Validate hidden witnesses, named and positional assignment, ancestor projection and implicit exits from `?` or macros. An unsupported exit must be rewritten explicitly, not exempted from a contract.
@@ -77,3 +77,12 @@ framing. The canonical note now records the permanent rule and initial limits.
 The required annotation follow-up and its selection decision are open, with a
 linked-list traversal example. RFC/spec reconciliation and the independent
 hashing contract migration remain outstanding.
+
+### 2026-11-28, owner approves borrowing and canonical equality policies
+
+Recorded the I08b refinement architecture, all-snapshots equality laws, `EqOf`
+defaults for ordinary runtime collections, and optional lawful extension in a
+linked canonical note. The identity certificate is the first implementation
+test. The current named-condition rule already supplies logical branch proofs;
+no new `if` rule was required. Actual certificate registration, checked helper
+lemmas and RFC/spec migration remain under the linked design issue.
