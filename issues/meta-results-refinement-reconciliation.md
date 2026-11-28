@@ -33,7 +33,7 @@ Keep the existing issue histories and decisions. Reconciliation must identify ea
 - **Dependent elaboration.** Validate hidden witnesses, named and positional assignment, ancestor projection and implicit exits from `?` or macros. An unsupported exit must be rewritten explicitly, not exempted from a contract.
 - **Deferred scope.** General dependent contract subtyping, refinement evidence on trait objects, meta results on logic functions, combined implementation blocks and protocols beyond the existing returned-loan rules remain outside the initial design.
 
-The permission-core issue and the default-capture decision remain independent. This reconciliation must not decide pointer identity, change snapshot construction, or choose implicit models merely to make a trait example work.
+The permission-core issue and the [default-capture reconciliation](model-capture-and-trait-observations.md) remain independent. This reconciliation must not decide pointer identity, change snapshot construction, or choose implicit models merely to make a trait example work.
 
 ## Acceptance and rejection workload
 
@@ -86,3 +86,11 @@ linked canonical note. The identity certificate is the first implementation
 test. The current named-condition rule already supplies logical branch proofs;
 no new `if` rule was required. Actual certificate registration, checked helper
 lemmas and RFC/spec migration remain under the linked design issue.
+
+### 2026-11-28, StableSnapshot and model-capture reconciliation
+
+The owner requested committing the approved structural stability property to
+PR #27. The canonical note now links its certified-operation bounds and
+implementation gates. Separately recorded the mismatch between the later
+model-default direction and snapshot-default RFC/specification text; refining
+an actual method does not silently choose its model or change its relation.

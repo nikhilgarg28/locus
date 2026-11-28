@@ -7,14 +7,16 @@
 // refer to the proposed library state contracts, not compiler intrinsics.
 use locus::hash::{Hash, Hasher, HashEvent, run};
 
-// Nodes can live at separate addresses. Shared links avoid making ownership,
-// allocation or a new permission protocol part of this annotation question.
-enum List<'a> {
+// Nodes can live at separate addresses. Owned Box links use the existing
+// owning snapshot shape; recursive shared links would cut the observed tail
+// under models.snapshots.cut and would not support this recursive trace.
+// Constructing the list is outside this annotation workload.
+enum List {
     Nil,
-    Cons(u32, &'a List<'a>),
+    Cons(u32, Box<List>),
 }
 
-impl Hash for List<'_> {
+impl Hash for List {
     logic fn trace(xs: Snap<Self>) -> Seq<HashEvent> {
         // Snapshot pattern spelling and recursive totality need checking with
         // the snapshot/library implementation; no trace axiom is introduced.
@@ -41,7 +43,7 @@ impl Hash for List<'_> {
                 List::Nil => break,
                 List::Cons(n, tail) => {
                     h.write_u32(*n);
-                    cursor = *tail;
+                    cursor = &**tail;
                     // Preservation uses this write's refined transition fact
                     // and the definition of run on Cons. No whole-list hash
                     // helper contract supplies the answer.

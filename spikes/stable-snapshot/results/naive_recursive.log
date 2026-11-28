@@ -1,0 +1,19 @@
+error[E0275]: overflow evaluating the requirement `List: StableSnapshot`
+  --> cases/naive_recursive.rs:17:36
+   |
+17 | impl StableSnapshot for List where Option<Box<List>>: StableSnapshot {}
+   |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+note: required for `Box<List>` to implement `StableSnapshot`
+  --> cases/naive_recursive.rs:7:25
+   |
+ 7 | impl<T: StableSnapshot> StableSnapshot for Box<T> {}
+   |         --------------  ^^^^^^^^^^^^^^     ^^^^^^
+   |         |
+   |         unsatisfied trait bound introduced here
+   = note: 1 redundant requirement hidden
+   = note: required for `Option<Box<List>>` to implement `StableSnapshot`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0275`.

@@ -32,6 +32,15 @@ Standard-shaped runtime collections use `EqOf<K>`. This direction is approved;
 the [certificate and reconciliation work](../../issues/borrowed-lookup-certificates.md)
 remains open and does not add a trusted identity blanket or another native impl.
 
+**Stability decision, 28 November 2026:** the owner approved
+[StableSnapshot](../stable-snapshots.md), derived from capture recipes and
+required on certified collection operations for keys, queries and builders
+where needed. It adds no bound to the ordinary runtime container declaration.
+[Implementation and normative reconciliation](../../issues/stable-snapshot-implementation.md)
+remain open. The separate [model-default capture mismatch](../../issues/model-capture-and-trait-observations.md)
+is recorded explicitly; this notice changes neither capture policy nor the
+observation domain of an existing trait.
+
 ## Summary
 
 **Draft proposal, with an adopted hashing decision.** Checked traits may contain nested `impl` blocks that supply ordinary trait implementations. These are per-implementation templates, not blanket impls. Locus generates and verifies the bodies; rustc retains ownership, overlap and trait-selection rules. The initial library connects equality, cloning and ordering to Rust traits. Hashing uses a checked emitter and a logical trace, retaining Rust's unrestricted `Hash::hash<H: Hasher>` signature.

@@ -255,6 +255,14 @@ key stability boundary and first identity-certificate test are in the
 [canonical borrowing note](borrowed-lookup.md). The old separate verified
 borrowing method and forwarding provider are superseded by this direction.
 
+Certified collection operations also use the approved
+[StableSnapshot property](stable-snapshots.md) for keys, query types and builders
+where needed. These logical prerequisites do not strengthen the native
+projection or the runtime container declaration. Structural derivation and
+collection framing remain implementation obligations. The later model-default
+direction is tracked in the [capture reconciliation](../issues/model-capture-and-trait-observations.md);
+this note's snapshot contracts do not resolve that mismatch.
+
 ## Files and derived implementations
 
 Locus files import the library's refinements under familiar names. Rust files retain Rust's prelude and runtime meaning. An explicit ordinary Rust trait bound requests only that ordinary interface. A refinement bound requests its checked evidence. Runtime operators and calls always execute the implementation Rust resolves.

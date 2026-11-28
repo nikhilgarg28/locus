@@ -1,0 +1,29 @@
+error[E0277]: the trait bound `External: StableSnapshot` is not satisfied
+  --> cases/naive_unstable_concrete.rs:17:38
+   |
+17 | impl StableSnapshot for Holder where External: StableSnapshot {}
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^ unsatisfied trait bound
+   |
+help: the trait `StableSnapshot` is not implemented for `External`
+  --> cases/naive_unstable_concrete.rs:10:1
+   |
+10 | struct External;
+   | ^^^^^^^^^^^^^^^
+help: the following other types implement trait `StableSnapshot`
+  --> cases/naive_unstable_concrete.rs:5:1
+   |
+ 5 | impl StableSnapshot for u32 {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ `u32`
+ 6 | impl<T: Snapshot> Snapshot for Box<T> {}
+ 7 | impl<T: StableSnapshot> StableSnapshot for Box<T> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Box<T>`
+ 8 | impl<T: Snapshot> Snapshot for Option<T> {}
+ 9 | impl<T: StableSnapshot> StableSnapshot for Option<T> {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Option<T>`
+...
+17 | impl StableSnapshot for Holder where External: StableSnapshot {}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Holder`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0277`.

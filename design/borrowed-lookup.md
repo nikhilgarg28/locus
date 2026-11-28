@@ -242,12 +242,19 @@ but differ on hypothetical 0 and 256. Conversion between logical policies needs
 the appropriate explicit theorem; the runtime bridge does not justify a global
 rewrite of those policies.
 
-Key stability is a separate protocol: equality/hash/order observations relevant
-to placement and lookup must remain stable while a key is stored, or the
-collection must explicitly restore its invariant after a change. Rust's shared
-borrows do not by themselves rule out interior mutation. Mutating an irrelevant
-cache need not be forbidden. These snapshot laws alone establish no stability
-guarantee, and the extension helper supplies none.
+The owner-approved [StableSnapshot property](stable-snapshots.md) supplies the
+initial shared-access stability requirement for stored keys, borrowed query
+types and builders on certified operations that need it. The property follows
+the capture recipe, including barriers and cuts; a changing erased cache need
+not disqualify a key. Equality/hash/order laws and the extension helper do not
+establish it. Collections separately owe encapsulation, observation-preserving
+moves and restructuring, wrapper correspondence and unwind validity. The
+runtime container declarations retain their ordinary Rust bounds.
+
+The [capture-domain reconciliation](../issues/model-capture-and-trait-observations.md)
+tracks the owner's later model-default direction. The snapshot-domain policies
+in this note do not silently become model-domain policies; that requires
+stating the relation between those observations.
 
 ## Certificate inventory and first test
 

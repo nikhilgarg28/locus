@@ -51,9 +51,12 @@ a proof-taking variant; that rule is not an unresolved design question.
    operation support exists. Account for `Cow`'s owned branch, actual native
    defaults and bounds, and vector/slice batch hashing. Preserve standard
    coherence and existing implementations.
-6. State the key-observation stability requirement and how concrete collections
-   enforce it. Pointwise lawful comparison and hashing are insufficient when a
-   stored key can change its placement-relevant observation through an alias.
+6. Implement the approved [StableSnapshot requirement](../design/stable-snapshots.md)
+   on certified operations for keys, queries and builders where needed, and
+   prove collection encapsulation and observation-preserving restructuring.
+   Pointwise lawful comparison and hashing do not establish stability. The
+   [derivation issue](stable-snapshot-implementation.md) tracks encoding and
+   normative migration; the architectural choice is settled.
 
 ## Adversarial workload
 
@@ -94,3 +97,12 @@ branch evidence for named logical conditions. Recorded the design, exact
 remaining gates and first test without changing existing normative outcomes,
 RFC status or trust. The architectural choice is settled; this issue tracks
 its implementation and normative reconciliation.
+
+### 2026-11-28, shared-access stability approved
+
+The owner requested publication of StableSnapshot after review of recursive
+bounds, missing concrete evidence, diagnostics and public compatibility.
+Linked the approved property and its implementation gates. Query and builder
+requirements accompany stored-key requirements where contracts need them;
+container declarations remain unchanged. Wrapper correspondence, native-map
+restoration and unwind obligations remain separate.

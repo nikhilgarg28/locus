@@ -4,6 +4,16 @@
 - **Issue:** [snapshot-view-reconciliation](../../issues/snapshot-view-reconciliation.md)
 - **Supersedes:** the snapshot/model, barrier, and collection choices of RFCs 0001, 0002, and 0006 identified below; those RFCs remain drafts/proposals
 
+**Pending reconciliation, 28 November 2026:** the owner's later discussion
+favored explicit model-default capture with `snap(...)` as the representation
+escape hatch. The snapshot-default text below has not been reconciled with
+that direction; see the [capture and trait-observation issue](../../issues/model-capture-and-trait-observations.md).
+The owner also approved [StableSnapshot](../stable-snapshots.md), a structural
+shared-access property independent of the capture default. Its
+[implementation issue](../../issues/stable-snapshot-implementation.md) includes
+recursive normalization, field diagnostics and certified collection bounds.
+This notice adds no trusted external designation or decided expectation change.
+
 ## Summary
 
 Capture always yields a language-generated snapshot. Explicit library views replace implicit models, `Opaque<T>` and `UnsafeCell<T>` have the logical `Unit` snapshot, collections expose native-shaped and proof-returning APIs, and an ordinary verified `mint` supplies contract-hidden logical stamps. Compiler-generated storage carriers preserve bound-free runtime container declarations without exposing deferred types in logical code.
