@@ -6,6 +6,15 @@
 
 This RFC is a draft. It has had three reviews outside the repository, as four drafts, and none of the text as it stands here. No compiler has run any of its examples: each is worked from the rules by hand. What it says of rustc comes from the spikes [logical-markers](../../spikes/logical-markers/README.md), [marker-lowering](../../spikes/marker-lowering/README.md), and the three rounds of [skeleton-typing](../../spikes/skeleton-typing-3/README.md). [What the reviews changed](#what-the-reviews-changed) lists the differences from the earlier drafts.
 
+**Pending revision, 28 November 2026:** the owner has approved the
+[meta-results and trait-refinement design](../meta-results-and-refinement.md).
+That design records the direction for revising this draft; the text below has
+not yet been reconciled with it. The
+[reconciliation issue](../../issues/meta-results-refinement-reconciliation.md)
+tracks the required RFC, specification, lowering and litmus work, including the
+remaining integration gates. Publishing the design note does not change this
+RFC's status or any existing rule or decided example.
+
 ## Summary
 
 There is one set of traits, and it is Rust's. A trait is implemented for a runtime type or for a logical type, `Logical` is one bound among others, and rustc does all of the resolution: Locus has no resolver. A trait may also hold logic functions, logical associated types, and proofs in the signatures of its methods, and Locus checks what rustc cannot see. In the core, a bound is a parameter: a record of evidence for the implementation that rustc selected. Whether a member is a logic function is part of its declaration in the trait. A program gives a logical type only traits with no method that runs, so a specification and the code that meets it are two traits, one a supertrait of the other. In runtime code an operator always means what it means in Rust, and tells Locus nothing on a type of the program's own; in logical code it is built in on `Int`, `Nat`, and `Bool`, and otherwise a logic function of a trait of Locus's library. The conversion of a `Bool` to a proposition becomes one bound. A law that the standard library documents and cannot check is a trait of Locus's own beside the standard one, such as `CloneEq`, and the fact comes from that trait's method, called by name.

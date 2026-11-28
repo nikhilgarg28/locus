@@ -1,0 +1,191 @@
+# Locus meta results and trait refinement design
+
+**Owner-approved design · 28 November 2026.** RFC reconciliation is pending. This note does not mark any repository RFC accepted or change the existing specification and litmus expectations. RFCs 0006 and 0007 retain their draft status until their revisions are reviewed and accepted through the repository process.
+
+The canonical design below records the settled direction. Its migration into RFCs, specification rules and examples is tracked in [Meta results and refinement reconciliation](../issues/meta-results-refinement-reconciliation.md). The [reviewed design page](https://chatgpt.com/space/page_14067a92b7d4819198cdf0f83fd1673c) is its source.
+
+Locus connects Rust methods to logical specifications through meta results and trait refinement. A method has one runtime implementation and may return additional erased logical values and proofs. Refinements attach stronger contracts to that same implementation without changing its Rust calling signature. Verified callers receive the contract they select; ordinary Rust uses the runtime interface without access to logical evidence.
+
+## Meta results
+
+A runtime function may declare a meta result after its ordinary result. The separator is `#`. A meta result is either positional, `# (...)`, or named, `# {...}`. Every entry has a logical type; proofs retain the type spelling `@(P)`. Logical witnesses, such as an index or sequence, are permitted alongside proofs. No runtime value is stored in this result.
+
+The meta separator is written with whitespace on both sides: `value # {...}`, never `value#{...}`. The formatter keeps `#` on the preceding expression or signature line and wraps inside the meta group. Locus source examples use `locus` code fences, which avoid rustdoc's convention of hiding Rust-code lines beginning with `# `. When a Rust-tagged display example needs a leading literal `#`, rustdoc's `##` escape is documentation syntax only. Macro generators emit separate tokens; spacing does not make meta syntax an ordinary Rust expression or pattern, so the existing Locus macro boundary still applies.
+
+```locus
+fn halve(n: u32) -> (q: u32) # {
+    rem: Nat,
+    equation: @(n === 2 * q + rem),
+    bounded: @(rem < 2),
+} {
+    (n / 2) # {
+        rem: n % 2,
+        equation: _,
+        bounded: _,
+    }
+}
+
+let q = halve(n); // proofs available anonymously; rem has a hidden binding
+let q # { rem, .. } = halve(n);
+let q # { rem: remainder, equation: eq, .. } = halve(n);
+```
+
+Meta initializers are logical expressions, checked using the ordinary capture rules. Their expressions are pure, total and erased; `_` requests proof search. A runtime call that produces a proof is evaluated before the meta initializer, and its result may then be supplied. Erasure never removes that call or its effects. Preconditions remain ordinary proof parameters and retain their existing boundary restrictions.
+
+Explicit returns and tail expressions supply the declared meta result: `return value # {...}` or `value # {...}`. Every normal exit must establish the contract, including exits introduced by `?` or macro expansion. If the supported elaboration cannot establish an implicit exit's obligations, the source must use an explicit return; no exit silently bypasses them. Panics, divergence and unwinding supply no normal-return evidence.
+
+Later entry types may depend on earlier entries and on the ordinary result. Entries are checked in declaration order. Result proofs concern captured input and output versions, including final-loan terms where the existing loan rules permit them. The guarantee is partial correctness: a normal return establishes the results; the signature does not promise termination or panic freedom.
+
+```locus
+// Positional form of the same result.
+fn halve_tuple(n: u32) -> (q: u32) # (
+    rem: Nat,
+    @(n === 2 * q + rem),
+    @(rem < 2),
+) {
+    (n / 2) # (n % 2, _, _)
+}
+
+let q # (remainder, equation, _) = halve_tuple(n);
+```
+
+| Form | Interface and binding |
+|---|---|
+| Positional `# (...)` | Entries bind by position. Signature binders allow dependencies but are not public labels. `_` skips an entry and `..` skips remaining entries. |
+| Named `# {...}` | Every field has a label and type. Patterns support shorthand, `label: local` renaming and `..` for unbound fields. Labels are part of the public contract. |
+| No meta pattern | The caller leaves entries unnamed. Direct proof entries still enter the logical context. |
+
+Named results are the library convention for public traits and extensible contracts. Positional results suit small interfaces. A method keeps its chosen form throughout a refinement chain. Refinements preserve inherited entries and their dependencies, appending tuple entries or adding fresh named fields. Changing an inherited field's type, meaning or label is not refinement. Adding fields can affect exhaustive patterns; `..` accommodates additions.
+
+## Assignment to mutable locals
+
+Without `let`, the same syntax assigns results to existing mutable bindings: `q # { rem, equation, .. } = halve(n);` or `q # (rem, equation, _) = halve_tuple(n);`. Named fields may target differently named locals, as in `quotient # { rem: remainder, equation: certificate, .. } = halve(n);`. Mutability belongs to each destination's declaration; the assignment contains no `mut`.
+
+```locus
+let mut n = 0u32;
+let mut q = 0u32;
+let mut rem: Nat = logic! { 0 };
+let mut equation: @(n === 2 * q + rem) = _;
+
+n = 27;
+// equation still describes the earlier versions until reassigned.
+q # { rem, equation, .. } = halve(n);
+// equation now proves the relation for n = 27, q = 13, rem = 1.
+```
+
+The right-hand side is evaluated once. Runtime assignments preserve Rust's evaluation order, drops and unwinding. Assigned logical witnesses receive new versions, and each proof destination is checked against its existing proposition template at the resulting versions. This does not make runtime writes atomic or permit temporarily invalid invariant-bearing values. Effects between the call and completed assignment are accounted for by the existing version and frame rules.
+
+A bare mutable proof local follows the existing mutable-proof rule: its proposition template is fixed by its declaration, and each explicit assignment must establish that template for the current versions of its dependencies. The assignment cannot change the template to an unrelated proposition. Copies of an older proof remain about older versions. This rule does not generalize to arbitrary containers holding proofs; their declared proposition types retain the existing restrictions.
+
+Omitting a proof destination leaves that named proof local unchanged, even though the call's new anonymous proofs are available. Input and output versions stay distinct: in `n # {...} = halve(n)`, the returned equation relates the old input to the new quotient. It cannot treat both occurrences as the new value. Loop-invariant obligations remain explicit under the ordinary loop rules.
+
+Initially, assignment destinations are local variables or discards; duplicate destinations are rejected. Arbitrary fields, indexing and dereferences are deferred. This form never bypasses the rules for rebuilding invariant-bearing aggregates, borrowing proof locals, closure assignments or pending final values.
+
+## Facts available to callers
+
+After a call returns normally, each directly proof-typed meta entry of the selected contract enters the logical context anonymously. Binding a proof gives it a name; skipping its name does not remove the fact. A logical witness has a binding specific to that call even when unnamed, so dependent proofs remain well typed. The compiler does not recursively extract every proof contained in an arbitrary logical value or automatically call trait lemmas.
+
+Facts obey ordinary control-flow scope and value versioning. A fact learned on one branch is not assumed unconditionally after a join. Updating a runtime place does not change the meaning of a fact about its earlier version. Existing restrictions on pending `final!` terms remain: making a proof available never permits a final value to escape into ordinary data.
+
+Each call selects one static contract view. It receives that contract's meta results, including inherited guarantees. A stronger concrete implementation contributes no additional facts merely because it is known during monomorphization or inlining.
+
+| Call selection | Available guarantees |
+|---|---|
+| `<T as Tr1>::m(...)` | The contract of `Tr1::m`, including ancestors. |
+| `<T as Tr2>::m(...)`, where `Tr2` refines `Tr1` | The contract of `Tr2::m`, including `Tr1`. |
+| Generic call with only `T: Tr1` available | `Tr1` guarantees, even when instantiated with a type implementing `Tr2`. |
+| Unqualified call with comparable applicable refinement views | The strongest applicable view supplied by source-level bounds or method lookup. |
+| Unqualified call with incomparable applicable views | Qualification required. |
+| Explicit call through the ordinary Rust base trait | No refinement meta results. Language-defined builtin facts remain available where applicable. |
+
+Operators use their designated Locus refinement as the static contract view when its evidence is available; otherwise they have their ordinary Rust contract. Stronger custom refinements require an explicit method call. Thus `if a == b` can combine the selected equality bridge with the branch's boolean fact without a separate proof binding. Neither proof search nor the availability of a desired proposition selects an implementation. The distinction from explicit method selection is intentional: under `T: StrongEq`, where `StrongEq` refines the designated `PartialEq`, `a == b` receives the designated comparison contract, while `<T as StrongEq>::eq(&a, &b)` receives the stronger contract.
+
+## Trait refinement
+
+`trait R: Supers refines B` declares a stronger interface to the runtime implementation of `B`. `R` implies `B`, may add logical members and laws, and may add meta results to methods. A law is an ordinary logic function returning a proof. Refinement adds no runtime method, parameter or precondition.
+
+Every listed method matches the base method's runtime receiver, parameters, result, generics, lifetimes and where clauses. Associated runtime types, constants and their constraints are preserved. Logical supertraits provide evidence, while the runtime projection of the supertrait requirements remains compatible with the base trait. Only strengthened methods are redeclared; unlisted methods keep their inherited contracts, including defaults. A new native provided method acquires no guarantee automatically.
+
+```locus
+trait Measure {
+    fn measure(&self) -> usize;
+}
+
+trait SizedMeasure refines Measure {
+    fn measure(&self) -> (n: usize) # {
+        positive: @(n > 0),
+    };
+}
+
+trait LargeMeasure refines SizedMeasure {
+    fn measure(&self) -> (n: usize) # {
+        positive: @(n > 0),
+        large: @(n > 10),
+    };
+}
+```
+
+An implementation's declared contract matches its trait's contract, with the usual substitutions. The compiler checks every meta result against the actual runtime body. Generated native implementations execute that body with logical code erased; there is no independent unchecked twin. Relational guarantees are supported directly, including mutation, returned loans and model-preserving cloning. No logical reading that determines the entire result snapshot is required.
+
+Each refinement declaration has one parent. Standard traits have designated library refinements, which user refinements extend. There is one runtime implementation for a complete Rust trait reference, including `Self` and trait arguments, but there may be multiple checked certificates about it. The source implementation proves its declared chain. Initially, an additional sibling certificate is derived from an existing verified contract by a checked logical transformation of captured inputs, the actual result and existing meta results into the sibling's meta results. This transformation never reruns the method and supplies no second runtime body. Independently attaching proof annotations to the same body for another contract is deferred until its source form and checking rules exist. A sibling does not require trust merely because it is a sibling.
+
+Rust checks orphan rules and overlap for generated implementations. Ownership of a trait argument can permit an implementation even when neither the trait nor `Self` is local, so registration is not keyed only by the name of the trait and `Self`. Every certificate identifies the exact native implementation and its generic conditions. A cycle of certificates cannot justify itself.
+
+An existing or foreign implementation can receive a checked certificate derived from an available verified contract. Independently instrumenting an existing body with additional proof annotations remains deferred. When no sufficient verified contract is available, an explicitly trusted adapter may state the correspondence and is listed in the trust report. Foreign ownership by itself is neither a proof nor a reason to require trust.
+
+## Logical relations and standard traits
+
+Logical-only traits remain ordinary named traits. User-defined implementations for logical types contain only logical members; language-provided marker implementations retain their existing exceptions. `===` is non-overridable logical sameness. Logical `==` selects the domain type's `PartialEquiv` implementation. `PartialEquiv<Domain = Self>` and `Equiv<Domain = Self>` also serve as mathematical collection policies; a policy does not redirect the domain type's global `==`.
+
+A runtime comparison refinement specifies how the result of the actual Rust comparison relates to a chosen logical relation over observations. That relation can be declared as a logical member or connected explicitly to a library policy. It is not automatically the canonical equality of `Snap<Self>`. Heterogeneous comparison must state the required relationships between operand types rather than treating a policy's domain parameter as Rust's `Rhs` parameter.
+
+| Runtime interface | Logical guarantee |
+|---|---|
+| Equality and ordering | Result agrees with the selected logical relation or comparison, with the applicable laws. Overridden companion methods such as `ne` need their own established contracts; a default is not assumed when an override exists. |
+| Clone | Preserves the explicitly selected model or content observer. Whole-snapshot preservation is an optional stronger guarantee. |
+| Hash | Certifies the actual emitted trace. `EquivHash` separately proves that the selected equivalence gives equal traces. Hash specification does not require adopting equality. |
+| Conversions and operators | State the result's relationship to captured inputs; no determinism is assumed beyond the contract. |
+| Indexing, dereference and iteration | State returned-value and loan relationships where the existing borrow semantics can express them. |
+| Read and write | State relations about normal results and affected state, without adding a runtime argument or return component. |
+
+Hashing retains the write-only sink and designated-adapter architecture: unrestricted native `Hasher` implementations, shared logical events, actual emission correspondence, and the established failure restrictions. Builders and standard leaf adapters remain explicit trust entries; heterogeneous lookup, batching and user-defined checked hashers retain their separate requirements.
+
+The integration with refinement is open. The runtime signature remains `fn hash<H: Hasher>(&self, state: &mut H)`: it cannot replace `state` with a sink. The library/compiler protocol must specify how a body obtains a controlled sink over `state`, how the resulting trace is connected to that invocation, and how its meta result certifies the actual writes. A log maintained by defined call semantics is a possible design requiring its own event and framing rules; it is distinct from a freely assignable ghost log. No log-maintenance mechanism or sink-construction API is established by this document.
+
+A model-preserving clone contract uses `===` on models. It need not preserve allocation identity, capacity, representation, or runtime `PartialEq`. Logical policies, snapshot construction and the choice of default capture remain governed by their own specifications; meta results do not choose a new capture policy.
+
+## Files and derived implementations
+
+Locus files import the library's refinements under familiar names. Rust files retain Rust's prelude and runtime meaning. An explicit ordinary Rust trait bound requests only that ordinary interface. A refinement bound requests its checked evidence. Runtime operators and calls always execute the implementation Rust resolves.
+
+A builtin derive can supply refinement evidence when the required field evidence is available and the generated implementation is verified. For a generic type, the native implementation may exist under ordinary Rust bounds while its certificate exists only under stronger logical bounds. There is still one native implementation. Lowering never weakens the requirements of an arbitrary verified body simply to widen its export.
+
+Recursive derives must satisfy the existing logical termination and evidence rules. Private fields are not made public by deriving; clients use exported logical interfaces and laws within their visibility rules. Running a verified method inside ordinary Rust does not verify the surrounding Rust algorithm or supply a contract for a standard collection; those still require their own specification.
+
+A Rust file inside a Locus build remains subject to the unverified-code boundary. It cannot access erased proof markers or invariant-bearing internals merely because ordinary Rust module privacy would allow that access.
+
+## Export to ordinary Rust
+
+In a Locus build, verified clients use the full contracts and evidence. In Rust export mode, external clients receive an interface safe to use without Locus. `pub(locus)` items are available to Locus clients and inaccessible to external Rust clients; a public re-export cannot bypass that restriction.
+
+| Export rule | Consequence |
+|---|---|
+| No exposed logical inputs | Proof parameters, logical parameters and containers exposing such data remain Locus-only. |
+| No exposed logical ordinary results | An ordinary result cannot expose a proof, logical value or container of them. |
+| Meta results may be discarded | An otherwise eligible function exports its ordinary Rust signature. Its callers receive no meta evidence. |
+| Sealed types may cross | Rust may hold, move, store, drop and use eligible methods of a sealed value. Proof fields and fields their propositions constrain remain inaccessible. |
+| No required Locus bounds in public exports | Generic functions and implementations requiring refinement, law, Snapshot or View evidence remain Locus-only. Such bounds are never silently erased or weakened. |
+| Refinement evidence stays in Locus | Rust receives eligible native implementations, not publicly implementable certificates or proof constructors. |
+| Callback obligations remain protected | An eligible output-only meta contract can be forgotten for an ordinary runtime callback view. An arbitrary Rust callback cannot be treated as satisfying it. |
+
+For example, a concrete verified `len` can export as `fn len(&self) -> usize` after discarding its meta results. A function accepting `p: @(n > 0)` cannot export that parameter as `Proof`. A generic function requiring the refined `PartialEq` remains `pub(locus)`; a concrete function using an already checked implementation can export when its own interface qualifies.
+
+These rules apply transitively through reachable fields, enums, associated types, function values and other exposed interfaces. Sealed constructors and mutation paths must preserve invariants; ordinary Rust cannot replace evidence independently of the values it describes. Existing restricted shared-loan exceptions and the stricter foreign-code boundary remain in force. No public `Proof::assume` or unsafe refinement marker trait is required by this export design.
+
+## Contract projection and implementation gates
+
+Forgetting a contract preserves the runtime operation and its inputs. It can discard extra outputs only when the remaining logical types and propositions remain well scoped. Ignoring a witness's source name retains its hidden binding; deleting it from a function contract requires dropping its dependents or explicitly retaining or packaging the witness. Rust variance alone does not justify dependent contract subtyping.
+
+The initial supported projections are refinement to an ancestor and forgetting an eligible meta result for a plain runtime view. General subtyping through callbacks, mutable containers and arbitrary dependent result records is deferred. Trait objects with logical refinement evidence are deferred until their hidden implementation, snapshot and certificate representation is established; Rust upcasting alone does not establish it. Existing Rust dyn-compatibility requirements still apply.
+
+The remaining implementation gates are the encoding and registration syntax for certificates derived from existing contracts; cross-crate evidence identity and conditional derives; complete source lookup for contract views; elaboration of dependent named and positional results and their assignment to mutable locals; and obligations on exits introduced by `?` and macros. Independently proving an additional sibling contract from an existing body requires a separate source form and checking rules. Hash sink acquisition, invocation trace identity and the native method's meta contract are open integration work. Meta results on logic functions, combined implementation blocks for a trait and its logical supertraits, and protocols beyond the existing returned-loan rules remain outside the initial scope. None of these gates authorizes dropping a proof obligation or assuming a missing certificate.

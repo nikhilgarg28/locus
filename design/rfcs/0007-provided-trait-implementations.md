@@ -5,6 +5,15 @@
 - **Issue:** [provided-trait-implementations](../../issues/provided-trait-implementations.md)
 - **Supersedes:** none
 
+**Pending revision, 28 November 2026:** the owner has approved the
+[meta-results and trait-refinement design](../meta-results-and-refinement.md).
+That design records the direction for revising this draft; the text below has
+not yet been reconciled with it. The
+[reconciliation issue](../../issues/meta-results-refinement-reconciliation.md)
+tracks the required RFC, specification, lowering and litmus work, including the
+remaining integration gates. Publishing the design note does not change this
+RFC's status or any existing rule or decided example.
+
 ## Summary
 
 **Draft proposal, with an adopted hashing decision.** Checked traits may contain nested `impl` blocks that supply ordinary trait implementations. These are per-implementation templates, not blanket impls. Locus generates and verifies the bodies; rustc retains ownership, overlap and trait-selection rules. The initial library connects equality, cloning and ordering to Rust traits. Hashing uses a checked emitter and a logical trace, retaining Rust's unrestricted `Hash::hash<H: Hasher>` signature.
