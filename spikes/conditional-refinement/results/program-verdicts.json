@@ -161,7 +161,7 @@
       "reject_refined_loop_runtime_dependency"
     ],
     "meta_obligations": [
-      "future_loop_exit"
+      "refined_loop_index_fact"
     ],
     "verdict": "reject",
     "expected": "reject",

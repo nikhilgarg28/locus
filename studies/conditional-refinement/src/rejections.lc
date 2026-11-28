@@ -1,35 +1,81 @@
 // Candidate rejection cases, intentionally not modules of lib.lc.
 // These are NOT compiler-tested or decided litmus outcomes.
-use crate::relay::{Source, SmallSource};
+// Each bad body belongs to a refined method whose native signature has
+// S: Source. A free function bounded by SmallSource has no such weak view.
+use crate::relay::{Source, SmallSource, SmallReader};
 
-struct SealedSmall { value: u32, valid: @(value < 4) }
+pub struct SealedSmall { value: u32, valid: @(value < 4) }
 
-fn requires_small(n: u32, p: @(n < 4)) -> u32 { n }
+// The output contract is unconditional once the explicit input proof is given.
+// The native validity check still owes that precondition.
+fn requires_small(n: u32, p: @(n < 4))
+    -> (r: u32) # { same: @(r === n) }
+{
+    n # { same: _ }
+}
 
-// If this body is exposed under S: Source, its native check must reject it.
-fn conditional_sealed<S: SmallSource>(s: &mut S) -> SealedSmall {
+// Actual runtime divergence, not the erased logical unreachable eliminator.
+fn runtime_impossible(p: @False) -> ! {
+    panic!("unreachable for callers satisfying the proof precondition")
+}
+
+trait Factory {
+    fn make<S: Source>(&self, s: &mut S) -> SealedSmall;
+}
+trait SmallFactory refines Factory {
+    fn make<S: SmallSource>(&self, s: &mut S)
+        -> (v: SealedSmall) # { small: @(v.value < 4) };
+}
+
+struct BadFactory;
+impl SmallFactory for BadFactory {
+    fn make<S: SmallSource>(&self, s: &mut S)
+        -> (v: SealedSmall) # { small: @(v.value < 4) }
+    {
+        let n = s.read();
+        // REJECT native view: Factory::make must also work for n = 500.
+        let v = SealedSmall { value: n, valid: _ };
+        v # { small: _ }
+    }
+}
+
+struct BadPrecondition;
+impl SmallReader for BadPrecondition {
+    fn read_one<S: SmallSource>(&self, s: &mut S)
+        -> (r: u32) # { small: @(r < 4) }
+    {
+        let n = s.read();
+        // REJECT native view: Source alone cannot supply the helper's proof.
+        let r = requires_small(n, _);
+        r # { small: _ }
+    }
+}
+
+struct BadImpossiblePath;
+impl SmallReader for BadImpossiblePath {
+    fn read_one<S: SmallSource>(&self, s: &mut S)
+        -> (r: u32) # { small: @(r < 4) }
+    {
+        let n = s.read();
+        if n >= 4 {
+            // REJECT native view: this path exists for an ordinary Source.
+            // A conditional contradiction cannot justify the call's proof
+            // precondition. No logical/runtime never coercion is involved.
+            runtime_impossible(_)
+        } else {
+            n # { small: _ }
+        }
+    }
+}
+
+// Positive contrast: this function really requires SmallSource. Its bound is
+// not weakened, so the proof-dependent construction is legitimate.
+fn genuinely_strong<S: SmallSource>(s: &mut S) -> SealedSmall {
     let n = s.read();
     SealedSmall { value: n, valid: _ }
 }
 
-// The same rejection applies even if a returned meta proof is valid.
-fn conditional_precondition<S: SmallSource>(s: &mut S) -> u32 {
-    let n = s.read();
-    requires_small(n, _)
-}
-
-fn conditional_unreachable<S: SmallSource>(s: &mut S) -> u32 {
-    let n = s.read();
-    if n >= 4 {
-        // Conditional contradiction must not remove a possible native path.
-        // Independently, today's logical-never rule already forbids using this
-        // erased logical eliminator to implement runtime divergence. This is
-        // therefore a defense-in-depth case, not an isolated new rejection.
-        unreachable(_)
-    } else { n }
-}
-
-// A real guard can support the constructor under the weak interface.
+// A real guard establishes native-valid evidence under the weak bound.
 fn guarded<S: Source>(s: &mut S) -> Option<SealedSmall> {
     let n = s.read();
     if n < 4 { Some(SealedSmall { value: n, valid: _ }) } else { None }

@@ -8,29 +8,36 @@ spike depends on its implementation.
 
 ## Result
 
-**The two-interface lowering has a viable Rust shape, and the explicit proof
-model supports the proposed separation of obligations.** This does not close
-the compiler or kernel gates. There is no Locus compiler in this experiment.
+**The Rust probes support the separate-skeleton encoding. The useful logical
+counterexample is that reversed writes fail for an uninterpreted step even
+though a concrete commutative hasher hides the error.** The remaining SMT
+examples illustrate proposed obligations; they do not validate a verifier or
+its isolation of proof contexts. There is no Locus compiler in this experiment.
 
 On `rustc 1.100.0 (0ef1bc386 2026-11-09)` and Z3 4.15.4:
 
 - 13 runtime tests pass in debug and optimized test builds (26 executions).
-- Three separate downstream programs compile and run: native use, a never-called
-  refined typing caller, and an intentionally forged public marker.
+- Four separate downstream programs compile and run: native use, a never-called
+  refined typing caller, an intentionally forged public marker, and associated
+  supertrait evidence propagated through downstream generic callers.
 - Seven negative Rust probes fail with the expected error codes.
-- Five textual MIR comparisons find four matches and reject one intentional
-  runtime call-target divergence.
-- 28 explicit SMT queries match their expected SAT/UNSAT outcomes; a small
-  policy harness produces the expected verdicts for 14 modeled programs.
+- Seven textual MIR comparisons find five matches and flag two intentional
+  call-target divergences, including a logical stub lowered with a receiver.
+
+For reproducibility, the auxiliary files also retain 29 hand-written SMT
+queries and 14 policy examples. Several queries simply reuse a premise as the
+goal. The policy harness encodes which context receives each obligation; its
+verdict count is not evidence that context separation has been implemented or
+tested. These counts are inventory, not verification coverage.
 
 Machine-readable evidence: [summary](results/summary.json),
 [commands](results/runs.json), [runtime output](results/tests-debug.log),
 [call targets](results/call-targets.json), [queries and countermodels](results/proof-contexts.json),
 and [modeled verdicts](results/program-verdicts.json).
 
-The queries are hand-written verification conditions, not output from a Locus
-parser or translator. The program harness checks those obligations; its
-rejections are not compiler diagnostics. Rust checking stubs and marker traits
+The queries are hand-written formulas, not output from a Locus parser or
+translator. The policy harness illustrates the selected routing of obligations;
+its rejections are not compiler diagnostics. Rust checking stubs and marker traits
 are deliberately not proof certificates. No Locus kernel, source checker,
 automatic contract-view selector, or evidence registry ran.
 
@@ -45,8 +52,10 @@ automatic contract-view selector, or evidence registry ran.
 | [proof_contexts.py](proof_contexts.py) | Explicit native/refined assumptions, runtime obligations, meta results, ancestor obligations, loop and failure queries |
 | [Future Locus crate](../../studies/conditional-refinement/README.md) | Annotated candidate source, independent of the Rust experiment |
 
-The runtime and stronger checking bodies share small Rust body macros. Calls
-are pinned with native UFCS. Proof-shaped results are non-running typing stubs,
+The runtime and stronger checking bodies share small Rust body macros with
+unqualified method calls. Rust resolves each, and the comparison records whether
+the targets agree. The dispatch probe separately includes a hand-qualified
+positive control; it is not an automatically pinned lowering. Proof-shaped results are non-running typing stubs,
 and their bodies panic if executed. The stronger caller binds them only in a
 function whose type is checked but which is never called. The toy support rlib
 contains both sets of items; a real compiler must keep checking artifacts and
@@ -77,31 +86,44 @@ This tests the Rust shapes, not the truth of an equality bridge or a generic
 erasure/export theorem. Coherence and exact native implementation identity
 remain obligations of real certificate registration.
 
-### Associated-type evidence needs elaboration
+### Associated-type evidence has a directly elaborated supertrait form
 
-The declaration `BuilderEvidence: BuildHasher where Self::Hasher:
-HasherEvidence` does not make every use of `B: BuilderEvidence` type-check by
-itself on this toolchain. A checking function without the repeated
-`B::Hasher: HasherEvidence` clause fails with E0277. Materializing that bound
-in the generated function fixes it.
+The old spelling `BuilderEvidence: BuildHasher where Self::Hasher:
+HasherEvidence` fails at generic use sites without a repeated clause (E0277).
+The simpler spelling `BuilderEvidence: BuildHasher<Hasher: HasherEvidence>`
+propagates that bound automatically. The support trait now uses this form;
+the downstream probe calls through two generic functions without repeating
+the associated-type requirement. The negative probe retains the old spelling
+locally to show the difference.
 
-This need not become a source-level annotation burden. It is a concrete
-requirement for skeleton elaboration and its diagnostics.
+This closes the extra-annotation concern for this tested shape. It does not
+establish all associated-type, higher-ranked or recursive bound elaboration.
 
 ### Two successful compilations can choose different methods
 
 In the adversarial probe, `x.go()` under `T: BorrowGo` calls the shared-reference
 method and returns 11. Adding `ValueGo` selects a by-value method and returns 22.
-Pinning `<T as BorrowGo>::go(&x)` makes both return 11. The MIR comparison detects
-the mismatch. Relay, Key and Wrapper have matching native call lists.
+Hand-qualifying `<T as BorrowGo>::go(&x)` makes both return 11. The MIR comparison
+detects the mismatch. Relay, Key and Wrapper have matching native call lists
+even with unqualified source calls.
 
 Adding ValueGo would itself violate the proposed rule against adding runtime
 capabilities; this is an adversarial lowering test, not an accepted refinement.
 It demonstrates why blindly recompiling source under different bounds is not a
 correspondence argument. The real driver must preserve resolved call identities,
 substitutions and adjustments, not just compare these textual method names.
-This spike reads toolchain-specific textual MIR and does not implement the
-general compiler driver check.
+An additional probe models a logical supertrait whose checking stub was
+incorrectly given a receiver: it returns 33 instead of 11. Lowering that stub
+as an associated function with an ordinary argument makes runtime method
+syntax ignore it and restores 11. Logical stubs should not be method candidates;
+name hygiene and the logical/runtime boundary remain necessary too.
+
+The initial recommendation is **compare and reject**: emit both skeletons,
+record resolved calls after rustc type checking, and reject a mismatch with a
+request to qualify the source call. Textual lowering cannot automatically
+insert resolved paths before resolution. A staged resolve-and-rewrite compiler
+is a separate option, not something this spike implements. This spike reads
+toolchain-specific textual MIR, not production compiler DefIds and adjustments.
 
 ### Public evidence markers are forgeable
 
@@ -116,12 +138,13 @@ reproduces an existing evidence-registration gate rather than proposing new trus
 
 ## The two proof contexts
 
-The native context retains native value validity and unconditional helper
+The proposed native context retains native value validity and unconditional helper
 contracts. Conditional call facts enter only the refined context. Runtime
 obligations are discharged in the native context; stronger success cannot
 rescue a failure there. The refined context follows the body and proves the
-additional result. This avoids classifying the provenance of each individual
-proof for the simple cases, but still needs a real source-to-VC translation.
+additional result. This is a proposed checking discipline, not a result
+established by the harness. The harness is explicitly configured to route
+obligations this way and cannot detect a compiler that routes them incorrectly.
 
 | Modeled case | Result |
 |---|---|
@@ -133,6 +156,13 @@ proof for the simple cases, but still needs a real source-to-VC translation.
 | Runtime guard before sealed construction | Native context independently proves the required fact |
 | Unconditional verified helper | Its guarantee remains usable in the native context |
 | Ancestor result guaranteed only under child assumptions | Ancestor check fails; strongest-contract proof alone is insufficient |
+
+The candidate Locus rejection sources now use refined method implementations
+with actual weaker native views. The original free functions retained their
+SmallSource bounds and did not isolate the proposed restriction. A genuinely
+strong free function remains as a positive contrast. The impossible-path case
+now calls an actual diverging runtime helper with a False proof precondition;
+it no longer confounds this issue with the existing logical-never boundary.
 
 The sealed runtime counterexample contains only a PhantomData stand-in. Rust
 compiles it and an ordinary source returns 500. It shows why erased Rust
@@ -167,13 +197,16 @@ The result-only model cannot prove a loop's final state: at the join it has no
 relationship between the current hasher and processed prefix. The policy harness
 reports a missing refinement-only invariant.
 
-For the proposed future rule, three local queries establish initialization,
-preservation and exit of `state === run(entry, traces(prefix))`. Preservation
-assumes an explicit instance of the ordinary run/concat lemma; this spike does
-not prove the sequence library or an arbitrary loop. A separate counterexample
-confirms that this stronger invariant still cannot discharge a native runtime
-precondition. This supports investigating view-specific proof annotations; it
-does not adopt a syntax or automatic classification rule.
+For the proposed future rule, the files illustrate initialization, preservation
+and exit of `state === run(entry, traces(prefix))`. Initialization and exit
+reuse premises directly; preservation assumes the run/concat lemma. These do
+not verify loop annotation checking or the sequence library. A paired native
+and refined indexing example now explicitly includes the optional invariant
+only in the refined assumptions. It illustrates the intended distinction;
+the harness does not independently test enforcement of that distinction.
+
+View-specific proof annotations remain a design candidate, with no adopted
+syntax or automatic classification rule.
 
 ## Unwinding and Claude's correction
 
@@ -212,7 +245,8 @@ Still required before claiming sound implementation:
    obligations, retained effects and all control-flow exits.
 3. Resolution based on compiler identities and receiver/type adjustments,
    preserving the selected native body across checking views.
-4. Checked, cross-crate evidence registration and full associated-bound handling.
+4. Checked, cross-crate evidence registration and associated-bound forms beyond
+   the directly tested associated-supertrait encoding.
 5. Full native Hasher defaults/overrides, builders and standard adapter contracts.
 6. A general verified catch interface and exceptional-state treatment.
 

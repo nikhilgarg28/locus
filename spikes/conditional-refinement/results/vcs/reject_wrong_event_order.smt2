@@ -14,7 +14,7 @@
 (assert
  (= s2 (step s1 e2)))
 (assert
- (let ((?x217 (step (step s0 e2) e1)))
-(let (($x172 (= s2 ?x217)))
-(not $x172))))
+ (let ((?x158 (step (step s0 e2) e1)))
+(let (($x217 (= s2 ?x158)))
+(not $x217))))
 (check-sat)

@@ -9,6 +9,6 @@
 (assert
  (= recovered (step unknown e2)))
 (assert
- (let (($x233 (= recovered (step unknown e2))))
-(not $x233)))
+ (let (($x16 (= recovered (step unknown e2))))
+(not $x16)))
 (check-sat)

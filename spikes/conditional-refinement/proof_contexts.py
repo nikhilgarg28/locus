@@ -18,6 +18,13 @@ def query(name, assumptions, goal, expected, context, note):
     result = {"name": name, "context": context, "expected": expected,
               "actual": status, "passed": status == expected, "note": note,
               "goal": str(goal), "assumptions": list(map(str, assumptions))}
+    # Direct assumption reuse is useful for illustration, not independent
+    # evidence that a compiler establishes or transports that assumption.
+    direct = any(z.is_true(z.simplify(a == goal)) for a in assumptions)
+    result["evidence_kind"] = (
+        "direct-assumption illustration" if direct else
+        "event-order countermodel" if name == "reject_wrong_event_order" else
+        "hand-written formula check")
     if status == "sat":
         result["countermodel"] = str(solver.model())
     records.append(result)
@@ -89,7 +96,9 @@ query("future_loop_exit", [s2 == run(s0, prefix)], s2 == run(s0, prefix), "unsat
       "A preserved refinement-only invariant supplies the result.")
 i, length = z.Ints("index length")
 query("reject_refined_loop_runtime_dependency", [i >= 0, length > 0], i < length, "sat", "native-runtime",
-      "A stronger loop invariant cannot justify a native indexing precondition.")
+      "Native context deliberately lacks the refined invariant; compare the paired refined query.")
+query("refined_loop_index_fact", [i >= 0, length > 0, i < length], i < length, "unsat", "refined-only",
+      "The optional invariant supplies the same goal only in this context; this pair does not test a compiler's isolation of contexts.")
 
 ta, tb = z.Consts("trace_a trace_b", Trace)
 sa, sb = z.Consts("start_a start_b", State)
@@ -107,8 +116,8 @@ query("future_recapture_then_success", [recovered == step(unknown, e2)], recover
       "unsat", "exceptional-state-model",
       "Conditional on valid recapture by a future catch contract; proves no catch rule.")
 
-# A tiny policy harness over explicit obligations. It does not parse programs.
-# Failed native obligations cannot be rescued by a successful stronger proof.
+# Policy illustrations over explicit obligations, not a context-separation test.
+# Routing obligations to contexts is encoded here, NOT discovered or verified.
 by_name = {r["name"]: r for r in records}
 programs = []
 def program(name, runtime, meta, expected, diagnostic="", invariant_mode=False):
@@ -134,7 +143,7 @@ program("loop_result_only", [], ["loop_without_refined_invariant"], "reject",
         "missing refinement-only invariant linking state to the processed prefix")
 program("loop_future_annotation", [], ["future_loop_initialization", "future_loop_preservation", "future_loop_exit"],
         "accept", invariant_mode=True)
-program("loop_runtime_dependency", ["reject_refined_loop_runtime_dependency"], ["future_loop_exit"],
+program("loop_runtime_dependency", ["reject_refined_loop_runtime_dependency"], ["refined_loop_index_fact"],
         "reject", invariant_mode=True)
 program("forged_marker", [], ["reject_forged_marker_certificate"], "reject")
 (OUT / "program-verdicts.json").write_text(json.dumps(programs, indent=2) + "\n")

@@ -9,6 +9,8 @@ this crate yet. No source here depends on executable spike code.
 - `src/hashing.lc`: logical state, method effects, and a native-shaped key body.
 - `src/rejections.lc`: intended rejected examples; kept outside the library's
   module tree so the eventual accepted workload can be compiled independently.
+  The bad bodies are refined methods with weaker native views. A strongly
+  bounded free function and a runtime guard are positive contrasts.
 - `src/loops.open.lc`: the missing invariant and a future annotation candidate;
   no new annotation spelling is adopted.
 

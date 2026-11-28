@@ -10,17 +10,17 @@
 (declare-fun s2 () State)
 (declare-fun concat (Trace Trace) Trace)
 (assert
- (let ((?x173 (run s0 prefix)))
- (= s1 ?x173)))
+ (let ((?x235 (run s0 prefix)))
+ (= s1 ?x235)))
 (assert
  (= s2 (run s1 child)))
 (assert
- (let ((?x173 (run s0 prefix)))
- (let ((?x146 (run ?x173 child)))
- (let ((?x111 (run s0 (concat prefix child))))
- (= ?x111 ?x146)))))
+ (let ((?x235 (run s0 prefix)))
+ (let ((?x111 (run ?x235 child)))
+ (let ((?x146 (run s0 (concat prefix child))))
+ (= ?x146 ?x111)))))
 (assert
- (let ((?x111 (run s0 (concat prefix child))))
-(let (($x197 (= s2 ?x111)))
-(not $x197))))
+ (let ((?x146 (run s0 (concat prefix child))))
+(let (($x19 (= s2 ?x146)))
+(not $x19))))
 (check-sat)

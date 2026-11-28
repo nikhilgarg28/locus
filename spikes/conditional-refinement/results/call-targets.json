@@ -20,6 +20,26 @@
     "comparison": "MATCH"
   },
   {
+    "case": "logical_receiver",
+    "native": [
+      "<T as BorrowGo>::go"
+    ],
+    "refined": [
+      "<T as LogicalReceiverStub>::go"
+    ],
+    "comparison": "REJECT"
+  },
+  {
+    "case": "logical_no_receiver",
+    "native": [
+      "<T as BorrowGo>::go"
+    ],
+    "refined": [
+      "<T as BorrowGo>::go"
+    ],
+    "comparison": "MATCH"
+  },
+  {
     "case": "relay",
     "native": [
       "<S as Source>::read"

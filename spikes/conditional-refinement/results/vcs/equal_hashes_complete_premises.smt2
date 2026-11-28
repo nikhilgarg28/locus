@@ -13,6 +13,6 @@
 (assert
  (= start_a start_b))
 (assert
- (let (($x36 (= (finish (run start_a trace_a)) (finish (run start_b trace_b)))))
-(not $x36)))
+ (let (($x161 (= (finish (run start_a trace_a)) (finish (run start_b trace_b)))))
+(not $x161)))
 (check-sat)

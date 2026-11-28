@@ -9,6 +9,6 @@
 (assert
  (= s2 (run s0 prefix)))
 (assert
- (let (($x44 (= s2 (run s0 prefix))))
-(not $x44)))
+ (let (($x244 (= s2 (run s0 prefix))))
+(not $x244)))
 (check-sat)

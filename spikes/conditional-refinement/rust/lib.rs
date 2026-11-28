@@ -28,7 +28,7 @@ pub trait Reader {
 pub struct Relay;
 macro_rules! read_body {
     ($s:ident) => {
-        <S as Source>::read($s)
+        $s.read()
     };
 }
 impl Reader for Relay {
@@ -89,26 +89,19 @@ pub mod checking {
         (eq_body!(a, b), obligation())
     }
 
-    // The runtime associated type stays B::Hasher. Extra evidence is local to
-    // this checking signature; Rust does not always elaborate associated bounds.
-    pub trait BuilderEvidence: BuildHasher
-    where
-        Self::Hasher: HasherEvidence,
-    {
-    }
+    // Rust elaborates the associated-type bound from this supertrait form,
+    // including in downstream generic callers. No repeated where clause.
+    pub trait BuilderEvidence: BuildHasher<Hasher: HasherEvidence> {}
     impl BuilderEvidence for Seeded {}
-    pub fn builder_skeleton<B: BuilderEvidence>(b: &B) -> B::Hasher
-    where
-        B::Hasher: HasherEvidence,
-    {
+    pub fn builder_skeleton<B: BuilderEvidence>(b: &B) -> B::Hasher {
         <B as BuildHasher>::build_hasher(b)
     }
 }
 
 macro_rules! key_body {
     ($key:ident, $h:ident) => {{
-        <H as Hasher>::write_u32($h, $key.id);
-        <H as Hasher>::write_u8($h, $key.kind);
+        $h.write_u32($key.id);
+        $h.write_u8($key.kind);
     }};
 }
 pub(crate) use key_body;
@@ -126,7 +119,7 @@ impl Hash for Key {
 
 macro_rules! eq_body {
     ($a:ident, $b:ident) => {
-        <T as PartialEq>::eq(&$a.0, &$b.0)
+        $a.0.eq(&$b.0)
     };
 }
 pub(crate) use eq_body;

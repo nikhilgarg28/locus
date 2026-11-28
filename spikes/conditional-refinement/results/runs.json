@@ -106,6 +106,30 @@
     "passed": true
   },
   {
+    "name": "associated_supertrait_client",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/cases/associated_supertrait_client.rs",
+      "--extern",
+      "conditional_probe=/workspace/locus-conditional-spike/spikes/conditional-refinement/target/libconditional_probe.rlib",
+      "-o",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/associated_supertrait_client"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
+    "name": "associated_supertrait_client-run",
+    "command": [
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/associated_supertrait_client"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
     "name": "native_client",
     "command": [
       "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",

@@ -65,7 +65,8 @@ for source in sorted((ROOT / "cases").glob("*.rs")):
         command(source.stem + "-run", [binary])
 
 command("dispatch-build", [*common, "rust/dispatch.rs", "-o", TARGET / "dispatch"])
-command("dispatch-run", [TARGET / "dispatch"], tokens=["weak=11 drift=22 pinned=11"])
+command("dispatch-run", [TARGET / "dispatch"], tokens=[
+    "weak=11 drift=22 pinned=11", "logical_receiver=33 logical_static=11"])
 command("dispatch-mir", [*common, "--emit=mir", "rust/dispatch.rs", "-o", TARGET / "dispatch.mir"])
 command("library-mir", [*common, "--crate-type=rlib", "--crate-name=conditional_probe",
                         "--emit=mir", "rust/lib.rs", "-o", TARGET / "library.mir"])
@@ -90,6 +91,13 @@ pinned = selected(d, lambda h: h.startswith("strong_pinned("))
 assert w and w != drift and w == pinned
 calls = [{"case": "drift", "native": w, "refined": drift, "comparison": "REJECT"},
          {"case": "pinned", "native": w, "refined": pinned, "comparison": "MATCH"}]
+receiver = selected(d, lambda h: h.startswith("logical_receiver("))
+static = selected(d, lambda h: h.startswith("logical_static("))
+assert w != receiver and w == static
+calls.extend([
+    {"case": "logical_receiver", "native": w, "refined": receiver, "comparison": "REJECT"},
+    {"case": "logical_no_receiver", "native": w, "refined": static, "comparison": "MATCH"},
+])
 library = functions(TARGET / "library.mir")
 for label, native, refined in [
     ("relay", lambda h: "::read_one(" in h, lambda h: h.startswith("relay_skeleton(")),
@@ -100,14 +108,19 @@ for label, native, refined in [
     assert a and a == b, (label, a, b)
     calls.append({"case": label, "native": a, "refined": b, "comparison": "MATCH"})
 (OUT / "call-targets.json").write_text(json.dumps(calls, indent=2) + "\n")
-print("CALL TARGETS: four matches, one rejected drift", flush=True)
+print("CALL TARGETS: five matches, two rejected drifts", flush=True)
 
 command("proof-contexts", [sys.executable, ROOT / "proof_contexts.py"], tokens=["0 failures"])
 proof = json.loads((OUT / "proof-contexts.json").read_text())
 summary = {"rust_tests_per_profile": 13, "profiles": ["debug", "optimized"],
-           "compile_run_cases": 3, "expected_compiler_rejections": len(errors),
-           "call_target_comparisons": len(calls), "proof_context_queries": len(proof["queries"]),
-           "model_program_verdicts": len(json.loads((OUT / "program-verdicts.json").read_text())),
+           "compile_run_cases": 4, "expected_compiler_rejections": len(errors),
+           "call_target_comparisons": len(calls),
+           "logic_evidence": "Hand-written event-order countermodel; no compiler verification",
+           "illustrations": {
+               "smt_queries": len(proof["queries"]),
+               "policy_examples": len(json.loads((OUT / "program-verdicts.json").read_text())),
+               "context_separation_encoded_not_tested": True,
+           },
            "locus_programs_compiled": 0, "all_passed": True}
 (OUT / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 print(json.dumps(summary, sort_keys=True))

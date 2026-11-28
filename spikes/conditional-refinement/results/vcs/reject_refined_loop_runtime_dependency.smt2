@@ -7,6 +7,6 @@
 (assert
  (> length 0))
 (assert
- (let (($x197 (< index length)))
-(not $x197)))
+ (let (($x19 (< index length)))
+(not $x19)))
 (check-sat)

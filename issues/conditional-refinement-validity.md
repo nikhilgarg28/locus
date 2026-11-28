@@ -29,14 +29,19 @@ construction, resource obligation or proof-dependent unreachable path.
    handwritten implementations and generic method bounds.
 
 The [conditional-refinement spike](../spikes/conditional-refinement/README.md)
-supports the Rust shapes for option 1 and local obligations for option 2. It
-does not implement a Locus verifier. Public Rust marker traits are forgeable;
-actual checked evidence registration remains necessary.
+supports the Rust shapes for option 1. Its hand-written formulas illustrate
+option 2; their routing and premise reuse do not test a verification algorithm.
+Public Rust marker traits are forgeable; actual checked evidence registration
+remains necessary.
 
 ## Related gates
 
-- Resolved runtime callees and type/receiver adjustments must be preserved.
-- Associated-type evidence must be elaborated explicitly in typing skeletons.
+- The initial lowering candidate compares resolved runtime callees and rejects
+  mismatches, asking for source qualification. Automatic pinning requires a
+  separate resolve-and-rewrite stage. Logical stubs should have no receivers.
+- The tested `BuildHasher<Hasher: HasherEvidence>` supertrait form propagates
+  evidence without repeated where clauses; other associated-bound shapes
+  remain to be validated.
 - State simulation replaces exact-emission guarantees only if the owner adopts
   that change to I04; native interfaces and generic Hasher bounds are preserved.
 - Existing invariant rules cover observable values after unwind. A verified
@@ -55,3 +60,14 @@ The experiment tests native/refined Rust shapes, call-target divergence,
 explicit proof contexts, conditional implementation evidence, defaults and
 failure cases. Results and candidate future Locus source are linked above.
 No semantic option is closed by the experiment.
+
+### 2026-11-28, Claude review corrections
+
+Reproduced the associated-supertrait encoding and logical-stub receiver hazard.
+The spike now uses unqualified calls for its native/refined body comparisons,
+and recommends compare-and-reject before any staged automatic pinning.
+The candidate rejection sources were corrected from strongly bounded free
+functions to refined methods with real weaker native views. The report now
+separates Rust evidence and the event-order countermodel from illustrative
+formula queries and an explicitly encoded context-routing policy. No option
+above is adopted by these corrections.

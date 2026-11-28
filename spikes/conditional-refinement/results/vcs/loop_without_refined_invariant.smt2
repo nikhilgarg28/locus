@@ -7,6 +7,6 @@
 (declare-fun s0 () State)
 (declare-fun s2 () State)
 (assert
- (let (($x127 (= s2 (run s0 prefix))))
-(not $x127)))
+ (let (($x47 (= s2 (run s0 prefix))))
+(not $x47)))
 (check-sat)

@@ -21,9 +21,10 @@ future_loop_initialization: unsat (PASS)
 future_loop_preservation: unsat (PASS)
 future_loop_exit: unsat (PASS)
 reject_refined_loop_runtime_dependency: sat (PASS)
+refined_loop_index_fact: unsat (PASS)
 equal_hashes_complete_premises: unsat (PASS)
 missing_builder_state: sat (PASS)
 missing_equiv_hash: sat (PASS)
 unwind_no_success_relation: sat (PASS)
 future_recapture_then_success: unsat (PASS)
-PROOF CONTEXT QUERIES: 28 matched, 0 failures
+PROOF CONTEXT QUERIES: 29 matched, 0 failures
