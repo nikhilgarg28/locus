@@ -1,0 +1,14 @@
+{
+  "rust_tests_per_profile": 13,
+  "profiles": [
+    "debug",
+    "optimized"
+  ],
+  "compile_run_cases": 3,
+  "expected_compiler_rejections": 7,
+  "call_target_comparisons": 5,
+  "proof_context_queries": 28,
+  "model_program_verdicts": 14,
+  "locus_programs_compiled": 0,
+  "all_passed": true
+}

@@ -58,3 +58,12 @@ The owner approved the canonical design after reviewing the meta separator, muta
 > Good - let's consider this settled now. Please commit it, push the PR in background. What other items did we have in the issue list? What's next?
 
 PR #26 publishes the canonical design note and links it from the affected drafts. This issue records the remaining migration and integration work without changing existing rules, decided outcomes or trust entries.
+
+### 2026-11-28, conditional-refinement experiment
+
+The owner requested a spike following Claude's review of native Hash/Hasher
+state contracts. The [report](../spikes/conditional-refinement/README.md) and
+[open decision](conditional-refinement-validity.md) cover conditional bounds
+at method and implementation level, separate proof contexts, call-target
+preservation, and the native-validity boundary. This is experimental evidence;
+the hashing migration and semantic choices above remain open.

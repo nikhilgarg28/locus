@@ -1,0 +1,17 @@
+// Not a crate module: this records the missing proof and candidate future rule.
+use crate::hashing::{Hash, Hasher};
+
+fn hash_all<K: Hash, H: Hasher>(items: &[K], h: &mut H) {
+    for item in items { item.hash(h); }
+    // OPEN: to certify the whole effect, relate H's current state to the
+    // concatenated traces of the processed prefix. Result-only mode has no
+    // such invariant at the loop join.
+}
+
+// Future candidate, deliberately without invented annotation syntax:
+//   Refined-view invariant:
+//     state(h_current) === run(state_on_entry, traces(processed_prefix))
+//   Check initialization, preservation, all exits and continues in that view.
+//   The native pass proves its own runtime obligations without that invariant.
+// This is a smaller route than proof-dependency analysis, but neither syntax
+// nor a complete verification algorithm is adopted by this workload.

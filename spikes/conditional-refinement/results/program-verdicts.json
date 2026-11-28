@@ -1,0 +1,184 @@
+[
+  {
+    "name": "Relay",
+    "runtime_obligations": [],
+    "meta_obligations": [
+      "relay_refined_result"
+    ],
+    "verdict": "accept",
+    "expected": "accept",
+    "passed": true,
+    "diagnostic": "",
+    "mode": "result-only"
+  },
+  {
+    "name": "Key",
+    "runtime_obligations": [],
+    "meta_obligations": [
+      "hash_two_write_composition"
+    ],
+    "verdict": "accept",
+    "expected": "accept",
+    "passed": true,
+    "diagnostic": "",
+    "mode": "result-only"
+  },
+  {
+    "name": "wrong_key_trace",
+    "runtime_obligations": [],
+    "meta_obligations": [
+      "reject_wrong_event_order"
+    ],
+    "verdict": "reject",
+    "expected": "reject",
+    "passed": true,
+    "diagnostic": "specified event order is not established",
+    "mode": "result-only"
+  },
+  {
+    "name": "sealed_construction",
+    "runtime_obligations": [
+      "reject_sealed_construction_native"
+    ],
+    "meta_obligations": [
+      "sealed_construction_strong_would_prove"
+    ],
+    "verdict": "reject",
+    "expected": "reject",
+    "passed": true,
+    "diagnostic": "conditional evidence cannot discharge a native runtime obligation",
+    "mode": "result-only"
+  },
+  {
+    "name": "proof_precondition",
+    "runtime_obligations": [
+      "reject_proof_precondition_native"
+    ],
+    "meta_obligations": [
+      "proof_precondition_strong_would_prove"
+    ],
+    "verdict": "reject",
+    "expected": "reject",
+    "passed": true,
+    "diagnostic": "conditional evidence cannot discharge a native runtime obligation",
+    "mode": "result-only"
+  },
+  {
+    "name": "unchecked_index",
+    "runtime_obligations": [
+      "reject_unchecked_index_native"
+    ],
+    "meta_obligations": [
+      "unchecked_index_strong_would_prove"
+    ],
+    "verdict": "reject",
+    "expected": "reject",
+    "passed": true,
+    "diagnostic": "conditional evidence cannot discharge a native runtime obligation",
+    "mode": "result-only"
+  },
+  {
+    "name": "unreachable",
+    "runtime_obligations": [
+      "reject_conditional_unreachable"
+    ],
+    "meta_obligations": [
+      "conditional_unreachable_strong"
+    ],
+    "verdict": "reject",
+    "expected": "reject",
+    "passed": true,
+    "diagnostic": "",
+    "mode": "result-only"
+  },
+  {
+    "name": "guarded_sealed",
+    "runtime_obligations": [
+      "guarded_sealed_construction"
+    ],
+    "meta_obligations": [],
+    "verdict": "accept",
+    "expected": "accept",
+    "passed": true,
+    "diagnostic": "",
+    "mode": "result-only"
+  },
+  {
+    "name": "unconditional_helper",
+    "runtime_obligations": [
+      "unconditional_helper_retained"
+    ],
+    "meta_obligations": [],
+    "verdict": "accept",
+    "expected": "accept",
+    "passed": true,
+    "diagnostic": "",
+    "mode": "result-only"
+  },
+  {
+    "name": "ancestor",
+    "runtime_obligations": [
+      "ancestor_contract_not_from_child"
+    ],
+    "meta_obligations": [
+      "child_contract_positive"
+    ],
+    "verdict": "reject",
+    "expected": "reject",
+    "passed": true,
+    "diagnostic": "",
+    "mode": "result-only"
+  },
+  {
+    "name": "loop_result_only",
+    "runtime_obligations": [],
+    "meta_obligations": [
+      "loop_without_refined_invariant"
+    ],
+    "verdict": "reject",
+    "expected": "reject",
+    "passed": true,
+    "diagnostic": "missing refinement-only invariant linking state to the processed prefix",
+    "mode": "result-only"
+  },
+  {
+    "name": "loop_future_annotation",
+    "runtime_obligations": [],
+    "meta_obligations": [
+      "future_loop_initialization",
+      "future_loop_preservation",
+      "future_loop_exit"
+    ],
+    "verdict": "accept",
+    "expected": "accept",
+    "passed": true,
+    "diagnostic": "",
+    "mode": "future-refined-invariant"
+  },
+  {
+    "name": "loop_runtime_dependency",
+    "runtime_obligations": [
+      "reject_refined_loop_runtime_dependency"
+    ],
+    "meta_obligations": [
+      "future_loop_exit"
+    ],
+    "verdict": "reject",
+    "expected": "reject",
+    "passed": true,
+    "diagnostic": "",
+    "mode": "future-refined-invariant"
+  },
+  {
+    "name": "forged_marker",
+    "runtime_obligations": [],
+    "meta_obligations": [
+      "reject_forged_marker_certificate"
+    ],
+    "verdict": "reject",
+    "expected": "reject",
+    "passed": true,
+    "diagnostic": "",
+    "mode": "result-only"
+  }
+]

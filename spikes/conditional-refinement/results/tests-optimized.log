@@ -1,0 +1,17 @@
+
+running 13 tests
+test builders_supply_equal_initial_states_and_hash_one ... ok
+test catching_panic_exposes_partial_state_in_rust ... ok
+test concatenation_composes_at_sample_inputs ... ok
+test default_write_u32_requires_its_own_correspondence ... ok
+test erasure_does_not_prove_sealed_invariant ... ok
+test future_loop_runtime_body_remains_native ... ok
+test implementation_level_native_bound_stays_weak ... ok
+test key_matches_both_models_for_sample_states ... ok
+test native_only_hasher_is_usable ... ok
+test native_relay_accepts_ordinary_500 ... ok
+test one_hasher_can_hide_wrong_event_order ... ok
+test string_and_str_native_paths_match_for_this_recorder ... ok
+test whole_value_replacement_preserves_invariant_on_unwind ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

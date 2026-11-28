@@ -1,0 +1,36 @@
+// Candidate rejection cases, intentionally not modules of lib.lc.
+// These are NOT compiler-tested or decided litmus outcomes.
+use crate::relay::{Source, SmallSource};
+
+struct SealedSmall { value: u32, valid: @(value < 4) }
+
+fn requires_small(n: u32, p: @(n < 4)) -> u32 { n }
+
+// If this body is exposed under S: Source, its native check must reject it.
+fn conditional_sealed<S: SmallSource>(s: &mut S) -> SealedSmall {
+    let n = s.read();
+    SealedSmall { value: n, valid: _ }
+}
+
+// The same rejection applies even if a returned meta proof is valid.
+fn conditional_precondition<S: SmallSource>(s: &mut S) -> u32 {
+    let n = s.read();
+    requires_small(n, _)
+}
+
+fn conditional_unreachable<S: SmallSource>(s: &mut S) -> u32 {
+    let n = s.read();
+    if n >= 4 {
+        // Conditional contradiction must not remove a possible native path.
+        // Independently, today's logical-never rule already forbids using this
+        // erased logical eliminator to implement runtime divergence. This is
+        // therefore a defense-in-depth case, not an isolated new rejection.
+        unreachable(_)
+    } else { n }
+}
+
+// A real guard can support the constructor under the weak interface.
+fn guarded<S: Source>(s: &mut S) -> Option<SealedSmall> {
+    let n = s.read();
+    if n < 4 { Some(SealedSmall { value: n, valid: _ }) } else { None }
+}

@@ -1,0 +1,323 @@
+[
+  {
+    "name": "rustc-version",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--version",
+      "--verbose"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
+    "name": "library",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "-Dwarnings",
+      "--crate-type=rlib",
+      "--crate-name=conditional_probe",
+      "rust/lib.rs",
+      "-o",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/libconditional_probe.rlib"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
+    "name": "build-tests-debug",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "-Dwarnings",
+      "--test",
+      "rust/tests.rs",
+      "--extern",
+      "conditional_probe=/workspace/locus-conditional-spike/spikes/conditional-refinement/target/libconditional_probe.rlib",
+      "-o",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/tests-debug"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
+    "name": "tests-debug",
+    "command": [
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/tests-debug",
+      "--test-threads=1"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
+    "name": "build-tests-optimized",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "-O",
+      "-Dwarnings",
+      "--test",
+      "rust/tests.rs",
+      "--extern",
+      "conditional_probe=/workspace/locus-conditional-spike/spikes/conditional-refinement/target/libconditional_probe.rlib",
+      "-o",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/tests-optimized"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
+    "name": "tests-optimized",
+    "command": [
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/tests-optimized",
+      "--test-threads=1"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
+    "name": "accept_forged_marker_rust",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/cases/accept_forged_marker_rust.rs",
+      "--extern",
+      "conditional_probe=/workspace/locus-conditional-spike/spikes/conditional-refinement/target/libconditional_probe.rlib",
+      "-o",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/accept_forged_marker_rust"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
+    "name": "accept_forged_marker_rust-run",
+    "command": [
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/accept_forged_marker_rust"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
+    "name": "native_client",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/cases/native_client.rs",
+      "--extern",
+      "conditional_probe=/workspace/locus-conditional-spike/spikes/conditional-refinement/target/libconditional_probe.rlib",
+      "-o",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/native_client"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
+    "name": "native_client-run",
+    "command": [
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/native_client"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
+    "name": "refined_client",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/cases/refined_client.rs",
+      "--extern",
+      "conditional_probe=/workspace/locus-conditional-spike/spikes/conditional-refinement/target/libconditional_probe.rlib",
+      "-o",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/refined_client"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
+    "name": "refined_client-run",
+    "command": [
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/refined_client"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
+    "name": "reject_implicit_associated_bound",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/cases/reject_implicit_associated_bound.rs",
+      "--extern",
+      "conditional_probe=/workspace/locus-conditional-spike/spikes/conditional-refinement/target/libconditional_probe.rlib",
+      "-o",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/reject_implicit_associated_bound"
+    ],
+    "expected_error": "E0277",
+    "returncode": 1,
+    "passed": true
+  },
+  {
+    "name": "reject_native_eq_only_evidence",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/cases/reject_native_eq_only_evidence.rs",
+      "--extern",
+      "conditional_probe=/workspace/locus-conditional-spike/spikes/conditional-refinement/target/libconditional_probe.rlib",
+      "-o",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/reject_native_eq_only_evidence"
+    ],
+    "expected_error": "E0277",
+    "returncode": 1,
+    "passed": true
+  },
+  {
+    "name": "reject_new_runtime_bound",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/cases/reject_new_runtime_bound.rs",
+      "--extern",
+      "conditional_probe=/workspace/locus-conditional-spike/spikes/conditional-refinement/target/libconditional_probe.rlib",
+      "-o",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/reject_new_runtime_bound"
+    ],
+    "expected_error": "E0599",
+    "returncode": 1,
+    "passed": true
+  },
+  {
+    "name": "reject_ordinary_hasher_evidence",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/cases/reject_ordinary_hasher_evidence.rs",
+      "--extern",
+      "conditional_probe=/workspace/locus-conditional-spike/spikes/conditional-refinement/target/libconditional_probe.rlib",
+      "-o",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/reject_ordinary_hasher_evidence"
+    ],
+    "expected_error": "E0277",
+    "returncode": 1,
+    "passed": true
+  },
+  {
+    "name": "reject_ordinary_source_evidence",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/cases/reject_ordinary_source_evidence.rs",
+      "--extern",
+      "conditional_probe=/workspace/locus-conditional-spike/spikes/conditional-refinement/target/libconditional_probe.rlib",
+      "-o",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/reject_ordinary_source_evidence"
+    ],
+    "expected_error": "E0277",
+    "returncode": 1,
+    "passed": true
+  },
+  {
+    "name": "reject_private_proof_constructor",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/cases/reject_private_proof_constructor.rs",
+      "--extern",
+      "conditional_probe=/workspace/locus-conditional-spike/spikes/conditional-refinement/target/libconditional_probe.rlib",
+      "-o",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/reject_private_proof_constructor"
+    ],
+    "expected_error": "E0423",
+    "returncode": 1,
+    "passed": true
+  },
+  {
+    "name": "reject_stronger_native_method",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/cases/reject_stronger_native_method.rs",
+      "--extern",
+      "conditional_probe=/workspace/locus-conditional-spike/spikes/conditional-refinement/target/libconditional_probe.rlib",
+      "-o",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/reject_stronger_native_method"
+    ],
+    "expected_error": "E0276",
+    "returncode": 1,
+    "passed": true
+  },
+  {
+    "name": "dispatch-build",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "rust/dispatch.rs",
+      "-o",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/dispatch"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
+    "name": "dispatch-run",
+    "command": [
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/dispatch"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
+    "name": "dispatch-mir",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "--emit=mir",
+      "rust/dispatch.rs",
+      "-o",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/dispatch.mir"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
+    "name": "library-mir",
+    "command": [
+      "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "--crate-type=rlib",
+      "--crate-name=conditional_probe",
+      "--emit=mir",
+      "rust/lib.rs",
+      "-o",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/target/library.mir"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  },
+  {
+    "name": "proof-contexts",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "/workspace/locus-conditional-spike/spikes/conditional-refinement/proof_contexts.py"
+    ],
+    "expected_error": null,
+    "returncode": 0,
+    "passed": true
+  }
+]

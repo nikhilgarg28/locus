@@ -1,0 +1,382 @@
+{
+  "solver": "4.15.4",
+  "queries": [
+    {
+      "name": "relay_native_no_small_fact",
+      "context": "native",
+      "expected": "sat",
+      "actual": "sat",
+      "passed": true,
+      "note": "Native interface does not certify an ordinary source.",
+      "goal": "source_result < 4",
+      "assumptions": [
+        "source_result >= 0",
+        "source_result < 4294967296"
+      ],
+      "countermodel": "[source_result = 4]"
+    },
+    {
+      "name": "relay_refined_result",
+      "context": "refined",
+      "expected": "unsat",
+      "actual": "unsat",
+      "passed": true,
+      "note": "Additional call fact discharges only the optional result.",
+      "goal": "source_result < 4",
+      "assumptions": [
+        "source_result >= 0",
+        "source_result < 4294967296",
+        "source_result < 4"
+      ]
+    },
+    {
+      "name": "reject_sealed_construction_native",
+      "context": "native-runtime",
+      "expected": "sat",
+      "actual": "sat",
+      "passed": true,
+      "note": "Must reject weaker exposure even if the refined view proves this.",
+      "goal": "source_result < 4",
+      "assumptions": [
+        "source_result >= 0",
+        "source_result < 4294967296"
+      ],
+      "countermodel": "[source_result = 4]"
+    },
+    {
+      "name": "sealed_construction_strong_would_prove",
+      "context": "refined-only",
+      "expected": "unsat",
+      "actual": "unsat",
+      "passed": true,
+      "note": "Diagnostic counterpoint, NOT authorization for runtime use.",
+      "goal": "source_result < 4",
+      "assumptions": [
+        "source_result >= 0",
+        "source_result < 4294967296",
+        "source_result < 4"
+      ]
+    },
+    {
+      "name": "reject_proof_precondition_native",
+      "context": "native-runtime",
+      "expected": "sat",
+      "actual": "sat",
+      "passed": true,
+      "note": "Must reject weaker exposure even if the refined view proves this.",
+      "goal": "source_result < 4",
+      "assumptions": [
+        "source_result >= 0",
+        "source_result < 4294967296"
+      ],
+      "countermodel": "[source_result = 4]"
+    },
+    {
+      "name": "proof_precondition_strong_would_prove",
+      "context": "refined-only",
+      "expected": "unsat",
+      "actual": "unsat",
+      "passed": true,
+      "note": "Diagnostic counterpoint, NOT authorization for runtime use.",
+      "goal": "source_result < 4",
+      "assumptions": [
+        "source_result >= 0",
+        "source_result < 4294967296",
+        "source_result < 4"
+      ]
+    },
+    {
+      "name": "reject_unchecked_index_native",
+      "context": "native-runtime",
+      "expected": "sat",
+      "actual": "sat",
+      "passed": true,
+      "note": "Must reject weaker exposure even if the refined view proves this.",
+      "goal": "source_result < 4",
+      "assumptions": [
+        "source_result >= 0",
+        "source_result < 4294967296"
+      ],
+      "countermodel": "[source_result = 4]"
+    },
+    {
+      "name": "unchecked_index_strong_would_prove",
+      "context": "refined-only",
+      "expected": "unsat",
+      "actual": "unsat",
+      "passed": true,
+      "note": "Diagnostic counterpoint, NOT authorization for runtime use.",
+      "goal": "source_result < 4",
+      "assumptions": [
+        "source_result >= 0",
+        "source_result < 4294967296",
+        "source_result < 4"
+      ]
+    },
+    {
+      "name": "reject_conditional_unreachable",
+      "context": "native-runtime",
+      "expected": "sat",
+      "actual": "sat",
+      "passed": true,
+      "note": "The native branch can execute.",
+      "goal": "False",
+      "assumptions": [
+        "source_result >= 0",
+        "source_result < 4294967296",
+        "source_result >= 4"
+      ],
+      "countermodel": "[source_result = 4]"
+    },
+    {
+      "name": "conditional_unreachable_strong",
+      "context": "refined-only",
+      "expected": "unsat",
+      "actual": "unsat",
+      "passed": true,
+      "note": "Only the refined branch is impossible.",
+      "goal": "False",
+      "assumptions": [
+        "source_result >= 0",
+        "source_result < 4294967296",
+        "source_result < 4",
+        "source_result >= 4"
+      ]
+    },
+    {
+      "name": "guarded_sealed_construction",
+      "context": "native-runtime",
+      "expected": "unsat",
+      "actual": "unsat",
+      "passed": true,
+      "note": "A real runtime guard supplies native-valid evidence.",
+      "goal": "source_result < 4",
+      "assumptions": [
+        "source_result >= 0",
+        "source_result < 4294967296",
+        "source_result < 4"
+      ]
+    },
+    {
+      "name": "unconditional_helper_retained",
+      "context": "native-runtime",
+      "expected": "unsat",
+      "actual": "unsat",
+      "passed": true,
+      "note": "An unconditional verified helper's contract remains available.",
+      "goal": "unconditional_helper_result < 4",
+      "assumptions": [
+        "source_result >= 0",
+        "source_result < 4294967296",
+        "unconditional_helper_result >= 0",
+        "unconditional_helper_result < 4"
+      ]
+    },
+    {
+      "name": "ancestor_contract_not_from_child",
+      "context": "ancestor",
+      "expected": "sat",
+      "actual": "sat",
+      "passed": true,
+      "note": "A parent's promise needs proof under its own assumptions.",
+      "goal": "source_result > 0",
+      "assumptions": [
+        "source_result >= 0",
+        "source_result < 4294967296"
+      ],
+      "countermodel": "[source_result = 0]"
+    },
+    {
+      "name": "child_contract_positive",
+      "context": "child",
+      "expected": "unsat",
+      "actual": "unsat",
+      "passed": true,
+      "note": "Cannot project this promise to an ancestor for arbitrary Source.",
+      "goal": "source_result > 0",
+      "assumptions": [
+        "source_result >= 0",
+        "source_result < 4294967296",
+        "source_result > 0",
+        "source_result < 4"
+      ]
+    },
+    {
+      "name": "reject_forged_marker_certificate",
+      "context": "implementation-certificate",
+      "expected": "sat",
+      "actual": "sat",
+      "passed": true,
+      "note": "The public Rust marker compiles, but its claimed contract is false.",
+      "goal": "source_result < 4",
+      "assumptions": [
+        "source_result == 500"
+      ],
+      "countermodel": "[source_result = 500]"
+    },
+    {
+      "name": "hash_native_no_effect_fact",
+      "context": "native",
+      "expected": "sat",
+      "actual": "sat",
+      "passed": true,
+      "note": "A native Hasher bound has no model transition contract.",
+      "goal": "s2 == step(step(s0, e1), e2)",
+      "assumptions": [],
+      "countermodel": "[e2 = Event!val!1,\n s2 = State!val!0,\n e1 = Event!val!0,\n s0 = State!val!1,\n step = [(State!val!2, Event!val!1) -> State!val!3,\n         else -> State!val!2]]"
+    },
+    {
+      "name": "hash_two_write_composition",
+      "context": "refined",
+      "expected": "unsat",
+      "actual": "unsat",
+      "passed": true,
+      "note": "Expanded run on two events matches successive normal-return contracts.",
+      "goal": "s2 == step(step(s0, e1), e2)",
+      "assumptions": [
+        "s1 == step(s0, e1)",
+        "s2 == step(s1, e2)"
+      ]
+    },
+    {
+      "name": "reject_wrong_event_order",
+      "context": "refined",
+      "expected": "sat",
+      "actual": "sat",
+      "passed": true,
+      "note": "A commutative concrete hasher would hide this mistake; generic step does not.",
+      "goal": "s2 == step(step(s0, e2), e1)",
+      "assumptions": [
+        "s1 == step(s0, e1)",
+        "s2 == step(s1, e2)"
+      ],
+      "countermodel": "[e2 = Event!val!1,\n e1 = Event!val!0,\n s0 = State!val!0,\n s1 = State!val!1,\n s2 = State!val!2,\n step = [(State!val!1, Event!val!1) -> State!val!2,\n         (State!val!0, Event!val!1) -> State!val!3,\n         (State!val!3, Event!val!0) -> State!val!4,\n         else -> State!val!1]]"
+    },
+    {
+      "name": "loop_without_refined_invariant",
+      "context": "refined",
+      "expected": "sat",
+      "actual": "sat",
+      "passed": true,
+      "note": "Return-only mode loses the state/prefix relationship at the loop join.",
+      "goal": "s2 == run(s0, prefix)",
+      "assumptions": [],
+      "countermodel": "[prefix = Trace!val!0,\n s2 = State!val!0,\n s0 = State!val!1,\n run = [else -> State!val!2]]"
+    },
+    {
+      "name": "future_loop_initialization",
+      "context": "future-refined-loop",
+      "expected": "unsat",
+      "actual": "unsat",
+      "passed": true,
+      "note": "Uses the empty-trace defining equation.",
+      "goal": "s0 == run(s0, empty)",
+      "assumptions": [
+        "run(s0, empty) == s0"
+      ]
+    },
+    {
+      "name": "future_loop_preservation",
+      "context": "future-refined-loop",
+      "expected": "unsat",
+      "actual": "unsat",
+      "passed": true,
+      "note": "Assumes the explicit concat lemma instance; this query does not prove that lemma.",
+      "goal": "s2 == run(s0, concat(prefix, child))",
+      "assumptions": [
+        "s1 == run(s0, prefix)",
+        "s2 == run(s1, child)",
+        "run(s0, concat(prefix, child)) ==\nrun(run(s0, prefix), child)"
+      ]
+    },
+    {
+      "name": "future_loop_exit",
+      "context": "future-refined-loop",
+      "expected": "unsat",
+      "actual": "unsat",
+      "passed": true,
+      "note": "A preserved refinement-only invariant supplies the result.",
+      "goal": "s2 == run(s0, prefix)",
+      "assumptions": [
+        "s2 == run(s0, prefix)"
+      ]
+    },
+    {
+      "name": "reject_refined_loop_runtime_dependency",
+      "context": "native-runtime",
+      "expected": "sat",
+      "actual": "sat",
+      "passed": true,
+      "note": "A stronger loop invariant cannot justify a native indexing precondition.",
+      "goal": "index < length",
+      "assumptions": [
+        "index >= 0",
+        "length > 0"
+      ],
+      "countermodel": "[index = 1, length = 1]"
+    },
+    {
+      "name": "equal_hashes_complete_premises",
+      "context": "library-law",
+      "expected": "unsat",
+      "actual": "unsat",
+      "passed": true,
+      "note": "Equivalence supplies trace equality; builder correspondence supplies initial-state equality.",
+      "goal": "finish(run(start_a, trace_a)) ==\nfinish(run(start_b, trace_b))",
+      "assumptions": [
+        "trace_a == trace_b",
+        "start_a == start_b"
+      ]
+    },
+    {
+      "name": "missing_builder_state",
+      "context": "library-law",
+      "expected": "sat",
+      "actual": "sat",
+      "passed": true,
+      "note": "Different seeds may give different digests for the same key.",
+      "goal": "finish(run(start_a, trace_a)) ==\nfinish(run(start_b, trace_b))",
+      "assumptions": [
+        "trace_a == trace_b"
+      ],
+      "countermodel": "[trace_b = Trace!val!0,\n start_a = State!val!0,\n start_b = State!val!2,\n trace_a = Trace!val!0,\n run = [(State!val!2, Trace!val!0) -> State!val!3,\n        else -> State!val!1],\n finish = [State!val!3 -> 3, else -> 2]]"
+    },
+    {
+      "name": "missing_equiv_hash",
+      "context": "library-law",
+      "expected": "sat",
+      "actual": "sat",
+      "passed": true,
+      "note": "Runtime equality alone does not equate specified traces.",
+      "goal": "finish(run(start_a, trace_a)) ==\nfinish(run(start_b, trace_b))",
+      "assumptions": [
+        "start_a == start_b"
+      ],
+      "countermodel": "[trace_a = Trace!val!0,\n trace_b = Trace!val!1,\n start_b = State!val!0,\n start_a = State!val!0,\n run = [(State!val!0, Trace!val!1) -> State!val!2,\n        else -> State!val!1],\n finish = [State!val!2 -> 3, else -> 2]]"
+    },
+    {
+      "name": "unwind_no_success_relation",
+      "context": "exceptional-state-model",
+      "expected": "sat",
+      "actual": "sat",
+      "passed": true,
+      "note": "No successful-call equation is supplied on unwind.",
+      "goal": "unknown == step(s0, e1)",
+      "assumptions": [],
+      "countermodel": "[unknown = State!val!0,\n e1 = Event!val!0,\n s0 = State!val!1,\n step = [else -> State!val!2]]"
+    },
+    {
+      "name": "future_recapture_then_success",
+      "context": "exceptional-state-model",
+      "expected": "unsat",
+      "actual": "unsat",
+      "passed": true,
+      "note": "Conditional on valid recapture by a future catch contract; proves no catch rule.",
+      "goal": "recovered == step(unknown, e2)",
+      "assumptions": [
+        "recovered == step(unknown, e2)"
+      ]
+    }
+  ],
+  "failures": 0
+}

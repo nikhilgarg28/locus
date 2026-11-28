@@ -1,0 +1,19 @@
+# Conditional refinement workload
+
+Candidate Locus sources for the native/refined contract-view experiment. This
+is an unverified future crate, not normative litmus. The proposed conditional
+bound and meta-result syntax is not implemented. `cargo build` cannot compile
+this crate yet. No source here depends on executable spike code.
+
+- `src/relay.lc`: native and certified callers of a generic trait method.
+- `src/hashing.lc`: logical state, method effects, and a native-shaped key body.
+- `src/rejections.lc`: intended rejected examples; kept outside the library's
+  module tree so the eventual accepted workload can be compiled independently.
+- `src/loops.open.lc`: the missing invariant and a future annotation candidate;
+  no new annotation spelling is adopted.
+
+The independent [Rust/SMT spike](../../spikes/conditional-refinement/README.md)
+tests proposed lowering shapes and explicit formulas. It does not compile or
+verify these sources. The HashEvent/Seq support, Snapshot derivation, actual
+proof terms, evidence registration, and whole-program source translation remain
+required before this can be a verified library.

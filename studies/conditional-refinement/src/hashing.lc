@@ -1,0 +1,67 @@
+// Library definitions, not compiler primitives. Event payload validity and the
+// complete Hasher method inventory remain library obligations.
+#[derive(Logical)]
+pub enum HashEvent {
+    U32(Nat),
+    U8(Nat),
+    Bytes(Seq<Nat>),
+}
+
+pub trait Hasher: Snapshot refines std::hash::Hasher {
+    type State: Logical;
+    logic fn state(s: Snap<Self>) -> Self::State;
+    logic fn step(s: Self::State, event: HashEvent) -> Self::State;
+    logic fn finish_value(s: Self::State) -> Nat;
+
+    fn write_u32(&mut self, n: u32) # {
+        effect: @(Self::state(snap(final!(self))) ===
+            Self::step(Self::state(snap(self)), HashEvent::U32(n))),
+    };
+    fn write_u8(&mut self, n: u8) # {
+        effect: @(Self::state(snap(final!(self))) ===
+            Self::step(Self::state(snap(self)), HashEvent::U8(n))),
+    };
+    fn finish(&self) -> (n: u64) # {
+        value: @(snap(n) === Self::finish_value(Self::state(snap(self)))),
+    };
+}
+
+// Interface-only in this workload. Its ordinary inductive implementation owes:
+// run(s, []) = s; run(s, e :: rest) = run(step(s,e), rest).
+logic fn run<H: Hasher>(s: H::State, events: Seq<HashEvent>) -> H::State;
+
+pub trait Hash: Snapshot refines std::hash::Hash {
+    logic fn trace(s: Snap<Self>) -> Seq<HashEvent>;
+    fn hash<H: Hasher>(&self, h: &mut H) # {
+        effect: @(H::state(snap(final!(h))) ===
+            run::<H>(H::state(snap(h)), Self::trace(snap(self)))),
+    };
+}
+
+pub struct Key { pub id: u32, pub kind: u8 }
+impl Hash for Key {
+    logic fn trace(k: Snap<Key>) -> Seq<HashEvent> {
+        seq![HashEvent::U32(k.id), HashEvent::U8(k.kind)]
+    }
+    fn hash<H: Hasher>(&self, h: &mut H) # {
+        effect: @(H::state(snap(final!(h))) ===
+            run::<H>(H::state(snap(h)), Self::trace(snap(self)))),
+    } {
+        h.write_u32(self.id);
+        h.write_u8(self.kind);
+        // Two completed reborrows, two transition facts, then run unfolding.
+        () # { effect: _ }
+    }
+}
+
+fn ordinary<K: std::hash::Hash, H: std::hash::Hasher>(k: &K, h: &mut H) {
+    <K as std::hash::Hash>::hash(k, h);
+}
+
+fn certified<K: Hash, H: Hasher>(k: &K, h: &mut H) # {
+    effect: @(H::state(snap(final!(h))) ===
+        run::<H>(H::state(snap(h)), K::trace(snap(k)))),
+} {
+    <K as Hash>::hash(k, h);
+    () # { effect: _ }
+}

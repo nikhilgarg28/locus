@@ -1,0 +1,9 @@
+error[E0276]: impl has stricter requirements than trait
+ --> /workspace/locus-conditional-spike/spikes/conditional-refinement/cases/reject_stronger_native_method.rs:4:20
+  |
+4 |     fn read_one<S: SmallSourceEvidence>(&self, s: &mut S) -> u32 {
+  |                    ^^^^^^^^^^^^^^^^^^^ impl has extra requirement `S: conditional_probe::SmallSourceEvidence`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0276`.
