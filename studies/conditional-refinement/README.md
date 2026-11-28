@@ -14,6 +14,14 @@ this crate yet. No source here depends on executable spike code.
 - `src/loops.open.lc`: the missing invariant and a future annotation candidate;
   no new annotation spelling is adopted.
 
+The owner subsequently selected the first conditional-evidence milestone.
+Conditional facts may support refined results anonymously; explicit bindings
+unavailable in the native view and refined-only internal annotations await the
+[required follow-up](../../issues/conditional-refinement-annotations.md).
+Its [open linked-list example](../../litmus/conditional-refinement/linked-list-hash.open.lc)
+includes the actual traversal. The slice sketch here remains illustrative;
+its free-function bounds are not automatically weakened to native bounds.
+
 The independent [Rust/SMT spike](../../spikes/conditional-refinement/README.md)
 tests proposed lowering shapes and explicit formulas. It does not compile or
 verify these sources. The HashEvent/Seq support, Snapshot derivation, actual

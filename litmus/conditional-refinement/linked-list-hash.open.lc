@@ -1,0 +1,61 @@
+//~ question: Can a refined Hash implementation prove its actual linked-list traversal using a view-specific invariant while retaining an unrestricted native Hasher bound?
+//~ issue: conditional-refinement-annotation-selection
+//~ spec: runtime.loops, traits.evidence, traits.bounds
+
+// OPEN acceptance workload for the required annotation milestone. This is not
+// a claim of compilation or an adopted annotation spelling. The hashing names
+// refer to the proposed library state contracts, not compiler intrinsics.
+use locus::hash::{Hash, Hasher, HashEvent, run};
+
+// Nodes can live at separate addresses. Shared links avoid making ownership,
+// allocation or a new permission protocol part of this annotation question.
+enum List<'a> {
+    Nil,
+    Cons(u32, &'a List<'a>),
+}
+
+impl Hash for List<'_> {
+    logic fn trace(xs: Snap<Self>) -> Seq<HashEvent> {
+        // Snapshot pattern spelling and recursive totality need checking with
+        // the snapshot/library implementation; no trace axiom is introduced.
+        match xs {
+            List::Nil => Seq::Nil,
+            List::Cons(n, tail) => Seq::Cons(HashEvent::U32(n), Self::trace(tail)),
+        }
+    }
+
+    fn hash<H: Hasher>(&self, h: &mut H) # {
+        effect: @(H::state(snap(final!(h))) ===
+            run::<H>(H::state(snap(h)), Self::trace(snap(self)))),
+    } {
+        let mut cursor = self;
+
+        // Required refined-only entry captures: s0 = state(h), xs0 = snap(self).
+        // Required loop invariant (expressed without choosing source syntax):
+        //   run::<H>(state(h_current), trace(snap(cursor)))
+        //     === run::<H>(s0, trace(xs0))
+        // The native body has only H: std::hash::Hasher. Its validity cannot
+        // use this invariant, H::State, or a conditional meta binding.
+        loop {
+            match cursor {
+                List::Nil => break,
+                List::Cons(n, tail) => {
+                    h.write_u32(*n);
+                    cursor = *tail;
+                    // Preservation uses this write's refined transition fact
+                    // and the definition of run on Cons. No whole-list hash
+                    // helper contract supplies the answer.
+                }
+            }
+        }
+        // Nil plus the invariant gives the result. Option 1 alone cannot
+        // retain that invariant across the loop; the hole remains OPEN.
+        () # { effect: _ }
+    }
+}
+
+// Required follow-up variants: naming the write's conditional meta proof;
+// continue and early break obligations; an attempted native use of a
+// conditional proof; and invalidating a captured state before reusing a fact.
+// Verify the logical trace/run definitions and any helpers as ordinary Locus
+// code. Do not replace this traversal with an assumed library specification.

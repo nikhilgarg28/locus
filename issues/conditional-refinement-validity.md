@@ -2,10 +2,29 @@
 
 - **Kind:** decision
 - **Status:** open
-- **Blocks:** generic method refinements and native-shaped verified Hash/Hasher
+- **Blocks:** RFC/specification reconciliation of the owner-approved conditional-evidence rule
 - **Rules:** `traits.impls.conform`, `traits.evidence`, `traits.bounds`, `export.traits`, `contracts.invariants.observed`, `runtime.loops`
 
-## Question
+## Owner decision recorded; RFC reconciliation pending
+
+On 28 November 2026 the owner adopted option 1, explicitly covering both
+method-level and implementation-level evidence, including hand-written
+implementations. The permanent rule and the first-milestone restriction are
+recorded in [the canonical design](../design/meta-results-and-refinement.md#conditional-evidence-and-native-validity).
+The owner decision is settled; this record stays open pending its reconciliation
+into the RFC/specification process, not another choice among the options below.
+
+Conditional evidence cannot discharge native runtime obligations. Initially it
+is available anonymously to refined result proofs, with no explicit bindings of
+conditional meta entries and no refinement-only internal annotations. Ordinary
+native facts and invariants are reusable in the refined context at matching
+program points under existing scope, version and frame rules.
+
+The [required annotation follow-up](conditional-refinement-annotations.md) is
+open design work, with a linked-list traversal acceptance test. Its annotation
+selection remains a [separate decision](conditional-refinement-annotation-selection.md).
+
+## Original question
 
 May one native implementation expose additional contracts under stronger
 logical/refinement bounds, both on methods and on implementation parameters,
@@ -16,7 +35,7 @@ Each exposed ancestor's guarantees are checked under its own assumptions.
 Conditional evidence cannot alone justify a runtime precondition, sealed
 construction, resource obligation or proof-dependent unreachable path.
 
-## Options
+## Options considered
 
 1. Begin with independent native-validity checking and refined result proofs.
    Keep extra evidence out of runtime obligations; retain unconditional helper
@@ -71,3 +90,18 @@ functions to refined methods with real weaker native views. The report now
 separates Rust evidence and the event-order countermodel from illustrative
 formula queries and an explicitly encoded context-routing policy. No option
 above is adopted by these corrections.
+
+### 2026-11-28, owner adopts option 1 on PR #27
+
+After the proposal distinguished the permanent native-validity rule from the
+first milestone, explicitly included hand-written conditional implementations,
+restricted named conditional meta bindings initially, and required an open
+linked-list hashing follow-up, the owner said:
+
+> Go for it - please in background commit and update the PR. And go to the next issue
+
+Recorded the decision in the canonical design and linked draft RFCs 0006 and
+0007 to it. Created open design and annotation-selection records plus the open
+linked-list example. No new annotation syntax, hashing trust, pointer policy or
+decided litmus outcome is selected by this change. RFC acceptance and normative
+reconciliation remain under the existing process.

@@ -21,7 +21,7 @@ Keep the existing issue histories and decisions. Reconciliation must identify ea
 | RFC 0007 and library bridges | Reconcile the provider and twin-method presentation with contracts on the actual native method. Inventory which existing laws become refinements, which remain ordinary logical traits and which still require an adapter. Preserve the adopted I04 hashing requirements until their integration is specified. |
 | Contracts and runtime proof context | Specify dependent result records, hidden witness bindings, anonymous direct proofs, normal-return obligations, branch scope and versioning. Keep pending `final!` restrictions and the existing acquisition protocol. |
 | Mutable assignment | Elaborate named and positional assignment to existing locals, evaluating the right-hand side once and checking fixed proof templates at the resulting versions. Preserve Rust drops and unwinding; reject duplicate destinations and defer non-local destinations. |
-| Lowering and export | Describe evidence registration and cross-crate identity, conditional derive certificates, logical result erasure, and eligible ordinary runtime views. Retain protection against exposed proof inputs, public required Locus bounds and forged callback evidence. |
+| Lowering and export | Describe evidence registration and cross-crate identity, conditional certificates for derives and hand-written implementations, logical result erasure, and eligible ordinary runtime views. Check native validity under original bounds; retain protection against exposed proof inputs, public required Locus bounds and forged callback evidence. |
 | Existing RFCs and workloads | Inventory references in RFCs 0001–0005 and 0008, the specification, collection signatures, examples and studies. Update only affected material and record each changed expectation; retain historical decisions with explicit supersession where appropriate. |
 
 ## Open integration gates
@@ -29,7 +29,7 @@ Keep the existing issue histories and decisions. Reconciliation must identify ea
 - **I04, hashing through the native signature.** Keep `Hash::hash<H: Hasher>(&self, state: &mut H)`. Specify how its body obtains the controlled sink, how the trace identifies that invocation, and how the meta result certifies actual writes. A freely assignable ghost log is not evidence of emission. Preserve shared events, designated leaf and builder trust entries, the failure restriction, and the separation of trace emission from `EquivHash`. No sink-acquisition API or new trust entry is adopted by the note.
 - **I08b, borrowed lookup certificates.** Adapt the parked `Borrow` certificate design and spike to refinement evidence. The actual returned borrow must be connected to the intended observation, the selected equality must agree with the borrowed type's equality, and hashing must emit equal traces. Keep all three obligations; fieldwise hashing alone establishes only the trace relationship.
 - **Additional certificates.** The initial mechanism derives a sibling certificate from an existing verified contract, using captured inputs, the actual result and existing meta results. Settle its registration syntax and verify non-circular dependency checking. Independently attaching another proof annotation to an existing body remains deferred, as do duplicate runtime bodies.
-- **Conditional evidence and lookup.** Validate generic and recursive derives, evidence for complete trait references, comparable and incomparable source-level views, and designated operator views. Monomorphization must not add hidden stronger facts.
+- **Conditional evidence and lookup.** The owner adopted the [native-validity rule and first milestone](../design/meta-results-and-refinement.md#conditional-evidence-and-native-validity), covering method and implementation conditions including hand-written bodies. Reconcile it into RFCs/rules, validate generic and recursive derives, evidence for complete trait references, comparable and incomparable source-level views, and designated operator views. Monomorphization must not add hidden stronger facts. The required [annotation follow-up](conditional-refinement-annotations.md) is open, with named conditional bindings and a real linked-list hashing loop as acceptance work.
 - **Dependent elaboration.** Validate hidden witnesses, named and positional assignment, ancestor projection and implicit exits from `?` or macros. An unsupported exit must be rewritten explicitly, not exempted from a contract.
 - **Deferred scope.** General dependent contract subtyping, refinement evidence on trait objects, meta results on logic functions, combined implementation blocks and protocols beyond the existing returned-loan rules remain outside the initial design.
 
@@ -67,3 +67,13 @@ state contracts. The [report](../spikes/conditional-refinement/README.md) and
 at method and implementation level, separate proof contexts, call-target
 preservation, and the native-validity boundary. This is experimental evidence;
 the hashing migration and semantic choices above remain open.
+
+### 2026-11-28, owner adopts conditional native validity
+
+The owner approved option 1 with explicit coverage of hand-written conditional
+implementations, anonymous conditional facts in refined result proofs, and
+native facts reusable at corresponding program points under normal scope and
+framing. The canonical note now records the permanent rule and initial limits.
+The required annotation follow-up and its selection decision are open, with a
+linked-list traversal example. RFC/spec reconciliation and the independent
+hashing contract migration remain outstanding.

@@ -6,6 +6,13 @@ implementation level, call-target preservation, and a small model of the two
 proof contexts. It adopts no semantics or trusted facts. Nothing outside this
 spike depends on its implementation.
 
+**Subsequent owner decision, 28 November 2026:** the
+[canonical design](../../design/meta-results-and-refinement.md#conditional-evidence-and-native-validity)
+now records option 1 as the first milestone, including hand-written conditional
+implementations. Named conditional bindings and internal annotations have a
+required [open design follow-up](../../issues/conditional-refinement-annotations.md).
+This decision does not increase the experiment's verification coverage.
+
 ## Result
 
 **The Rust probes support the separate-skeleton encoding. The useful logical
@@ -205,8 +212,10 @@ and refined indexing example now explicitly includes the optional invariant
 only in the refined assumptions. It illustrates the intended distinction;
 the harness does not independently test enforcement of that distinction.
 
-View-specific proof annotations remain a design candidate, with no adopted
-syntax or automatic classification rule.
+View-specific proof annotations are now the required next design milestone,
+with no adopted syntax or automatic classification rule. The acceptance test
+is an actual [linked-list traversal](../../litmus/conditional-refinement/linked-list-hash.open.lc),
+not a slice wrapper that can delegate the whole proof to a library contract.
 
 ## Unwinding and Claude's correction
 
@@ -232,11 +241,13 @@ verified catch_unwind source is currently supported.
 
 ## Recommendation and remaining work
 
-The results support continuing with ordinary state-based Hash/Hasher refinements
-and one conditional-evidence rule at method and implementation level. A first
-implementation can confine use of additional evidence to result proofs while
-checking native obligations independently. View-specific loop annotations are
-a plausible subsequent extension.
+The results support continuing with ordinary state-based Hash/Hasher refinements.
+The owner has now adopted the general conditional-evidence rule at method and
+implementation level: the first milestone confines refined-only annotations
+to meta results while checking native obligations independently. Named
+conditional bindings and view-specific loop annotations are the required next
+milestone, not an optional indefinite deferral. The separate hashing contract
+migration remains open.
 
 Still required before claiming sound implementation:
 
@@ -250,8 +261,9 @@ Still required before claiming sound implementation:
 5. Full native Hasher defaults/overrides, builders and standard adapter contracts.
 6. A general verified catch interface and exceptional-state treatment.
 
-The decision remains [open](../../issues/conditional-refinement-validity.md).
-No normative rule, decided litmus outcome, RFC status or trust entry changed.
+The [decision record](../../issues/conditional-refinement-validity.md) records
+the owner's choice and pending RFC/specification reconciliation. No normative
+rule, decided litmus outcome, RFC status or trust entry changed in this record.
 
 ## Reproduce
 
