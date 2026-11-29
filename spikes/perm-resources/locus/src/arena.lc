@@ -26,13 +26,32 @@ pub fn duplicate(h:Handle) -> (a:Handle,b:Handle) # {
     (Handle{index,lower:left,bound:_},Handle{index,lower:right,bound:_}) # { same_index:_ }
 }
 
-// Library method body obligations, deliberately left OPEN:
+// Public logical identity observers avoid exposing private token fields in the
+// caller's proof argument. A handle already carries identity through lower.
+pub logic fn arena_id<T:Snapshot>(a:Snap<Arena<T>>) -> Loc { location(a.root) }
+pub logic fn handle_arena(h:Snap<Handle>) -> Loc { location(h.lower) }
+pub logic fn handle_index(h:Snap<Handle>) -> Nat { h.index.as_nat() }
+
+// This is the read-only bound-acquisition part of get. It uses the proposed
+// shared primitive and an explicit same-arena proof; no separation witness.
+#[verified]
+pub fn lookup_bound<T:Snapshot>(a:&Arena<T>,h:&Handle,
+    same_arena:@(arena_id(snap!(a)) === handle_arena(snap!(h)))) # {
+    in_range:@(handle_index(snap!(h)) < Vec::<T>::elements(snap!(a.items)).len()),
+} {
+    let shape=a.shape;
+    let bound=h.bound;
+    validate_shared(&a.root,&h.lower,same_arena);
+    let in_range=lower_from_shared(Vec::<T>::elements(snap!(a.items)).len(),handle_index(snap!(h)),_);
+    () # { in_range }
+}
+
+// Remaining library method body obligations, deliberately left OPEN:
 // push: take the old root, push to items, prove grow(n), update/split root,
 //       restore shape. Needs invariant opening / empty-slot or dismantle support.
-// get(&self,&Handle): prove same instance and validate root against lower,
-//       obtain i<len, use a certified indexing primitive.
-//       validate_owned cannot move either token out of these shared receivers.
-//       validate_exclusive is too strong. A read-only separation rule is needed.
-// This is the concrete counterexample to "the generic five-rule API is enough".
+//       Export the new handle's arena identity and preserve the arena's identity.
+// get(&self,&Handle,same_arena): use lookup_bound, then certified indexing.
+//       The full Locus typing/proof remains unchecked; shared compatibility
+//       itself no longer needs a general separation mechanism.
 // The executable Rust arena uses invariant generative brands and a private
 // constructor instead. It does NOT prove this value-indexed Locus get body.

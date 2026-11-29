@@ -33,14 +33,33 @@ pub fn duplicate(h:Handle) -> (a:Handle,b:Handle) # {
     (Handle{index,lower:left,bound:_},Handle{index,lower:right,bound:_}) # { same_index:_ }
 }
 
-// Library method body obligations, deliberately left OPEN:
+// Public logical identity observers avoid exposing private token fields in the
+// caller's proof argument. A handle already carries identity through lower.
+pub logic fn arena_id<T:Snapshot>(a:Snap<Arena<T>>) -> Loc { location(a.root) }
+pub logic fn handle_arena(h:Snap<Handle>) -> Loc { location(h.lower) }
+pub logic fn handle_index(h:Snap<Handle>) -> Nat { h.index.as_nat() }
+
+// This is the read-only bound-acquisition part of get. It uses the proposed
+// shared primitive and an explicit same-arena proof; no separation witness.
+#[verified]
+pub fn lookup_bound<T:Snapshot>(a:&Arena<T>,h:&Handle,
+    same_arena:@(arena_id(snap!(a)) === handle_arena(snap!(h)))) # {
+    in_range:@(handle_index(snap!(h)) < Vec::<T>::elements(snap!(a.items)).len()),
+} {
+    let shape=a.shape;
+    let bound=h.bound;
+    validate_shared(&a.root,&h.lower,same_arena);
+    let in_range=lower_from_shared(Vec::<T>::elements(snap!(a.items)).len(),handle_index(snap!(h)),_);
+    () # { in_range }
+}
+
+// Remaining library method body obligations, deliberately left OPEN:
 // push: take the old root, push to items, prove grow(n), update/split root,
 //       restore shape. Needs invariant opening / empty-slot or dismantle support.
-// get(&self,&Handle): prove same instance and validate root against lower,
-//       obtain i<len, use a certified indexing primitive.
-//       validate_owned cannot move either token out of these shared receivers.
-//       validate_exclusive is too strong. A read-only separation rule is needed.
-// This is the concrete counterexample to "the generic five-rule API is enough".
+//       Export the new handle's arena identity and preserve the arena's identity.
+// get(&self,&Handle,same_arena): use lookup_bound, then certified indexing.
+//       The full Locus typing/proof remains unchecked; shared compatibility
+//       itself no longer needs a general separation mechanism.
 // The executable Rust arena uses invariant generative brands and a private
 // constructor instead. It does NOT prove this value-indexed Locus get body.
 ```
@@ -207,12 +226,16 @@ pub struct AccountPair<R:Resource> {
 // may_panic();          // std Mutex poisons and unlocks
 // guard.right = 80;
 //
-// Recovering a poisoned native mutex can expose {left:20,right:50}; the Rust
-// probe demonstrates this. A contract cannot return balance unconditionally.
-// Options still requiring owner choice:
-// - operations preserve the invariant at every observable/unwind point;
-// - recovery exposes a weakened state that must be repaired before certification;
-// - prevent unlock on invariant-breaking unwind (e.g. an explicit abort policy).
+// CORRECTION after Claude's review: the direct assignment above is ALREADY
+// REJECTED by contracts.invariants.assignment. For AccountPair with balance as
+// a proof field, ordinary replacement must prove the new invariant; admitted
+// acquisition obeys contracts.invariants.acquisition-unwind. Thus recovery of
+// an observable AccountPair gives a valid AccountPair, under the existing
+// library/unsafe boundary assumptions. No new poison rule is needed for it.
+// The Rust probe stores an ordinary tuple with no Locus balance proof field.
+// It explains the need for those restrictions, not a hole in accepted rules.
+// A lock invariant about an external resource or relation NOT represented by
+// the protected value's proof fields still needs a separate opening protocol.
 //
 // A safe restricted client increments a plain counter while holding its guard.
 // It demonstrates transporting the resource, not verifying an invariant protocol.
@@ -255,7 +278,7 @@ pub logic fn permits_update<R: Resource>(old: R, new: R) -> Prop {
     forall |frame: R| R::valid(R::join(old,frame)) ==> R::valid(R::join(new,frame))
 }
 
-// CANDIDATE foundational interface; all five implementations need one resource
+// CANDIDATE foundational interface; these operations need one resource
 // soundness theorem. They are not definable merely by constructing private Perm.
 pub fn create<R: Resource>(piece: R, valid: @R::valid(piece)) -> (p: Perm<R>) # {
     description: @(held(snap!(p)) === piece),
@@ -289,17 +312,25 @@ pub fn validate_owned<R: Resource>(a: Perm<R>, b: Perm<R>,
     compatible: @R::valid(R::join(held(snap!(a)),held(snap!(b)))),
 };
 
-// A conservative borrowed version can require two &mut tokens, even though it
-// changes no state. Rust then rejects aliasing. It does not solve shared-reader
-// APIs such as Arena::get(&self,&Handle): those require a further separation rule.
+// A strong borrowed version can require two &mut tokens, even though it changes
+// no state. Rust then rejects aliasing. Keep it for unconditional composition.
 pub fn validate_exclusive<R: Resource>(a: &mut Perm<R>, b: &mut Perm<R>,
     instance: @(location(snap!(a)) === location(snap!(b)))) # {
     compatible: @R::valid(R::join(held(snap!(a)),held(snap!(b)))),
     unchanged: @(snap!(final!(a)) === snap!(a) && snap!(final!(b)) === snap!(b)),
 };
 
-// Refutable candidate (not declared): validate_shared(&a,&b) with ONLY the same
-// location proof. validate_shared(&p,&p,_) would count one holding twice.
+// Claude's proposed weaker read-only interface (not an adopted primitive).
+// Both operands must reference actual live tokens with stable entry descriptions.
+// Distinct holdings give validity; two aliases give identical descriptions.
+pub fn validate_shared<R: Resource>(a: &Perm<R>, b: &Perm<R>,
+    instance: @(location(snap!(a)) === location(snap!(b)))) # {
+    compatible_or_same: @(R::valid(R::join(held(snap!(a)),held(snap!(b))))
+                        || held(snap!(a)) === held(snap!(b))),
+};
+// No identity test runs. This supplies a disjunction, not which case occurred.
+// Equal descriptions do not establish aliasing: distinct halves may be equal.
+// The UNCONDITIONAL shared conclusion remains refuted by validate_shared(&p,&p).
 ```
 
 ## locus/src/slots.lc
@@ -350,4 +381,12 @@ pub logic fn grow(n:Nat) -> @permits_update(exactly(n),Slots::join(exactly(n+1),
 pub logic fn lower_dup(n:Nat) -> @(Slots::join(at_least(n),at_least(n)) === at_least(n)) { _ }
 pub logic fn lower_in_range(n:Nat,i:Nat,
     p:@Slots::valid(Slots::join(exactly(n),at_least(i+1)))) -> @(i < n) { _ }
+
+pub logic fn lower_from_shared(n:Nat,i:Nat,
+    p:@(Slots::valid(Slots::join(exactly(n),at_least(i+1)))
+        || exactly(n) === at_least(i+1))) -> @(i < n) {
+    // Proof obligation: Some(n) !== None eliminates the second disjunct;
+    // apply lower_in_range to the first. Not a checked proof-search result.
+    _
+}
 ```

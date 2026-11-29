@@ -31,7 +31,7 @@ pub logic fn permits_update<R: Resource>(old: R, new: R) -> Prop {
     forall |frame: R| R::valid(R::join(old,frame)) ==> R::valid(R::join(new,frame))
 }
 
-// CANDIDATE foundational interface; all five implementations need one resource
+// CANDIDATE foundational interface; these operations need one resource
 // soundness theorem. They are not definable merely by constructing private Perm.
 pub fn create<R: Resource>(piece: R, valid: @R::valid(piece)) -> (p: Perm<R>) # {
     description: @(held(snap!(p)) === piece),
@@ -65,14 +65,22 @@ pub fn validate_owned<R: Resource>(a: Perm<R>, b: Perm<R>,
     compatible: @R::valid(R::join(held(snap!(a)),held(snap!(b)))),
 };
 
-// A conservative borrowed version can require two &mut tokens, even though it
-// changes no state. Rust then rejects aliasing. It does not solve shared-reader
-// APIs such as Arena::get(&self,&Handle): those require a further separation rule.
+// A strong borrowed version can require two &mut tokens, even though it changes
+// no state. Rust then rejects aliasing. Keep it for unconditional composition.
 pub fn validate_exclusive<R: Resource>(a: &mut Perm<R>, b: &mut Perm<R>,
     instance: @(location(snap!(a)) === location(snap!(b)))) # {
     compatible: @R::valid(R::join(held(snap!(a)),held(snap!(b)))),
     unchanged: @(snap!(final!(a)) === snap!(a) && snap!(final!(b)) === snap!(b)),
 };
 
-// Refutable candidate (not declared): validate_shared(&a,&b) with ONLY the same
-// location proof. validate_shared(&p,&p,_) would count one holding twice.
+// Claude's proposed weaker read-only interface (not an adopted primitive).
+// Both operands must reference actual live tokens with stable entry descriptions.
+// Distinct holdings give validity; two aliases give identical descriptions.
+pub fn validate_shared<R: Resource>(a: &Perm<R>, b: &Perm<R>,
+    instance: @(location(snap!(a)) === location(snap!(b)))) # {
+    compatible_or_same: @(R::valid(R::join(held(snap!(a)),held(snap!(b))))
+                        || held(snap!(a)) === held(snap!(b))),
+};
+// No identity test runs. This supplies a disjunction, not which case occurred.
+// Equal descriptions do not establish aliasing: distinct halves may be equal.
+// The UNCONDITIONAL shared conclusion remains refuted by validate_shared(&p,&p).

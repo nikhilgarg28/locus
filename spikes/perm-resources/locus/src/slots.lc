@@ -43,3 +43,11 @@ pub logic fn grow(n:Nat) -> @permits_update(exactly(n),Slots::join(exactly(n+1),
 pub logic fn lower_dup(n:Nat) -> @(Slots::join(at_least(n),at_least(n)) === at_least(n)) { _ }
 pub logic fn lower_in_range(n:Nat,i:Nat,
     p:@Slots::valid(Slots::join(exactly(n),at_least(i+1)))) -> @(i < n) { _ }
+
+pub logic fn lower_from_shared(n:Nat,i:Nat,
+    p:@(Slots::valid(Slots::join(exactly(n),at_least(i+1)))
+        || exactly(n) === at_least(i+1))) -> @(i < n) {
+    // Proof obligation: Some(n) !== None eliminates the second disjunct;
+    // apply lower_in_range to the first. Not a checked proof-search result.
+    _
+}

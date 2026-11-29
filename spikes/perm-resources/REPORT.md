@@ -1,6 +1,8 @@
 # Permissioned memory and generic resources: findings
 
-Prepared November 28, 2026 (owner's timezone). Baseline `e8a244a`.
+Prepared November 28, revised November 29, 2026 (owner's timezone). Baseline `e8a244a`.
+The [review follow-up](REVIEW_FOLLOWUP.md) explains the corrections to shared
+validation and the mutex interpretation, with additional finite-model evidence.
 
 ## Judgment
 
@@ -8,14 +10,14 @@ Keep **non-Copy ZSTs as the representation baseline**, and investigate a
 library-level resource algebra. No tested representation required a new linear
 logical sort. Memory, arena and file protocols fit ordinary Rust ownership.
 
-However, the generic five operations are **not yet a complete usable Locus
-interface**. The sharpest remaining problems are read-only validation of
-distinct holdings, correspondence with real state, and restoring invariants
-across loans/unwinding. A first-class permission sort would still need answers
-to those problems.
+Claude's weaker shared-validation candidate resolves the arena's read-only
+compatibility problem without separation evidence. The generic interface still
+needs formalization, correspondence with real state, multi-loan composition
+and dismantling. Proof-field invariants under mutex recovery are already covered
+by existing Locus rules; external lock invariants remain separate work.
 
 Recommended next design step: settle the generic token primitive contracts,
-especially validation and the external-authority boundary, then write the
+including the weaker shared rule and the external-authority boundary, then write the
 permission-core RFC. Do not turn this experiment into new accepted axioms.
 
 ## What was actually built and checked
@@ -27,6 +29,7 @@ permission-core RFC. Do not turn this experiment into new accepted axioms.
 | Miri default and Tree Borrows | 23 tests pass in each | No detected UB on those executed paths under those checks |
 | Finite resource models | Six algebras, 51,255 law assertions | Laws on the enumerated finite universes, including invalid elements |
 | Resource/protocol experiments | 12 pass, including adversarial witnesses | Splitting, updates, validation and physical-correspondence counterexamples |
+| Shared-validation follow-up | 9,140 shared calls, 16 fractional-agreement cases, five focused checks pass | The weaker disjunction on the finite models, including aliases |
 | Locus source | Seven annotated `.lc` modules | Candidate interfaces, bodies, proof obligations and blockers; **not compiled** |
 
 Stable compiler: rustc 1.100.0 (`0ef1bc386`, 2026-11-09). Miri toolchain:
@@ -130,7 +133,7 @@ fails even though both combinations are invalid. A canonical absorbing
 `Conflict` fixes the bounded model. The unbounded Nat laws remain explicit
 proof obligations in `locus/src/slots.lc`.
 
-## 3. Validation is the strongest interface finding
+## 3. Strong validation needs separation; weaker shared validation does not
 
 A two-holding rule can conclude `valid(join(a,b))` only if it really receives
 two holdings. Shared borrowing does not establish this:
@@ -143,22 +146,32 @@ For an exclusive piece, the proposed conclusion is false. The finite ledger
 rejects this using holding IDs, but a production ZST cannot rely on runtime
 addresses: two distinct tokens in a ZST array have the same address too.
 
-Three API shapes have different costs:
+The original unconditional shared rule is still refuted. Claude's additional
+candidate instead returns `valid(join(a,b)) || a === b`. With aliases, the
+second disjunct holds. With distinct holdings, the first follows from the
+global valid-resource invariant and validity of parts. No runtime alias test is
+required. Both inputs refer to actual live tokens with stable descriptions.
+
+The API shapes have different costs:
 
 | Shape | Evidence | Limitation |
 |---|---|---|
 | Consume both tokens, return both plus proof | Rust ownership rejects using one token twice | Cannot move them out of shared owners |
 | Borrow both with `&mut`, leave them unchanged | rustc rejects the same token twice | Requires exclusive access for a logically read-only operation |
-| Borrow both with `&` plus separation evidence | Needed by general read-only clients | Evidence/rule not yet designed; ordinary snapshots cannot establish ownership multiplicity |
+| Borrow both with `&`, return compatibility OR description sameness | Sound for aliases and distinct holdings | Clients must handle both disjuncts; no unconditional compatibility or ownership count |
+| Borrow both with `&` plus separation evidence | Could give the stronger result | Not needed for the arena or fractional-agreement acceptance tests |
 
-`Arena::get(&self, &Handle)` is the acceptance test for the third row. A
-mutable-only validation API does not implement the interface we wanted.
-Specialized authority/fragment wrappers may simplify a restricted version,
-but their constructors must establish distinct holdings. This cannot be fixed
-by choosing a different spelling for a proof parameter.
+In the arena, the root's exact count is `Some(n)`, while the handle's is `None`.
+Their descriptions cannot be the same, so the weaker rule yields compatibility
+and the desired bound. For positive fractional shares, either disjunct gives
+agreement on the stored value. The follow-up checks 9,140 shared calls in finite
+valid ledgers. Full Locus checking and owner adoption remain pending.
 
-The checker must also enforce same resource-instance identity. Two tokens of
-the same Rust type can belong to different instances; rustc alone accepts them.
+The same resource-instance premise remains essential. The handle already has
+identity in its `lower` token, but the API must expose the connection through
+public observers and a proof parameter, or a brand. The candidate source now
+contains a read-only `lookup_bound` with that explicit premise. Equal pieces
+alone do not establish same instance or same holding.
 
 ## 4. A generic update is not a real-world operation
 
@@ -183,7 +196,9 @@ be publicly obtainable through generic `create` or `update`.
 Recommendation: expose generic creation for fresh abstract resources; keep
 machine-bound authorities protected; name the operation contracts that connect
 resource transitions to actual effects. Do not treat a private ZST alone as a
-proof of that correspondence.
+proof of that correspondence. No separate language-level token type is needed:
+fresh logical instances keep generic creation disjoint from a bridge's existing
+physical instances, even when they share a Resource description type.
 
 ## 5. File resources work, with smaller promises than immutable contents
 
@@ -221,16 +236,20 @@ A native `Mutex` can transport a sealed non-Copy permission between critical
 sections. Four threads perform 1,000 total increments successfully. Forgetting
 a guard leaves the mutex unavailable: it does not magically return authority.
 
-But a poison-recovery test exposes a broken `left+right=100` invariant after
-an unwind halfway through mutation. A token's continued existence does not
-restore that equation. `PoisonError::into_inner` is safe Rust and does not
-certify a Locus invariant.
+The poison-recovery test uses a plain Rust tuple with no Locus proof field.
+It exposes a broken `left+right=100` relation after an unwind. As Claude noted,
+the original interpretation overstated this: for `AccountPair` whose `balance`
+is a proof field, the direct write is already rejected by
+`contracts.invariants.assignment`. Whole replacement proves a valid new value;
+named acquisition enforces preservation and its existing unwind-abort rule.
+`contracts.invariants.observed` protects later observation/recovery. The test
+motivates those rules; it is not a gap in them.
 
-Choose an invariant protocol separately: preserve it at every release point,
-weaken the recovery contract until repair, or prohibit an invariant-breaking
-release (for example through an explicit abort policy). This spike does not
-choose among these. Native RefCell/Rc/Arc, fractional reclamation, atomics and
-first-order shared invariants remain separate work, not completed features.
+What remains open is a lock invariant not represented by the protected value's
+proof fields, such as a relation to an external resource. Its opening/release
+protocol is separate work, as are native RefCell/Rc/Arc, fractional reclamation
+and atomics. No new mutex-poison policy is required for the existing proof-field
+case under the established trust boundary.
 
 ## 7. Answers to the original memory-core questions
 
@@ -242,7 +261,7 @@ first-order shared invariants remain separate work, not completed features.
 | Primitive API | Allocate, write/take, borrow/split, move and release have executable routes | Complete contracts, allocator errors, and minimal trusted set |
 | Multiple loans | Rust lifetime encoding works for two disjoint ranges | Locus final-value/invariant composition; not settled by I01 alone |
 | Destruction | Runtime dismantling works using ManuallyDrop; panic can conservatively leak | Accepted dismantling/Drop rule and outcome contracts |
-| Shared resources | Tokens fit native lock/interior-cell packages | Shared invariants, poison recovery, fractional/atomic protocols |
+| Shared resources | Tokens fit native packages; proof-field invariants already protected | External lock invariants and fractional/atomic protocols |
 | Rust interop | Sealed tokens move through native Cell/Mutex; markers retain auto-trait restrictions | Safe export restrictions, primitive trusted boundary, layout transfer; Buffer Send/Sync deliberately not added |
 | Standard APIs | Source workload uses ordinary functions and explicit proof arguments | Certified indexing/replacement/Drop APIs and standard Box privileges |
 | Trust | Resource soundness and physical correspondence are separate obligations | RFC + kernel/memory-model argument; no new accepted trust here |
@@ -254,7 +273,7 @@ first-order shared invariants remain separate work, not completed features.
 | Can it go beyond memory? | Yes for the tested abstract arena/protocol algebras and file wrappers |
 | Can all resource rules be ordinary library traits? | Description laws can; token primitives/freshness still need a foundational meaning |
 | Can a resource author mint arbitrary authority? | They must not construct live tokens directly; proving an algebra is not machine authority |
-| Is the proposed five-rule API sufficient? | Not yet: borrowed separation and external authority are material gaps |
+| Is the proposed five-rule API sufficient? | Weaker shared validation resolves the tested read-only gap; full contracts and physical correspondence remain |
 | Is a new ghost sort required? | No tested case requires one; native-shaped meta interfaces remain a separate ergonomic benefit |
 | Can splitting avoid runtime containers? | A finite aggregate ownership map works in the model; arbitrary heterogeneous heaps remain open |
 | Can snapshots prove exclusivity? | No. Descriptions are copyable and do not count live holdings |
@@ -264,9 +283,10 @@ first-order shared invariants remain separate work, not completed features.
 
 1. Keep the ZST baseline. Make `Resource` a logical interface and `Perm<R>` a
    sealed affine runtime type; use intrinsic sameness for its laws.
-2. Start with owned validation (or explicit exclusive borrows) while treating
-   shared arena lookup as a required unresolved acceptance test, not a hidden
-   restriction we declare solved.
+2. Add the weaker shared-validation candidate alongside strong owned/exclusive
+   validation. It handles arena bounds and fractional agreement without a new
+   separation mechanism; keep same-instance evidence explicit. Formalization
+   and owner adoption remain pending.
 3. Separate abstract resource creation from physical resource authorities.
    Prove the generic transition theorem once; specify each physical bridge.
 4. Carry exact initialization/content observations in the memory protocol, with

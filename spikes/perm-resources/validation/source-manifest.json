@@ -1,7 +1,7 @@
 [
   {
     "path": "locus/src/arena.lc",
-    "sha256": "6ff5949bb28466490b56a5ab2cd3a95afad12f6aa60ee9d9a6877051387ae40c"
+    "sha256": "832b43a5cb8090fc547b8b657349406339dec58e1d7c7c83c054419a6df66887"
   },
   {
     "path": "locus/src/file.lc",
@@ -17,15 +17,15 @@
   },
   {
     "path": "locus/src/protected.lc",
-    "sha256": "4656e2115c8a57e2f979fc89a7a86ee512a5a4f649b0dc1cba6bb811f7d58718"
+    "sha256": "998048146cc0b0aa84e6bc789471e35bc3af57eba5297ce907d258b8e478f86f"
   },
   {
     "path": "locus/src/resource.lc",
-    "sha256": "59ec81b54317c5592780965b371b89edb816c55c6d1a10e0dcc80c7df335c26d"
+    "sha256": "b9e93a48ffdfe19cd36f3c2c3984aae91ff1df33782c3f1444b9c793636e8059"
   },
   {
     "path": "locus/src/slots.lc",
-    "sha256": "f6296019e4658f30b8610e2003ee06ce7a9859d99da228950954db19dfa5d3b3"
+    "sha256": "969962e92358a9747ecf94a821e7344a4d53c63043cc821d6054eac7c7044735"
   },
   {
     "path": "src/arena.rs",
@@ -62,5 +62,9 @@
   {
     "path": "validation/compile_cases.py",
     "sha256": "db4011c4f72fd97b83f35106149f6a611de7479cf6b6bed6287a30939d1372bd"
+  },
+  {
+    "path": "validation/shared_validation.py",
+    "sha256": "dfb78e80cf96cfc7b17f87312ac4286bf921b65e70588346a423ed0e02e5b88e"
   }
 ]

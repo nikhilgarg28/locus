@@ -19,9 +19,10 @@ signatures and blocked steps. It excludes meta inputs and new permission sorts.
 
 1. The Resource laws and total/partial join policy, including all invalid values.
 2. Fresh instance identities, live holding identity, and permitted token creation.
-3. Owned versus borrowed validation. `validate(&p,&p)` must not count one
-   holding twice; two distinct ZSTs can have the same runtime address.
-4. Read-only separation evidence sufficient for `Arena::get(&self,&Handle)`.
+3. Adopt or revise the proposed shared result `valid(join(a,b)) || a === b`,
+   alongside strong owned/exclusive validation. It does not count aliases twice.
+4. Same-instance evidence for arena lookup. The weaker shared rule handles the
+   bound without general separation evidence; full Locus validation is pending.
 5. Frame-preserving updates and protected correspondence with real state.
    An exclusive `Closed -> Open` ghost update does not open a file.
 6. Aggregate and heterogeneous resource descriptions, without runtime maps
@@ -33,8 +34,8 @@ signatures and blocked steps. It excludes meta inputs and new permission sorts.
 ## Options
 
 - Keep concrete per-resource tokens and defer a generic algebra.
-- Use a generic algebra with owned/exclusive validation initially, retaining
-  shared lookup as a tracked open acceptance test.
+- Use a generic algebra with strong owned/exclusive and weaker disjunctive
+  shared validation, as tested in the review follow-up.
 - Add a general borrowed-separation mechanism with the generic algebra.
 
 All options need explicit physical-operation contracts. No option gains safe
@@ -52,3 +53,15 @@ The experiment compares intended Locus contracts, Rust checking encodings and
 finite resource models. It does not close I09, choose a validation policy, or
 change the accepted semantics. The report records which original questions
 were exercised and which remain open.
+
+### 2026-11-29, Claude review and targeted validation
+
+Claude proposed weakening shared validation to compatibility OR sameness of
+descriptions. The [follow-up](../spikes/perm-resources/REVIEW_FOLLOWUP.md) checks
+9,140 shared calls across six finite resource models. Different root/handle
+descriptions recover the arena bound; the same-instance premise remains.
+This is a supported candidate, not an owner decision or a kernel proof.
+
+Claude also correctly identified that existing proof-field invariant rules
+already reject the mutex example's intermediate mutation. External lock
+invariants remain open; the proof-field case needs no new poison policy.

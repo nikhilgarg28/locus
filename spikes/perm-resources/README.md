@@ -9,6 +9,8 @@ No first-class permission sort or meta inputs are assumed. `Perm<R>` is a
 sealed, non-`Copy` runtime ZST with prospective logical fields.
 
 Read [the report](REPORT.md) for findings and question-by-question answers.
+The [review follow-up](REVIEW_FOLLOWUP.md) tests Claude's weaker shared validation
+and corrects the mutex result's interpretation under existing invariant rules.
 [PROGRAMS.md](PROGRAMS.md) collects the annotated Locus workload in one file.
 [REVIEW_PACKET.md](REVIEW_PACKET.md) combines the report, Locus source and Rust
 source for a reviewer who wants one document; regenerate it with
@@ -66,6 +68,6 @@ actual runs. Miri checks executed paths, not universal soundness.
 | `locus/src/resource.lc` | Candidate generic contracts, including validation choices |
 | `locus/src/slots.lc` | Corrected resource algebra, ordinary logical functions |
 | `locus/src/memory.lc` | Snapshot-based memory contracts and a transfer client |
-| `locus/src/arena.lc` | Handle duplication and the shared-validation blocker |
+| `locus/src/arena.lc` | Handle duplication and proposed read-only bound acquisition |
 | `locus/src/file.lc` | Outcome-sensitive file contracts and retry client |
 | `locus/src/protected.lc` | Explicit invariant/unwind design gate |

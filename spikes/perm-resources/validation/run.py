@@ -9,6 +9,7 @@ commands=[
     ("rust-debug",["cargo","test","--manifest-path",str(ROOT/"Cargo.toml")]),
     ("rust-release",["cargo","test","--release","--manifest-path",str(ROOT/"Cargo.toml")]),
     ("algebra",[sys.executable,str(OUT/"algebra.py")]),
+    ("shared-validation",[sys.executable,str(OUT/"shared_validation.py")]),
     ("compile",[sys.executable,str(OUT/"compile_cases.py")]),
 ]
 results=[]

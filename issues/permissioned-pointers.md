@@ -110,3 +110,16 @@ The report explicitly retains the original questions on provenance, complete
 primitive contracts, multiple-loan final states, dismantling/Drop, and shared
 invariants. The candidate `.lc` source is not compiled or kernel-checked. No
 existing issue is closed and no decided litmus expectation changes.
+
+### 2026-11-29, review corrections to the resource spike
+
+Claude's disjunctive shared-validation candidate yields compatibility or
+description sameness without separation evidence. The finite models support
+the rule and its arena/fractional applications; see the
+[follow-up](../spikes/perm-resources/REVIEW_FOLLOWUP.md). The candidate still
+requires same-instance evidence and formalization; no owner adoption is recorded.
+
+The mutex interpretation is corrected too: the direct mutation in the plain
+Rust probe cannot be performed on a Locus value with the corresponding proof
+field under `contracts.invariants.assignment` and the acquisition rules.
+Invariants outside the protected value remain separate design work.
