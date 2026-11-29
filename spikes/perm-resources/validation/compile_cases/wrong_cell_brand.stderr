@@ -1,0 +1,27 @@
+error[E0521]: borrowed data escapes outside of closure
+ --> <spike>/validation/compile_cases/wrong_cell_brand.rs:4:58
+  |
+4 | cell::with_cell(1,|a,mut p| {cell::with_cell(2,|b,_q| { *b.get_mut(&mut p)=3; }); drop(a);});
+  |                      -----                      -        ^^^^^^^^^^^^^^^^^ `b` escapes the closure body here
+  |                      |                          |
+  |                      |                          `b` is only valid in the closure body
+  |                      `p` declared here, outside of the closure body
+  |
+  = note: requirement occurs because of a mutable reference to `Perm<CellResource<'_, i32>>`
+  = note: mutable references are invariant over their type parameter
+  = help: see <https://doc.rust-lang.org/nomicon/subtyping.html> for more information about variance
+
+error[E0521]: borrowed data escapes outside of closure
+ --> <spike>/validation/compile_cases/wrong_cell_brand.rs:4:58
+  |
+4 | cell::with_cell(1,|a,mut p| {cell::with_cell(2,|b,_q| { *b.get_mut(&mut p)=3; }); drop(a);});
+  |                    -                                     ^^^^^^^^^^^^^^^^^
+  |                    |                                     |
+  |                    |                                     `a` escapes the closure body here
+  |                    |                                     argument requires that `'1` must outlive `'static`
+  |                    `a` is only valid in the closure body
+  |                    has type `PCell<'1, i32>`
+
+error: aborting due to 2 previous errors
+
+For more information about this error, try `rustc --explain E0521`.

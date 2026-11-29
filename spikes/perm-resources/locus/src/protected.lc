@@ -1,0 +1,27 @@
+use super::resource::*;
+
+// Native Mutex can hold a sealed value with a non-Copy permission. That fact
+// alone does not give an invariant-opening protocol or a poison recovery law.
+pub struct AccountPair<R:Resource> {
+    left: u64,
+    right: u64,
+    access: Perm<R>,
+    balance: @(left + right === 100),
+}
+
+// Intentionally blocked target program, not an accepted Locus implementation:
+// let mut guard = mutex.lock()?;
+// guard.left = 20;      // temporarily violates balance
+// may_panic();          // std Mutex poisons and unlocks
+// guard.right = 80;
+//
+// Recovering a poisoned native mutex can expose {left:20,right:50}; the Rust
+// probe demonstrates this. A contract cannot return balance unconditionally.
+// Options still requiring owner choice:
+// - operations preserve the invariant at every observable/unwind point;
+// - recovery exposes a weakened state that must be repaired before certification;
+// - prevent unlock on invariant-breaking unwind (e.g. an explicit abort policy).
+//
+// A safe restricted client increments a plain counter while holding its guard.
+// It demonstrates transporting the resource, not verifying an invariant protocol.
+// First-order shared invariants and atomics remain separate design work.

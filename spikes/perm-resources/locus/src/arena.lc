@@ -1,0 +1,38 @@
+use super::resource::*;
+use super::slots::*;
+use locus::collections::Vec;
+
+pub struct Arena<T> {
+    items: Vec<T>,
+    root: Perm<Slots>,
+    shape: @(held(snap!(root)) === exactly(Vec::<T>::elements(snap!(items)).len())),
+}
+// Conditional well-formedness of this proof field without T:Snapshot on the
+// runtime struct is an existing storage/lowering gate, not solved by Perm<R>.
+pub struct Handle {
+    index: usize,
+    lower: Perm<Slots>,
+    bound: @(held(snap!(lower)) === at_least(index+1)),
+}
+// No borrow of Arena is stored in Handle: push/reallocation remain possible.
+
+#[verified]
+pub fn duplicate(h:Handle) -> (a:Handle,b:Handle) # {
+    same_index: @(snap!(a).index === snap!(h).index && snap!(b).index === snap!(h).index),
+} {
+    let Handle{index,lower,bound}=h;
+    let dup=lower_dup(index+1);
+    let (left,right)=split(lower,at_least(index+1),at_least(index+1),_);
+    (Handle{index,lower:left,bound:_},Handle{index,lower:right,bound:_}) # { same_index:_ }
+}
+
+// Library method body obligations, deliberately left OPEN:
+// push: take the old root, push to items, prove grow(n), update/split root,
+//       restore shape. Needs invariant opening / empty-slot or dismantle support.
+// get(&self,&Handle): prove same instance and validate root against lower,
+//       obtain i<len, use a certified indexing primitive.
+//       validate_owned cannot move either token out of these shared receivers.
+//       validate_exclusive is too strong. A read-only separation rule is needed.
+// This is the concrete counterexample to "the generic five-rule API is enough".
+// The executable Rust arena uses invariant generative brands and a private
+// constructor instead. It does NOT prove this value-indexed Locus get body.

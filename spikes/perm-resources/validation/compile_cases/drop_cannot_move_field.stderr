@@ -1,0 +1,9 @@
+error[E0507]: cannot move out of `self.p` which is behind a mutable reference
+ --> <spike>/validation/compile_cases/drop_cannot_move_field.rs:4:72
+  |
+4 | struct D {p:Perm<Exclusive>} impl Drop for D {fn drop(&mut self) {drop(self.p);}}
+  |                                                                        ^^^^^^ move occurs because `self.p` has type `perm_resources_spike::Perm<perm_resources_spike::Exclusive>`, which does not implement the `Copy` trait
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0507`.

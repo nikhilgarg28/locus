@@ -1,0 +1,15 @@
+[package]
+name = "locus-perm-resource-workload"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[lib]
+path = "src/lib.lc"
+
+[package.metadata.locus]
+status = "exploratory-unchecked"
+baseline = "e8a244a"
+compiler = "not-yet-available"

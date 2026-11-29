@@ -90,3 +90,23 @@ The owner had said of permissions earlier:
 **From the recommendation, and not examined since.** The first verified method would be the first real test of RFC 0003's proof forms. No case was found in which safe unverified code that holds a sealed permission breaks it, which is question 4 of [opaque-certified-values](opaque-certified-values.md). And Verus's split into typed access, raw regions, and the right to free can come later, beneath one combined permission.
 
 **What changes above.** Question 11 said that the soundness argument of the primitive layer replaces `trusted.library-specs` for collections. Since decision 114 that entry no longer covers a collection, and what the argument replaces is the trust in the logical field. Question 4, a mutable borrow of a slot, has its contract for the wrapper stage: `get_mut` returns the borrow and a proof that the final contents are the old ones with the slot's final value (decision 116). It is trusted there, and is to be proved here.
+
+### 2026-11-28, generic permission and physical resource spike
+
+At the owner's request, [spikes/perm-resources](../spikes/perm-resources/REPORT.md)
+tests the non-Copy ZST direction for raw single owners, initialized-prefix
+buffers, disjoint loans, interior cells, arena handles, real file operations
+and a native mutex package. A separate generic audit API and finite resource
+models test splitting, joining, validation and frame-preserving updates.
+
+The representation works in the tested Rust encodings. Read-only validation
+of distinct holdings remains unresolved; two shared aliases are not two tokens,
+and runtime addresses cannot distinguish zero-sized holdings. A generic ghost
+transition also does not establish that a physical operation occurred. The
+separate [resource-algebra decision](permission-resource-algebra.md) records
+these boundaries without changing the accepted trust model.
+
+The report explicitly retains the original questions on provenance, complete
+primitive contracts, multiple-loan final states, dismantling/Drop, and shared
+invariants. The candidate `.lc` source is not compiled or kernel-checked. No
+existing issue is closed and no decided litmus expectation changes.

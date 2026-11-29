@@ -1,0 +1,12 @@
+error[E0505]: cannot move out of `b` because it is borrowed
+ --> <spike>/validation/compile_cases/free_during_range_loan.rs:4:117
+  |
+4 | let mut b=memory::Buffer::try_with_capacity(1).unwrap(); b.try_push(1).unwrap(); let (mut a,_)=b.split_mut(1); drop(b); a.as_mut_slic...
+  |     -----                                                                                      -                    ^   - borrow later used here
+  |     |                                                                                          |                    |
+  |     |                                                                                          |                    move out of `b` occurs here
+  |     binding `b` declared here                                                                  borrow of `b` occurs here
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0505`.

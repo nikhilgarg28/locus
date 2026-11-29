@@ -1,0 +1,126 @@
+{
+  "law_checks": [
+    {
+      "algebra": "exclusive protocol state",
+      "universe": 4,
+      "valid_empty": 1,
+      "unit": 4,
+      "commutativity": 16,
+      "associativity": 64,
+      "valid_part": 16,
+      "closure": 16
+    },
+    {
+      "algebra": "canonical grow-only arena",
+      "universe": 26,
+      "valid_empty": 1,
+      "unit": 26,
+      "commutativity": 676,
+      "associativity": 17576,
+      "valid_part": 676,
+      "closure": 676
+    },
+    {
+      "algebra": "quarter shares with value agreement",
+      "universe": 10,
+      "valid_empty": 1,
+      "unit": 10,
+      "commutativity": 100,
+      "associativity": 1000,
+      "valid_part": 100,
+      "closure": 100
+    },
+    {
+      "algebra": "three disjoint slots",
+      "universe": 9,
+      "valid_empty": 1,
+      "unit": 9,
+      "commutativity": 81,
+      "associativity": 729,
+      "valid_part": 81,
+      "closure": 81
+    },
+    {
+      "algebra": "authority plus agreeing fragments",
+      "universe": 28,
+      "valid_empty": 1,
+      "unit": 28,
+      "commutativity": 784,
+      "associativity": 21952,
+      "valid_part": 784,
+      "closure": 784
+    },
+    {
+      "algebra": "two-key finite ownership map",
+      "universe": 16,
+      "valid_empty": 1,
+      "unit": 16,
+      "commutativity": 256,
+      "associativity": 4096,
+      "valid_part": 256,
+      "closure": 256
+    }
+  ],
+  "experiments": [
+    {
+      "name": "original Slots join violates all-values commutativity",
+      "result": "pass"
+    },
+    {
+      "name": "read shares split and rejoin; half cannot change stored value",
+      "result": "pass"
+    },
+    {
+      "name": "arena grows while handles retain valid lower bounds",
+      "result": "pass"
+    },
+    {
+      "name": "same-token validation rejected; its proposed conclusion is false",
+      "result": "pass"
+    },
+    {
+      "name": "tokens from different arena instances cannot validate together",
+      "result": "pass"
+    },
+    {
+      "name": "description snapshots cannot resurrect consumed holdings",
+      "result": "pass"
+    },
+    {
+      "name": "generic update of exclusive protocol state can fabricate Open",
+      "result": "pass"
+    },
+    {
+      "name": "machine authority blocks ghost fragment changes",
+      "result": "pass"
+    },
+    {
+      "name": "aggregate ownership can extract and return a component",
+      "result": "pass"
+    },
+    {
+      "name": "disjoint regions split; overlap is invalid",
+      "result": "pass"
+    },
+    {
+      "name": "discarding authority preserves validity but does not close a file",
+      "result": "pass"
+    },
+    {
+      "name": "fresh ghost identity differs even when machine addresses coincide",
+      "result": "pass"
+    }
+  ],
+  "original_slots_witness": {
+    "left": [
+      1,
+      0,
+      true
+    ],
+    "right": [
+      2,
+      0,
+      true
+    ]
+  }
+}

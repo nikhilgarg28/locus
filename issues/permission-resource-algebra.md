@@ -1,0 +1,54 @@
+# Generic permission algebra and machine-bound resource authority
+
+- **Kind:** decision
+- **Status:** open
+- **Blocks:** the permission-core RFC and reusable non-memory resource protocols
+
+## Question
+
+Can the permission core use a library `Resource` algebra with sealed non-Copy
+ZST `Perm<R>` values? Which token operations are foundational, and how do they
+separate abstract ghost state from authority over memory and external handles?
+
+The [exploratory spike](../spikes/perm-resources/REPORT.md) supports the
+representation but does not verify any Locus program or add accepted trust.
+Its [Locus workload](../spikes/perm-resources/locus/src/lib.lc) records candidate
+signatures and blocked steps. It excludes meta inputs and new permission sorts.
+
+## Decisions still required
+
+1. The Resource laws and total/partial join policy, including all invalid values.
+2. Fresh instance identities, live holding identity, and permitted token creation.
+3. Owned versus borrowed validation. `validate(&p,&p)` must not count one
+   holding twice; two distinct ZSTs can have the same runtime address.
+4. Read-only separation evidence sufficient for `Arena::get(&self,&Handle)`.
+5. Frame-preserving updates and protected correspondence with real state.
+   An exclusive `Closed -> Open` ghost update does not open a file.
+6. Aggregate and heterogeneous resource descriptions, without runtime maps
+   solely for proof bookkeeping.
+7. Affine loss versus required completion, and the runtime owner's Drop policy.
+8. Interaction with the existing loan, dismantling, conditional storage and
+   shared-invariant gates in [permissioned-pointers](permissioned-pointers.md).
+
+## Options
+
+- Keep concrete per-resource tokens and defer a generic algebra.
+- Use a generic algebra with owned/exclusive validation initially, retaining
+  shared lookup as a tracked open acceptance test.
+- Add a general borrowed-separation mechanism with the generic algebra.
+
+All options need explicit physical-operation contracts. No option gains safe
+raw memory/IO access from a user-created abstract token alone.
+
+## Log
+
+### 2026-11-28, owner-authorized Perm<R> spike
+
+The owner asked:
+
+> Great - please do the spike and try to get answers for both the narrower case of permissioned pointer as well as broader resource abstraction.
+
+The experiment compares intended Locus contracts, Rust checking encodings and
+finite resource models. It does not close I09, choose a validation policy, or
+change the accepted semantics. The report records which original questions
+were exercised and which remain open.

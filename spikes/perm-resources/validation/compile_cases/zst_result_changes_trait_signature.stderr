@@ -1,0 +1,22 @@
+error[E0053]: method `call` has an incompatible type for trait
+ --> <spike>/validation/compile_cases/zst_result_changes_trait_signature.rs:4:71
+  |
+4 | trait Native {fn call()->u8;} struct A; impl Native for A {fn call()->(u8,Perm<Exclusive>) {(0,fresh_exclusive())}}
+  |                                                                       ^^^^^^^^^^^^^^^^^^^^ expected `u8`, found `(u8, Perm<Exclusive>)`
+  |
+note: type in trait
+ --> <spike>/validation/compile_cases/zst_result_changes_trait_signature.rs:4:26
+  |
+4 | trait Native {fn call()->u8;} struct A; impl Native for A {fn call()->(u8,Perm<Exclusive>) {(0,fresh_exclusive())}}
+  |                          ^^
+  = note: expected signature `fn() -> u8`
+             found signature `fn() -> (u8, perm_resources_spike::Perm<perm_resources_spike::Exclusive>)`
+help: change the output type to match the trait
+  |
+4 - trait Native {fn call()->u8;} struct A; impl Native for A {fn call()->(u8,Perm<Exclusive>) {(0,fresh_exclusive())}}
+4 + trait Native {fn call()->u8;} struct A; impl Native for A {fn call()->u8 {(0,fresh_exclusive())}}
+  |
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0053`.

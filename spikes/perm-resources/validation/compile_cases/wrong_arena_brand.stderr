@@ -1,0 +1,26 @@
+error[E0521]: borrowed data escapes outside of closure
+ --> <spike>/validation/compile_cases/wrong_arena_brand.rs:4:97
+  |
+4 | arena::with_arena(|mut a| {let h=a.push(1); arena::with_arena(|mut b| {b.push(2); println!("{}",b.get(&h));});});
+  |                                -                               -----                            ^^^^^^^^^ `b` escapes the closure body here
+  |                                |                               |
+  |                                |                               `b` is only valid in the closure body
+  |                                `h` declared here, outside of the closure body
+  |
+  = note: requirement occurs because of the type `Handle<'_>`, which makes the generic argument `'_` invariant
+  = note: the struct `Handle<'id>` is invariant over the parameter `'id`
+  = help: see <https://doc.rust-lang.org/nomicon/subtyping.html> for more information about variance
+
+error[E0521]: borrowed data escapes outside of closure
+ --> <spike>/validation/compile_cases/wrong_arena_brand.rs:4:97
+  |
+4 | arena::with_arena(|mut a| {let h=a.push(1); arena::with_arena(|mut b| {b.push(2); println!("{}",b.get(&h));});});
+  |                    -----                                                                        ^^^^^^^^^
+  |                    |                                                                            |
+  |                    |                                                                            `a` escapes the closure body here
+  |                    `a` is only valid in the closure body                                        argument requires that `'1` must outlive `'static`
+  |                    has type `Arena<'1, i32>`
+
+error: aborting due to 2 previous errors
+
+For more information about this error, try `rustc --explain E0521`.

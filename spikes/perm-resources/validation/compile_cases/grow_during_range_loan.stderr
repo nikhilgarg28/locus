@@ -1,0 +1,12 @@
+error[E0499]: cannot borrow `b` as mutable more than once at a time
+ --> <spike>/validation/compile_cases/grow_during_range_loan.rs:4:112
+  |
+4 | ...sh(1).unwrap(); let (mut a,_)=b.split_mut(1); b.try_push(2).unwrap(); a.as_mut_slice()[0]=2;
+  |                                  -               ^                       - first borrow later used here
+  |                                  |               |
+  |                                  |               second mutable borrow occurs here
+  |                                  first mutable borrow occurs here
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0499`.

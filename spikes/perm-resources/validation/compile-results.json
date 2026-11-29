@@ -1,0 +1,158 @@
+[
+  {
+    "name": "move_twice",
+    "expected": "reject",
+    "diagnostic": "E0382",
+    "matched": true
+  },
+  {
+    "name": "clone_permission",
+    "expected": "reject",
+    "diagnostic": "E0599",
+    "matched": true
+  },
+  {
+    "name": "free_during_range_loan",
+    "expected": "reject",
+    "diagnostic": "E0505",
+    "matched": true
+  },
+  {
+    "name": "grow_during_range_loan",
+    "expected": "reject",
+    "diagnostic": "E0499",
+    "matched": true
+  },
+  {
+    "name": "cell_write_during_read",
+    "expected": "reject",
+    "diagnostic": "E0502",
+    "matched": true
+  },
+  {
+    "name": "wrong_cell_brand",
+    "expected": "reject",
+    "diagnostic": "E0521",
+    "matched": true
+  },
+  {
+    "name": "wrong_arena_brand",
+    "expected": "reject",
+    "diagnostic": "E0521",
+    "matched": true
+  },
+  {
+    "name": "handle_move_twice",
+    "expected": "reject",
+    "diagnostic": "E0382",
+    "matched": true
+  },
+  {
+    "name": "file_after_release",
+    "expected": "reject",
+    "diagnostic": "E0382",
+    "matched": true
+  },
+  {
+    "name": "private_constructor",
+    "expected": "reject",
+    "diagnostic": "E0624",
+    "matched": true
+  },
+  {
+    "name": "permission_carries_not_send",
+    "expected": "reject",
+    "diagnostic": "E0277",
+    "matched": true
+  },
+  {
+    "name": "permission_carries_not_sync",
+    "expected": "reject",
+    "diagnostic": "E0277",
+    "matched": true
+  },
+  {
+    "name": "drop_cannot_move_field",
+    "expected": "reject",
+    "diagnostic": "E0507",
+    "matched": true
+  },
+  {
+    "name": "cannot_destructure_drop_owner",
+    "expected": "reject",
+    "diagnostic": "E0509",
+    "matched": true
+  },
+  {
+    "name": "cell_reference_cannot_escape_brand",
+    "expected": "reject",
+    "diagnostic": "lifetime may not live long enough",
+    "matched": true
+  },
+  {
+    "name": "zst_result_changes_trait_signature",
+    "expected": "reject",
+    "diagnostic": "E0053",
+    "matched": true
+  },
+  {
+    "name": "aliases_pass_rust_shared_borrow_check",
+    "expected": "accept",
+    "diagnostic": "",
+    "matched": true
+  },
+  {
+    "name": "exclusive_validation_rejects_aliases",
+    "expected": "reject",
+    "diagnostic": "E0499",
+    "matched": true
+  },
+  {
+    "name": "exclusive_validation_accepts_distinct_tokens",
+    "expected": "accept",
+    "diagnostic": "",
+    "matched": true
+  },
+  {
+    "name": "same_type_does_not_check_instance",
+    "expected": "accept",
+    "diagnostic": "",
+    "matched": true
+  },
+  {
+    "name": "permissions_are_affine_not_must_finish",
+    "expected": "accept",
+    "diagnostic": "",
+    "matched": true
+  },
+  {
+    "name": "two_disjoint_live_ranges",
+    "expected": "accept",
+    "diagnostic": "",
+    "matched": true
+  },
+  {
+    "name": "sealed_token_native_cell_transport",
+    "expected": "accept",
+    "diagnostic": "",
+    "matched": true
+  },
+  {
+    "name": "sealed_token_native_mutex_transport",
+    "expected": "accept",
+    "diagnostic": "",
+    "matched": true
+  },
+  {
+    "name": "returning_two_references_from_parent_borrow",
+    "expected": "accept",
+    "diagnostic": "",
+    "matched": true
+  },
+  {
+    "name": "fractional_description_does_not_create_a_token",
+    "expected": "accept",
+    "diagnostic": "",
+    "matched": true
+  }
+]
