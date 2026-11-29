@@ -89,7 +89,7 @@ impl Resource for Exclusive {
     }
 }
 
-fn make_one() -> Perm<Exclusive> { create(Held,_) }
+fn make_one() -> Perm<Exclusive> { create(logic! { Held },_) }
 
 // Individual Held is valid, but Held joined with itself is Conflict.
 logic fn two_exclusive_are_invalid(p: @Exclusive::valid(Exclusive::join(Held,Held)))
