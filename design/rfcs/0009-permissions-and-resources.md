@@ -294,7 +294,13 @@ otherwise unreported close errors did not occur. External writers remain
 possible. File-instance identity is not a reusable raw descriptor number.
 Recovery and cancellation outcomes belong in the actual API, not in `Resource`.
 
-### 6. Several mutable loans: a concrete proposal, still open
+### 6. Several mutable loans and iterators: reviewed direction, exact rules open
+
+The [grouped-loan design](../grouped-mutable-loans.md) develops this candidate
+into four milestones: existing fixed-group slice APIs; concrete slice IterMut
+and enumerate; full traversal/zip proofs through the conditional-annotation
+milestone; then independently split permissions. This records the converged
+review direction, not implemented rules or activation of trusted contracts.
 
 For two initialized distinct indices, propose **one** acquisition that returns
 two element references and this single restoration relation:
@@ -313,11 +319,39 @@ the unresolved final sequence in an ordinary ghost field. The parent stays
 unavailable until all descendant loans have ended; swapping reference bindings
 does not retarget the original loan identities.
 
+Target slice get_disjoint_mut with integer indices and const N, and split_at_mut,
+split_first_mut and split_last_mut, preserving each API's actual Result/Option
+or panic behavior. General ranges need the library's overlap predicate.
+HashMap's array of optional references and overlapping-key panic are different
+and need map-policy contracts. One whole permission remains lent for the group;
+this does not silently make exclusive content fragments independently splittable.
+
 This could fit I01 without permitting two acquisitions per proof field, but the
-joint final-state elaboration and early-ending reborrows need validation. A
-sortedness invariant still cannot be restored for arbitrary writes. Neither a
-forgettable guard nor eventual caller cleanup is evidence. The candidate and
-its two-loan acceptance test remain [open](../../issues/resource-loan-composition.md).
+joint final-state elaboration and early-ending reborrows need validation. An
+inner split ends at its own reborrow endpoint; later writes to the intermediate
+half contribute to its outer final value. Equal lifetime spellings do not merge
+those endpoints. A sortedness invariant still cannot be restored for arbitrary
+writes. Neither a forgettable guard nor eventual caller cleanup is evidence.
+The candidate and acceptance tests remain [open](../../issues/resource-loan-composition.md).
+
+For IterMut, distinguish yielded loans from the remaining region. next and
+next_back transfer disjoint elements; into_slice transfers the remaining region
+as a new slice loan. Ending the iterator does not end already yielded loans.
+Resolution is a logical fact at an established end of access, not a destructor
+callback or an assumption at the last textual use. Moves, aliases, implicit
+Drop and unwind cleanup count: a container destructor can mutate its stored
+iterator after its last explicit use. Direct forget of slice IterMut can
+abandon remaining access while yielded loans persist; it does not justify a
+blanket resolution rule for arbitrary shared containers. Lifetime parameters
+are access constraints, not runtime cleanup events.
+
+The exact [iterator resolution rule](../../issues/iterator-loan-resolution.md)
+and its proof-only certificates remain open. Each supported adapter needs a
+traversal contract; enumerate is the initial target, zip of disjoint slices with
+unequal lengths joins full loop verification. Delivered pairs need not equal
+each child's consumption history. Unknown adapters receive no automatic
+preservation fact. No pending final sequence or even a standalone Prop that
+contains pending finals becomes ordinary logical data.
 
 ### 7. Dismantling and destruction: proposal, not an implicit permission
 
@@ -483,7 +517,9 @@ constraints that the physical bridge must respect.
 - [Typed content](../../issues/resource-stamped-contents.md): conditional storage,
   correspondence and expanded positivity; the global lookup candidate is refuted.
 - [Multiple loans](../../issues/resource-loan-composition.md): joint final states
-  and an acceptance test for two disjoint elements under one invariant.
+  for fixed groups, recursive split endpoints and invariant preservation.
+- [Iterator resolution](../../issues/iterator-loan-resolution.md): remaining
+  access, yielded descendants, implicit cleanup, traversal and adapter contracts.
 - [Owner dismantling](../../issues/resource-owner-dismantling.md): consuming owners,
   Drop, pinning and terminal-state invariants.
 - [Permissioned pointers](../../issues/permissioned-pointers.md) retains the wider

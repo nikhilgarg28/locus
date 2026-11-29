@@ -59,6 +59,17 @@ A loop that merely preserves owner validity by repeatedly calling certified
 push does not inherently require a new conditional loop annotation; that weaker
 claim must not be confused with the full traversal contract.
 
+The [grouped-loan sequence](../design/grouped-mutable-loans.md) adds actual
+mutable traversal: iter_mut().enumerate(), then zip of two iter_mut values over
+disjoint slices. Under the appropriate observation bounds, prove the complete
+content transformation with loop invariants over visited positions, remaining
+regions and entry values. State wrapping arithmetic or prove range conditions.
+Include early exit and unequal lengths for zip: each underlying iterator's
+consumed items need not coincide with the pairs delivered by zip. Do not replace
+the real loop with a trusted whole-traversal helper. The
+[remaining-access resolution rule](iterator-loan-resolution.md) is a separate
+dependency; loop annotations alone cannot manufacture it.
+
 Include positive cases for named conditional proof and witness bindings,
 unconditional helper facts, and all loop edges. Include negative cases where
 a conditional binding or invariant is used to discharge a native obligation,
@@ -85,3 +96,10 @@ validity and check all relevant mutation paths, rather than only functions
 declaring a refined result. Generic extend with a full content contract is an
 additional acceptance target here; loop-based methods are not categorically
 deferred when their only obligation is preservation through certified calls.
+
+### 2026-11-29, mutable iterator and adapter acceptance targets
+
+The reviewed grouped-loan sequence places IterMut/enumerate after fixed slice
+groups and full loop/zip proofs in this annotation milestone. Add those targets
+without dropping linked-list hashing or Buffer::extend. Named conditional
+evidence, native validity and the proof-only future-value boundary still apply.

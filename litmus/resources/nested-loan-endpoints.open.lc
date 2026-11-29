@@ -1,0 +1,19 @@
+//~ question: Are inner split endpoints kept distinct from later outer final values?
+//~ issue: resource-loan-composition
+//~ rfc: 0009
+
+fn nested() -> [u32; 4] {
+    let mut xs = [1, 2, 3, 4];
+    let (left, right) = xs.split_at_mut(2);
+    {
+        let (a, b) = left.split_at_mut(1);
+        a[0] = 10;
+        b[0] = 20;
+    }
+    // Inner recombination gives [10, 20] at that reborrow's endpoint.
+    // It does not identify left's outer final contents with [10, 20].
+    left[0] = 99;
+    right[0] = 30;
+    // Target result [99, 20, 30, 4], with no stale final-value equation.
+    xs
+}
