@@ -1,0 +1,92 @@
+[
+  {
+    "name": "token_move_twice",
+    "expected": "E0382",
+    "exit_code": 1,
+    "passed": true
+  },
+  {
+    "name": "active_buffer_loan",
+    "expected": "E0505",
+    "exit_code": 1,
+    "passed": true
+  },
+  {
+    "name": "borrowed_element_escape",
+    "expected": "E0515",
+    "exit_code": 1,
+    "passed": true
+  },
+  {
+    "name": "non_send_element",
+    "expected": "E0277",
+    "exit_code": 1,
+    "passed": true
+  },
+  {
+    "name": "non_sync_element",
+    "expected": "E0277",
+    "exit_code": 1,
+    "passed": true
+  },
+  {
+    "name": "plain_element_send_sync",
+    "expected": "accept",
+    "exit_code": 0,
+    "passed": true
+  },
+  {
+    "name": "pinned_owner_extract",
+    "expected": "E0277",
+    "exit_code": 1,
+    "passed": true
+  },
+  {
+    "name": "pinned_pointee_mutable",
+    "expected": "E0277",
+    "exit_code": 1,
+    "passed": true
+  },
+  {
+    "name": "descriptor_is_private",
+    "expected": "E0616",
+    "exit_code": 1,
+    "passed": true
+  },
+  {
+    "name": "drop_adds_snapshot_bound",
+    "expected": "E0367",
+    "exit_code": 1,
+    "passed": true
+  },
+  {
+    "name": "conditional_certificate_encoding",
+    "expected": "accept",
+    "exit_code": 0,
+    "passed": true
+  },
+  {
+    "name": "rust_allows_whole_owner_after_mutation",
+    "expected": "accept",
+    "exit_code": 0,
+    "passed": true
+  },
+  {
+    "name": "direct_destructor_call",
+    "expected": "E0040",
+    "exit_code": 1,
+    "passed": true
+  },
+  {
+    "name": "move_field_of_drop_owner",
+    "expected": "E0509",
+    "exit_code": 1,
+    "passed": true
+  },
+  {
+    "name": "reuse_borrowed_token",
+    "expected": "E0499",
+    "exit_code": 1,
+    "passed": true
+  }
+]

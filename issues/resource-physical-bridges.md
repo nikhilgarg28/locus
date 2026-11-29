@@ -56,3 +56,17 @@ The core theorem and unsafe boundary remain in
 
 Split out the physical contract gate when the owner accepted the token baseline
 and asked to continue. No memory or IO trust entry is activated by the draft.
+
+### 2026-11-29, combined destructor spike
+
+[spikes/destructor-cleanup](../spikes/destructor-cleanup/REPORT.md) uses a real
+allocation descriptor retaining capacity. Its private combined bridge arranges
+slice cleanup before allocation release on normal return and exiting unwind.
+The negative control demonstrates the leak when the two operations are called
+sequentially without that guard. These Rust tests do not implement the logical
+correspondence theorem, exceptional proof contexts or resource authenticity.
+
+The candidate interfaces also distinguish operational retirement from token
+emptiness. Abandonment can produce an empty permission without freeing memory,
+so those snapshots alone cannot encode a physical release certificate. Logical
+release receipts, if needed, require an explicit observation/event design.

@@ -1,0 +1,204 @@
+{
+  "scope": "Candidate terminal-phase transfer rules over MANUALLY AUTHORED abstract IR.\nNot a Locus parser/typechecker, not proof checking, not a Rust MIR implementation.\n",
+  "cases": [
+    {
+      "name": "whole_before_cleanup",
+      "expected": "accept",
+      "predicted": "accept",
+      "reason": "",
+      "ir": [
+        "whole",
+        "mut_field",
+        "field_fact"
+      ]
+    },
+    {
+      "name": "entry_fact_after_cleanup",
+      "expected": "accept",
+      "predicted": "accept",
+      "reason": "",
+      "ir": [
+        "entry_fact",
+        "mut_field",
+        "entry_fact"
+      ]
+    },
+    {
+      "name": "new_cleanup_fact",
+      "expected": "accept",
+      "predicted": "accept",
+      "reason": "",
+      "ir": [
+        "mut_field",
+        "cleanup_fact",
+        "field_fact"
+      ]
+    },
+    {
+      "name": "snapshot_after_cleanup",
+      "expected": "reject",
+      "predicted": "reject",
+      "reason": "whole-owner observation may occur after destructive access",
+      "ir": [
+        "mut_field",
+        "snap_parent"
+      ]
+    },
+    {
+      "name": "model_after_cleanup",
+      "expected": "reject",
+      "predicted": "reject",
+      "reason": "whole-owner observation may occur after destructive access",
+      "ir": [
+        "mut_field",
+        "model_parent"
+      ]
+    },
+    {
+      "name": "pass_whole_after_cleanup",
+      "expected": "reject",
+      "predicted": "reject",
+      "reason": "whole-owner observation may occur after destructive access",
+      "ir": [
+        "mut_field",
+        "whole"
+      ]
+    },
+    {
+      "name": "type_fact_after_cleanup",
+      "expected": "reject",
+      "predicted": "reject",
+      "reason": "whole-owner observation may occur after destructive access",
+      "ir": [
+        "mut_field",
+        "type_fact"
+      ]
+    },
+    {
+      "name": "final_parent_after_cleanup",
+      "expected": "reject",
+      "predicted": "reject",
+      "reason": "whole-owner observation may occur after destructive access",
+      "ir": [
+        "mut_field",
+        "final_parent"
+      ]
+    },
+    {
+      "name": "alias_access_starts_cleanup",
+      "expected": "reject",
+      "predicted": "reject",
+      "reason": "whole-owner observation may occur after destructive access",
+      "ir": [
+        "borrow_alias_mut",
+        "whole"
+      ]
+    },
+    {
+      "name": "whole_alias_after_cleanup",
+      "expected": "reject",
+      "predicted": "reject",
+      "reason": "whole-owner observation may occur after destructive access",
+      "ir": [
+        "whole",
+        "mut_field",
+        "snap_parent"
+      ]
+    },
+    {
+      "name": "captured_reference",
+      "expected": "reject",
+      "predicted": "reject",
+      "reason": "whole-owner observation may occur after destructive access",
+      "ir": [
+        "mut_field",
+        "whole"
+      ]
+    },
+    {
+      "name": "unrelated_field_starts_cleanup",
+      "expected": "reject",
+      "predicted": "reject",
+      "reason": "whole-owner observation may occur after destructive access",
+      "ir": [
+        "mut_field",
+        "whole"
+      ]
+    },
+    {
+      "name": "branch_join",
+      "expected": "reject",
+      "predicted": "reject",
+      "reason": "whole-owner observation may occur after destructive access",
+      "ir": [
+        {
+          "if": [
+            [
+              "mut_field"
+            ],
+            []
+          ]
+        },
+        "whole"
+      ]
+    },
+    {
+      "name": "loop_backedge",
+      "expected": "reject",
+      "predicted": "reject",
+      "reason": "whole-owner observation may occur after destructive access",
+      "ir": [
+        {
+          "loop": [
+            "whole",
+            "mut_field"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "loop_fields",
+      "expected": "accept",
+      "predicted": "accept",
+      "reason": "",
+      "ir": [
+        {
+          "loop": [
+            "mut_field",
+            "field_fact"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nested_field_invariant",
+      "expected": "reject",
+      "predicted": "reject",
+      "reason": "field/physical obligation is not suspended with parent",
+      "ir": [
+        "mut_field",
+        "invalidate_child"
+      ]
+    },
+    {
+      "name": "ordinary_snapshot_of_field",
+      "expected": "accept",
+      "predicted": "accept",
+      "reason": "",
+      "ir": [
+        "mut_field",
+        "field_fact"
+      ]
+    },
+    {
+      "name": "free_initialized",
+      "expected": "reject",
+      "predicted": "reject",
+      "reason": "field/physical obligation is not suspended with parent",
+      "ir": [
+        "mut_field",
+        "free_live_slot"
+      ]
+    }
+  ]
+}

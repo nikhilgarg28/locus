@@ -1,0 +1,64 @@
+use super::core::*;
+use locus::logic::Seq;
+
+pub struct Ptr<T>; // candidate runtime pointer wrapper, not an authority
+pub struct Allocation<T> {
+    base: Ptr<T>,
+    capacity: usize, // runtime data: cannot be recovered from an erased permission
+}
+pub struct Heap<T>; // logical resource description, conditional Snap<T> storage
+#[derive(Logical)]
+pub enum Slot<S: Logical> { Uninit, Init(S) }
+
+pub logic fn whole<T:Snapshot>(a:Snap<Allocation<T>>,p:Snap<Perm<Heap<T>>>) -> Prop;
+pub logic fn cells<T:Snapshot>(p:Snap<Perm<Heap<T>>>) -> Seq<Slot<Snap<T>>>;
+pub logic fn prefix<T:Snapshot>(p:Snap<Perm<Heap<T>>>,n:Nat) -> Prop;
+pub logic fn all_empty<T:Snapshot>(p:Snap<Perm<Heap<T>>>) -> Prop;
+// whole includes the matching physical instance, provenance/layout, complete
+// allocation/free authority, and exclusions required for any independent frame.
+// Loans are excluded by the actual permission borrowing discipline plus authority.
+
+pub fn destroy_in_place<T:Snapshot>(a:&Allocation<T>,p:&mut Perm<Heap<T>>,len:usize,
+    owns:@whole(snap!(a),snap!(p)),initialized:@prefix(snap!(p),len)) # {
+    empty:@(held(snap!(final!(p))) === Heap::<T>::empty()),
+    instance:@(location(snap!(final!(p))) === location(snap!(p))),
+};
+// EXTRA SEMANTIC REQUIREMENT, not executable `ensures` syntax:
+// if unwinding exits this primitive, all prefix elements have finished drop
+// cleanup and the allocation is released. Abort/divergence has no exit guarantee.
+// That behavior does not deliver a normal-return meta proof on a panic path.
+// In-loan/being-dropped authority is escrowed: old descriptions are historical,
+// never a license for competing access. User destructors keep their real effects.
+
+pub fn drop_prefix_at<T:Snapshot>(a:&Allocation<T>,p:&mut Perm<Heap<T>>,len:usize,
+    owns:@whole(snap!(a),snap!(p)),initialized:@prefix(snap!(p),len)) # {
+    cleared:@all_empty(snap!(final!(p))),
+    owns:@whole(snap!(a),snap!(final!(p))),
+    instance:@(location(snap!(final!(p))) === location(snap!(p))),
+};
+// This initial variant drops the entire initialized prefix; all other slots were
+// already empty. Normal return or exiting unwind leaves no live T in those slots.
+// General subranges/truncate need a different, precise range/frame contract.
+
+pub fn drop_at<T:Snapshot>(a:&Allocation<T>,p:&mut Perm<Heap<T>>,index:usize,
+    owns:@whole(snap!(a),snap!(p)),initialized:@(cells(snap!(p)).is_init(index))) # {
+    removed:@(cells(snap!(final!(p))) === cells(snap!(p)).update(index,Slot::Uninit)),
+    owns:@whole(snap!(a),snap!(final!(p))),
+    instance:@(location(snap!(final!(p))) === location(snap!(p))),
+};
+// Both partial operations preserve whole allocation authority and identity;
+// the exact slot equation on drop_at also preserves every other slot.
+
+pub fn free_in_place<T:Snapshot>(a:&Allocation<T>,p:&mut Perm<Heap<T>>,
+    owns:@whole(snap!(a),snap!(p)),empty:@all_empty(snap!(p))) # {
+    empty:@(held(snap!(final!(p))) === Heap::<T>::empty()),
+    instance:@(location(snap!(final!(p))) === location(snap!(p))),
+};
+// It must reject initialized slots, a fragment, another allocation's pointer,
+// an incorrect capacity/layout, or a still-live loan. Token exclusivity alone
+// does not establish ownership of the whole physical allocation.
+
+// Release/retirement is an OPERATIONAL guarantee of the physical bridge. Do not
+// define `retired(a,p)` as a pure predicate of an unchanged descriptor and an
+// empty permission: abandon_in_place can produce those same observations without
+// freeing memory. Exposing logical release receipts would need a separate design.

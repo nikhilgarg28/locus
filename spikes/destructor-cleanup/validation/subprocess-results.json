@@ -1,0 +1,26 @@
+[
+  {
+    "mode": "single",
+    "exit_code": 0,
+    "timed_out": false,
+    "passed": true
+  },
+  {
+    "mode": "double",
+    "exit_code": -6,
+    "timed_out": false,
+    "passed": true
+  },
+  {
+    "mode": "arena",
+    "exit_code": -6,
+    "timed_out": false,
+    "passed": true
+  },
+  {
+    "mode": "diverge",
+    "exit_code": null,
+    "timed_out": true,
+    "passed": true
+  }
+]

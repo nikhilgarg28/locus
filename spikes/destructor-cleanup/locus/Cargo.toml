@@ -1,0 +1,12 @@
+[package]
+name = "locus-destructor-workload"
+version = "0.0.0"
+edition = "2024"
+publish = false
+[workspace]
+[lib]
+path = "src/lib.lc"
+[package.metadata.locus]
+status = "candidate-unchecked"
+baseline = "9e32a8d"
+compiler = "not-yet-available"

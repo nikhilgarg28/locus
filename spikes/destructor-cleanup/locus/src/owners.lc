@@ -1,0 +1,51 @@
+use super::core::*;
+use super::memory::*;
+
+pub struct NativeVec<T> {
+    allocation: Allocation<T>,
+    permission: Perm<Heap<T>>,
+    len: usize,
+    owns: @whole(snap!(allocation),snap!(permission)),
+    initialized: @prefix(snap!(permission),len),
+}
+// As in the earlier spike, conditional proof-field storage without imposing
+// Snapshot on the runtime declaration remains a lowering/verification gate.
+
+impl<T:Snapshot> Drop for NativeVec<T> {
+    fn drop(&mut self) {
+        let owns = self.owns;
+        let initialized = self.initialized; // immutable entry evidence
+        let len = self.len;
+        // Taking &mut permission starts the candidate terminal context.
+        // No `snap!(self)`, model capture, or whole-owner call after this point.
+        destroy_in_place(&self.allocation,&mut self.permission,len,owns,initialized);
+        // New field-level facts are usable on NORMAL return. Outer proof fields
+        // are never restored or reread. Pointer/Perm fields have no cleanup code.
+    }
+}
+// IMPORTANT LOWERING GATE: Rust rejects Drop impl<T:Snapshot> for a struct
+// declared without that bound (E0367). The Rust probe uses unconditional Drop.
+// Locus needs unconditional runtime Drop + conditional verification evidence;
+// this file does not quietly assume that the current refinement rules provide it.
+// There is also a semantic gate: conditional evidence may not discharge native
+// resource obligations. The likely correction is a destruction/initialization
+// contract independent of Snapshot, with content observation certified separately.
+// Merely moving this bound to a companion trait does not prove this body valid.
+
+pub struct NativeOwned<T> {
+    allocation: Allocation<T>,
+    permission: Perm<Heap<T>>,
+    owns: @whole(snap!(allocation),snap!(permission)),
+    initialized: @prefix(snap!(permission),1),
+}
+impl<T:Snapshot> Drop for NativeOwned<T> {
+    fn drop(&mut self) {
+        let owns = self.owns;
+        let initialized = self.initialized;
+        destroy_in_place(&self.allocation,&mut self.permission,1,owns,initialized);
+    }
+}
+// Destruction moves no T; consuming into_inner may move T only when the owning
+// pointer can be consumed (Pin's safe API blocks extraction for !Unpin targets).
+// The executable counterpart uses ManuallyDrop; compiler-generated dismantling
+// is still a proposal, not implemented by this spike.

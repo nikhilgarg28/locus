@@ -89,3 +89,12 @@ multiple-loan restoration and owner dismantling remain explicit open decisions;
 the issue is not closed and no active trust entry is changed. The draft also
 identifies global resource authenticity as an unsafe-boundary obligation beyond
 ordinary Rust memory safety.
+
+### 2026-11-29, in-place operation and destruction experiment
+
+The owner authorized [a focused spike](../spikes/destructor-cleanup/REPORT.md)
+of update_in_place, split_off, join_into and derived abandonment, together with
+destructor-local suspension and combined physical destruction. A finite model
+checks in-place transitions; runtime ZST stubs check ownership encoding only.
+The spike adds no accepted primitive or trust entry and leaves the owner choices
+open. Destruction's native-validity dependency is tracked separately.

@@ -1,0 +1,12 @@
+error[E0499]: cannot borrow `*p` as mutable more than once at a time
+ --> <spike>/validation/compile_cases/reuse_borrowed_token.rs:2:98
+  |
+2 | use spike::tokens::{Perm,update_in_place};fn bad(p:&mut Perm<u32>){let r=&mut *p;update_in_place(p);update_in_place(r);}
+  |                                                                          -------                 ^                  - first borrow later used here
+  |                                                                          |                       |
+  |                                                                          |                       second mutable borrow occurs here
+  |                                                                          first mutable borrow occurs here
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0499`.

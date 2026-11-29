@@ -1,0 +1,14 @@
+[package]
+name = "destructor-cleanup-spike"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "panic-probe"
+path = "src/bin/panic_probe.rs"

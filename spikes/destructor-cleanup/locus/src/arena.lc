@@ -1,0 +1,41 @@
+use super::core::*;
+use super::slots::*;
+use locus::collections::Vec;
+
+struct ArenaState<T> { items: Vec<T>, root: Perm<Slots> }
+logic fn shape<T:Snapshot>(s:Snap<ArenaState<T>>) -> Prop {
+    held(s.root) === exactly(Vec::<T>::elements(s.items).len())
+}
+pub struct Arena<T> { state:ArenaState<T>, valid:@shape(snap!(state)) }
+pub struct Handle { index:usize, lower:Perm<Slots>, bound:@(held(snap!(lower)) === at_least(index+1)) }
+
+// The helper's parameter has no proof field tying items/root together. The
+// relation is a precondition/postcondition, so intermediate states are allowed.
+fn alloc_state<T:Snapshot>(s:&mut ArenaState<T>,x:T,entry:@shape(snap!(s)))
+    -> (h:Handle) # {
+    restored:@shape(snap!(final!(s))),
+    instance:@(location(snap!(h.lower)) === location(snap!(s.root))),
+    retained:@(location(snap!(final!(s)).root) === location(snap!(s.root))),
+} {
+    let index = s.items.len(); // requires the collection's certified len contract
+    let n = logic! { Vec::<T>::elements(snap!(s.items)).len() };
+    s.items.push(x); // requires the contents-length effect of the certified push
+    update_in_place(&mut s.root,logic! { Slots::join(exactly(n+1),at_least(n+1)) },grow(n));
+    let lower=split_off(&mut s.root,logic!{exactly(n+1)},logic!{at_least(n+1)},_);
+    let h=Handle{index,lower,bound:_};
+    h # { restored:_,instance:_,retained:_ }
+}
+impl<T:Snapshot> Arena<T> {
+    pub fn alloc(&mut self,x:T)->(h:Handle) # {
+        same_arena:@(location(snap!(h.lower)) === location(snap!(self.state.root))),
+    } {
+        let entry=self.valid;
+        let r=&mut self.state; // exactly ONE named acquisition for this proof field
+        let h=alloc_state(r,x,entry); // I01 aborts if this call unwinds
+        let kept:@shape(snap!(final!(r)))=_; // immediate, before any runtime operation
+        h # { same_arena:_ }
+    }
+}
+// Rejected alternative: acquire root, update it, return to caller, then split_off.
+// Its first call already owes the invariant, while items/root do not yet agree.
+// Grouping is a programming pattern, not permission to relax I01's obligations.

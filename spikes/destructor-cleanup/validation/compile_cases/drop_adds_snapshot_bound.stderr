@@ -1,0 +1,15 @@
+error[E0367]: `Drop` impl requires `T: Snapshot` but the struct it is implemented for does not
+ --> <spike>/validation/compile_cases/drop_adds_snapshot_bound.rs:2:46
+  |
+2 | trait Snapshot {} struct Owner<T>(T); impl<T:Snapshot> Drop for Owner<T>{fn drop(&mut self){}}
+  |                                              ^^^^^^^^
+  |
+note: the implementor must specify the same requirement
+ --> <spike>/validation/compile_cases/drop_adds_snapshot_bound.rs:2:19
+  |
+2 | trait Snapshot {} struct Owner<T>(T); impl<T:Snapshot> Drop for Owner<T>{fn drop(&mut self){}}
+  |                   ^^^^^^^^^^^^^^^
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0367`.
