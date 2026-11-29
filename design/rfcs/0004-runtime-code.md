@@ -4,6 +4,14 @@
 - **Issue:** part of [runtime-semantics](../../issues/runtime-semantics.md)
 - **Supersedes:** none
 
+**Approved capture decision; reconciliation pending, 28 November 2026.**
+The [canonical model-capture record](../model-capture.md) selects declared
+models by default, explicit `snap!`/`model!`, closed snapshot types and
+bounded integer snapshots. Bounded snapshot carriers and model arithmetic need reconciliation without changing Rust runtime arithmetic.
+The older body below has not been fully migrated; this notice changes no
+RFC status or decided example. The [reconciliation inventory](../../issues/model-capture-and-trait-observations.md)
+tracks the coordinated rule/example migration.
+
 ## Summary
 
 Locus understands a fixed list of runtime operations: those that the language itself defines, on the types its table names, and a short list of library items beside them. Each has a value and a condition under which it returns, and once it has returned Locus knows both. Arithmetic means the wrapped result whichever way the crate is built, so nothing is owed where it is written. A fact that a loop keeps is a `let mut` proof variable that the program assigns again, and one rule, about where paths join, makes it an invariant. There is no invariant construct, and no way yet for a function of the program's own to join the list.

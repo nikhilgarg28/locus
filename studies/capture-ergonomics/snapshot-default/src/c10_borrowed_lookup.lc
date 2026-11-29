@@ -1,0 +1,21 @@
+// C10: snapshot projection and model equality are different obligations.
+use crate::support::*;
+
+#[verified]
+pub fn lookup_text<V: Model, S: BuildHasher + StableSnapshot>(
+    m: &HashMap<String, V, S>, query: &str) -> (out: Option<&V>) # {
+    found: @(out# === m#.get(query#)),
+} {
+    m.get(query) # { found: _ }
+    // Requires registered native String -> str Borrow certificate, matching
+    // model equivalence, matching hash traces, and stable query observations.
+}
+
+#[verified]
+pub fn expose_borrow<'a, K: Borrow<Q>, Q: ?Sized + Snapshot>(k: &'a K)
+    -> (q: &'a Q) # {
+    projected: @(q === K::borrowed(k)),
+} {
+    k.borrow() # { projected: _ }
+    // No Model bound on K or Q is needed for the primitive projection.
+}

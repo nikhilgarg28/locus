@@ -1,0 +1,29 @@
+error[E0283]: type annotations needed
+  --> cases/projection_inference.rs:11:18
+   |
+11 |     let _: u64 = project(saved);
+   |                  ^^^^^^^ cannot infer type of the type parameter `T` declared on the function `project`
+   |
+   = note: the type must implement `Model`
+help: the following types implement trait `Model`
+  --> cases/projection_inference.rs:5:1
+   |
+ 5 | impl Model for u8 { type Model = u64; fn model(s: u64) -> u64 { s } }
+   | ^^^^^^^^^^^^^^^^^ `u8`
+ 6 | impl Model for u32 { type Model = u64; fn model(s: u64) -> u64 { s } }
+   | ^^^^^^^^^^^^^^^^^^ `u32`
+   = note: cannot satisfy `<_ as Snapshot>::Snap == u64`
+   = note: cannot satisfy `<_ as Model>::Model == u64`
+note: required by a bound in `project`
+  --> cases/projection_inference.rs:7:15
+   |
+ 7 | fn project<T: Model>(s: T::Snap) -> T::Model { T::model(s) }
+   |               ^^^^^ required by this bound in `project`
+help: consider specifying a concrete type for the type parameter `T`
+   |
+11 |     let _: u64 = project::</* Type */>(saved);
+   |                         ++++++++++++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0283`.

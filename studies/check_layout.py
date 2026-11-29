@@ -3,7 +3,8 @@ from pathlib import Path
 import re,tomllib
 root=Path(__file__).resolve().parent
 count=0
-crates=('stdlib','mutable-loans','conditional-refinement')
+crates=('stdlib','mutable-loans','conditional-refinement',
+        'capture-ergonomics/model-default','capture-ergonomics/snapshot-default')
 for crate in crates:
     directory=root/crate
     data=tomllib.loads((directory/'Cargo.toml').read_text())

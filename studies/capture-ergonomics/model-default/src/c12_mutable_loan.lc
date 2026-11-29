@@ -1,0 +1,35 @@
+// C12: I01's native Vec loan, keeping representation reasoning explicit.
+use crate::support::*;
+
+// An internal workload type, deliberately bounded while proof-storage lowering
+// remains open. This is NOT a proposed public Vec<T: Snapshot> declaration.
+pub struct Buffer<T: Snapshot> {
+    storage: Region<T>,
+    len: usize,
+    valid: @prefix(Region::<T>::cells(snap(storage)), len),
+}
+
+impl<T: Snapshot> Buffer<T> {
+    #[verified]
+    pub fn get_mut(&mut self, i: usize, inside: @(i < snap(self).len))
+        -> (x: &mut T) # {
+        length: @(snap(final!(self)).len === snap(self).len),
+        contents: @(Region::<T>::cells(snap(final!(self)).storage) ===
+            Region::<T>::cells(snap(self).storage).update(i, Maybe::Some(snap(final!(x))))),
+    } {
+        let before = snap(self.storage); // Explicit field place, in both styles.
+        let shape = self.valid;
+        let n = self.len;
+        let initialized = initialized_at(Region::<T>::cells(before), n, i, shape, inside);
+        let r = &mut self.storage;
+        let (x, loan) = r.borrow_mut_checked(i, initialized);
+        let kept: @prefix(Region::<T>::cells(snap(final!(r))), n) =
+            prefix_after_loan(Region::<T>::cells(before), Region::<T>::cells(snap(final!(r))),
+                n, i, snap(final!(x)), shape, inside, loan);
+        // No reading self.valid, whole-self capture, or runtime operation
+        // between acquisition and this preservation proof. Final terms occur
+        // only inside proof construction, never in a stored ghost value.
+        x # { length: _, contents: _ }
+        // OPEN: compiler acquisition discharge and exact lemma implementation.
+    }
+}

@@ -4,6 +4,14 @@
 - **Issue:** [logical-types-and-models](../../issues/logical-types-and-models.md), and parts of [proposition-syntax](../../issues/proposition-syntax.md) and [runtime-semantics](../../issues/runtime-semantics.md)
 - **Supersedes:** none
 
+**Approved capture decision; reconciliation pending, 28 November 2026.**
+The [canonical model-capture record](../model-capture.md) selects declared
+models by default, explicit `snap!`/`model!`, closed snapshot types and
+bounded integer snapshots. The approved capture and trait-observation direction is recorded in decision 129 below.
+The older body below has not been fully migrated; this notice changes no
+RFC status or decided example. The [reconciliation inventory](../../issues/model-capture-and-trait-observations.md)
+tracks the coordinated rule/example migration.
+
 ## Summary
 
 This RFC defines what Locus adds to Rust:
@@ -1854,6 +1862,8 @@ Cutting at the field of the type that closes the cycle keeps generic types unifo
 127. **Pure logical functions have extensional sameness.** In the I07a discussion on 2026-11-26 the owner adopted the principle that a proof of `forall |x: A| f(x) === g(x)` yields `f === g` for pure logical functions `f, g: logic fn(A) -> B` over logical types `A` and `B`, and asked for it to be recorded before moving on. [RFC 0003](0003-proof-construction.md#functional-extensionality) exposes it as the explicit theorem `eq::funext(f, g, pointwise)`. This strengthens no definitional conversion, proof-hole search, or equality of executable functions. It is a theorem under the existing Lean-logic foundation (`assumed.lean`), whose checked realization must be supplied by the kernel implementation; it is not permission to add a new unchecked axiom. The backend and proof encoding remain gates in [function-extensionality-kernel](../../issues/function-extensionality-kernel.md). This decision does not settle the I07b finite `Map` representation, enumeration, or equality of arbitrary map representations.
 
 128. **One logical equivalence family, with an explicit collection policy.** On 2026-11-26 the owner adopted `PartialEquiv<T: Logical = Self>: Logical` with an `equiv(T,T) -> Prop` relation, symmetry and transitivity, and `Equiv<T: Logical = Self>` adding reflexivity. Logical `==` at `K` selects `K: PartialEquiv<K>`; a policy `E: Equiv<K>` chooses collection key identity only. `Set<K,E=Same>` and `Map<K,V,E=Same>` default to `===`, and `keys()` preserves `E`. The separate `Equivalence` name is dropped; `ByEquiv` is optional convenience, since `E=K` works when `K: Equiv<K>`. [RFC 0006](0006-traits.md#adopted-equality-domains-and-policies) records the interface; [RFC 0005](0005-core-terms.md#finite-collection-sets-and-map-keys) records policy-preserving key sets and the conditions for the desired sorted enumeration. This chooses no quotient/choice implementation, float representation, capture default, or broader Verified-trait renaming. Standard Eq/Hash/Ord bridges must match `E` without changing Rust's runtime dispatch.
+
+129. **Declared models by default, with closed explicit snapshots.** On 2026-11-28 the owner chose "Sure, let's go with model based capture", then approved the reviewed design and separate `#[model(derive(...))]` helper. The [canonical record](../model-capture.md) specifies no fallback; explicit `snap!` and `model!` on supported inert place paths; model/snapshot selection before `final!` elaboration; historical validity/model evidence; closed generated snapshot identities; bounded integer snapshots with named logical operations; and model-grounded standard-trait refinements. The owner added fixed `==` identical to `===` for the bounded integer snapshot carriers, without reopening their implementation surface or adding equality to all aggregate snapshots. Native derives stay native; requested model-side derives and checked correspondence evidence are independent. This settles I23/I24 and keeps I09 permissions next. It authorizes the design and its publication, not a claim of completed spec, vision or litmus reconciliation: the [inventory](../../issues/model-capture-and-trait-observations.md) tracks changed expectations and the coordinated migration. Existing RFC statuses, rules and decided examples are unchanged by this record; no trusted fact is added.
 
 **Still for the owner,** in order of what they block. Each is already written into the spec and the examples as proposed, so accepting this RFC accepts it, and changing one changes its rule and examples:
 1. **Versions,** following the owner's direction toward SSA: every write makes a new version, even of the same value, and a proof never carries over to another version without a new proof.

@@ -1,0 +1,16 @@
+// GENERATED: see ../README.md. No Locus compilation performed.
+pub mod c01_clone;
+pub mod c02_comparison;
+pub mod c03_order;
+pub mod c04_hashing;
+pub mod c05_bounded_push;
+pub mod c06_pop_restore;
+pub mod c07_filter;
+pub mod c08_binary_search;
+pub mod c09_map;
+pub mod c10_borrowed_lookup;
+pub mod c11_representation;
+pub mod c12_mutable_loan;
+pub mod c13_partial_capture;
+pub mod c14_frozen_observations;
+pub mod support;

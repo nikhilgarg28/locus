@@ -1,0 +1,22 @@
+// C06: branching mutation, with no promise to preserve allocator identity.
+use crate::support::*;
+
+#[verified]
+pub fn pop_then_restore<T: Model>(v: &mut Vec<T>) # {
+    restored: @(final!(v)# === v#),
+} {
+    let original = logic! { v# };
+    let out = v.pop();
+    match out {
+        None => {},
+        Some(x) => {
+            // The pop certificate relates the original to the remaining
+            // sequence and x's model, even after x is moved into push.
+            v.push(x);
+        },
+    }
+    let restored: @(v# === original) = _;
+    () # { restored }
+    // OPEN proof: instantiate the pop/push reconstruction lemma in Some,
+    // then transport it through the control-flow join.
+}

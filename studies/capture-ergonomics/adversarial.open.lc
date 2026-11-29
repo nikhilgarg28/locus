@@ -1,0 +1,45 @@
+// Candidate diagnostic/meaning tests, NOT part of either crate and NOT decided
+// litmus outcomes. Runtime raw records have compiler structural snapshots.
+
+struct Bag { key: u32, cache: u32 }
+impl Model for Bag {
+    type Output = Nat;
+    logic fn model(s: Snap<Self>) -> Nat { s.key }
+}
+
+// Snapshot-default, a = Bag {key:7,cache:1}, b = Bag {key:7,cache:2}:
+// Both propositions type-check, but one is false and the other true.
+// intended: @( !(a# === b#) )
+// mutant:   @( !(a  === b ) )
+// Similarly, `(a === b) ==> P` is weaker than `(a# === b#) ==> P`.
+// A warning about public representation equality could help, but it is not a
+// semantic rejection rule and must also allow intentionally precise contracts.
+
+struct Fraction { numerator: u32, denominator: u32 }
+// Candidate model normalizes 2/4 and 1/2 to the same logical rational.
+// For these values, under snapshot-default:
+// intended: a#.numerator == b#.numerator     // 1 == 1
+// mutant:   a.numerator == b.numerator       // 2 == 1
+// Both field types are Nat. Giving generated record snapshots no PartialEquiv
+// does not catch this projection mistake. The reverse mistake is possible in
+// model-default when an intended raw-field read omits snap(a).
+
+// Origin is not recoverable from a saved snapshot family:
+// let saved: Snap<u8> = snap(byte);
+// saved#                    // no uniquely inferable originating runtime type
+// <u8 as Model>::model(saved) // well-defined
+// Snap<u8> and Snap<u32> can both be Nat. This must not depend on hidden source
+// provenance of a logically identical value, or on the expected result type.
+
+// Explicit field capture versus projection after capture needs precise syntax:
+// p#.field          // field of p's model
+// p.field#          // OPEN: model of raw field place, or model of projection?
+// T::model(snap(p.field)) // unambiguous when T is the raw field's type
+// Neither candidate may silently use a whole-p capture while it is partially
+// moved, suspended by a mutable loan, or includes an unsupported field.
+
+// No source-type-sensitive logical equality after binding:
+// let x_model = logic! { x# }; // snapshot-default
+// let x_model = logic! { x };  // model-default
+// x_model == y_model selects the logical models' PartialEquiv in both styles.
+// It never remembers a different runtime Eq policy from x's origin.

@@ -4,6 +4,14 @@
 - **Issue:** none
 - **Supersedes:** none
 
+**Approved capture decision; reconciliation pending, 28 November 2026.**
+The [canonical model-capture record](../model-capture.md) selects declared
+models by default, explicit `snap!`/`model!`, closed snapshot types and
+bounded integer snapshots. Observation selection, protected snapshot identities and conditional Model evidence need pipeline reconciliation.
+The older body below has not been fully migrated; this notice changes no
+RFC status or decided example. The [reconciliation inventory](../../issues/model-capture-and-trait-observations.md)
+tracks the coordinated rule/example migration.
+
 ## Summary
 
 Locus compiles a Cargo crate in four steps:

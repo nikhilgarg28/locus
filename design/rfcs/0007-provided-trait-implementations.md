@@ -41,6 +41,14 @@ remain open. The separate [model-default capture mismatch](../../issues/model-ca
 is recorded explicitly; this notice changes neither capture policy nor the
 observation domain of an existing trait.
 
+**Approved capture decision; reconciliation pending, 28 November 2026.**
+The [canonical model-capture record](../model-capture.md) selects declared
+models by default, explicit `snap!`/`model!`, closed snapshot types and
+bounded integer snapshots. Model-grounded comparison, cloning and hashing need reconciliation with the approved refinement architecture.
+The older body below has not been fully migrated; this notice changes no
+RFC status or decided example. The [reconciliation inventory](../../issues/model-capture-and-trait-observations.md)
+tracks the coordinated rule/example migration.
+
 ## Summary
 
 **Draft proposal, with an adopted hashing decision.** Checked traits may contain nested `impl` blocks that supply ordinary trait implementations. These are per-implementation templates, not blanket impls. Locus generates and verifies the bodies; rustc retains ownership, overlap and trait-selection rules. The initial library connects equality, cloning and ordering to Rust traits. Hashing uses a checked emitter and a logical trace, retaining Rust's unrestricted `Hash::hash<H: Hasher>` signature.

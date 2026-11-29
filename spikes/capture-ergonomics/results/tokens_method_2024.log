@@ -1,0 +1,13 @@
+error: prefix `x` is unknown
+ --> target/tokens_method_2024.rs:2:12
+  |
+2 | capture! { x#.len() }
+  |            ^ unknown prefix
+  |
+  = note: prefixed identifiers and literals are reserved since Rust 2021
+help: consider inserting whitespace here
+  |
+2 | capture! { x #.len() }
+  |             +
+
+error: aborting due to 1 previous error

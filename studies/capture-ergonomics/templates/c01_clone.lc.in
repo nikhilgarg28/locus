@@ -1,0 +1,17 @@
+// C01: generic clone, then pass a copy to ordinary Rust without losing a fact.
+use crate::support::*;
+
+#[verified]
+pub fn clone_twice<T: Clone>(x: &T) -> (out: (T, T)) # {
+    first: @({{M|out}}.0 === {{M|x}}),
+    second: @({{M|out}}.1 === {{M|x}}),
+} {
+    let first = x.clone();
+    let second = first.clone();
+    // Clone's selected contract gives both model equations. Transitivity is
+    // needed; whole-snapshot equality and runtime PartialEq are not needed.
+    (first, second) # { first: _, second: _ }
+}
+
+// Ordinary Rust use remains under std::Clone, with no Model bound.
+pub fn native_clone<T: std::clone::Clone>(x: &T) -> T { x.clone() }
