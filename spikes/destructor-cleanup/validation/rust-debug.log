@@ -1,16 +1,20 @@
 
-running 25 tests
+running 30 tests
 test arena::tests::grouped_helper_restores_relation ... ok
-test arena::tests::unguarded_helper_can_leave_relation_broken ... ok
 test tests::capacity_not_length_controls_layout ... ok
-test tests::clear_unwind_can_reuse_buffer_in_rust ... ok
+test arena::tests::unguarded_helper_can_leave_relation_broken ... ok
 test tests::consuming_owned_suppresses_outer_drop ... ok
+test tests::clear_unwind_can_reuse_buffer_in_rust ... ok
 test tests::drop_at_unwind_does_not_retry_element ... ok
+test tests::closure_without_snapshot_is_destroyed_in_buffer ... ok
 test tests::element_fields_drop_before_release_even_when_body_panics ... ok
 test tests::empty_nonzero_capacity_is_released ... ok
-test tests::layout_overflow_rejected_without_allocation ... ok
+test tests::empty_type_needs_no_value_or_snapshot_to_drop_buffer ... ok
+test tests::foreign_value_without_observation_drops_normally ... ok
 test tests::in_place_skeleton_supports_field_access ... ok
+test tests::layout_overflow_rejected_without_allocation ... ok
 test tests::normal_two_elements_release_after_drops ... ok
+test tests::one_word_owner_preserves_overaligned_layout ... ok
 test tests::over_aligned_layout ... ok
 test tests::owned_normal ... ok
 test tests::owned_panic_releases ... ok
@@ -21,12 +25,13 @@ test tests::panic_middle ... ok
 test tests::pinned_buffer_normal ... ok
 test tests::pop_moves_without_dropping_twice ... ok
 test tests::prefix_without_release_guard_leaks_until_harness_recovers ... ok
+test tests::same_native_body_handles_closure_and_u32 ... ok
 test tests::zero_capacity_has_no_allocator_call ... ok
 test tests::zst_all_destructors_run ... ok
 test tests::zst_permission_and_native_sized_buffer ... ok
 test tests::zst_remaining_destructors_run_after_panic ... ok
 
-test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 
 running 0 tests

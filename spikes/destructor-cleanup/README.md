@@ -4,10 +4,15 @@ Baseline: `9e32a8d` (RFC 0009 on PR 30). Exploratory only: no compiler, accepted
 semantic rule, or active trust entry is added. Nothing outside this directory
 may depend on its code.
 
-- [Report and recommendations](REPORT.md)
+- [Current shape/content follow-up](SHAPE-CONTENT.md)
+- [First-round destructor report](REPORT.md)
 - [Annotated target Locus programs](PROGRAMS.md)
 - [Review packet: report, Locus programs, and executable Rust](REVIEW_PACKET.md)
 - [Raw validation results](validation/results.json)
+
+The follow-up finds a higher-order diagonal in the proposed global historical
+lookup. Its generic content bridge is marked refuted; the unconditional base
+shape/destruction direction and first-order tests remain useful.
 
 The Rust crate tests actual destruction, allocation release and ownership
 encodings. `locus/` is a separate future Locus crate plus independent candidate
@@ -52,5 +57,6 @@ Borrows flag are reported by those exact names.
 - All candidate `.lc` outcomes are proposals. The abstract phase interpreter
   consumes hand-authored IR; it does not parse or verify those programs.
 - The Locus physical interfaces contain explicit placeholders and proof holes.
-  Their complete resource algebra, unconditional destruction contracts and
-  Snapshot-dependent content observations remain design/implementation gates.
+  The follow-up separates unconditional destruction from StableSnapshot-dependent
+  contents. Its complete resource algebra, historical interpretation and actual
+  Locus checking remain design/implementation gates.

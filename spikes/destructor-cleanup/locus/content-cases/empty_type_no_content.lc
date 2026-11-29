@@ -1,0 +1,14 @@
+// Candidate reject: Version does not supply a value of every observed type.
+use locus::logic::Maybe;
+use crate::{memory::*,content::*};
+#[derive(Logical)] enum Empty {}
+logic fn impossible(v:Version) -> Empty {
+    // Even if Empty has its identity snapshot and qualifies as stable, stored
+    // returns Maybe<Empty>, not Empty. None supplies no contradiction by itself.
+    match stored::<Empty>(v) {
+        Maybe::Some(x) => x,
+        Maybe::None => unreachable(_), // cannot prove False
+    }
+}
+// Rust probe uses enum Void and Option<Void> to check the inhabitedness shape.
+// Logical-type StableSnapshot/empty enum lowering is not assumed tested here.

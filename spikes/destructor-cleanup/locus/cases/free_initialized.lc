@@ -2,7 +2,7 @@
 use crate::core::*;
 use crate::memory::*;
 struct Bad {
-    allocation:Allocation<u32>, permission:Perm<Heap<u32>>,
+    allocation:Allocation<u32>, permission:Perm<Heap>,
     owns:@whole(snap!(allocation),snap!(permission)),
     initialized:@prefix(snap!(permission),1),
 }

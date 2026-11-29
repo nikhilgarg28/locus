@@ -1,0 +1,37 @@
+// SOUNDNESS COUNTEREXAMPLE to a generic global stored + recording bridge.
+// This is the desired rejection of the PROPOSED API, not a rejection established
+// by the current Locus compiler (there is no such compiler). The field is stable:
+// it contains a pure logical function and no mutable external observation.
+use locus::logic::Maybe;
+use crate::{core::*,memory::*,content::*};
+struct Payload { f: logic fn(Version) -> Nat }
+
+logic fn diagonal(v:Version) -> Nat {
+    match stored::<Payload>(v) {
+        Maybe::None => 0,
+        Maybe::Some(s) => (s.f)(v) + 1,
+    }
+}
+// This definition has no syntactic self recursion. It applies a function whose
+// logical type promises totality. Payload's declared type is not recursive.
+
+fn bad(a:&Allocation<Payload>,p:&mut Perm<Heap>,
+    owns:@whole(snap!(a),snap!(p)),empty:@vacant(snap!(p),0)) # {
+    absurd:@False,
+} {
+    let value=Payload { f:diagonal };
+    let before=snap!(value);
+    <MemoryBridge as ContentOps<Payload>>::write(a,p,0,value,owns,empty);
+    // Suppose the generic write certificate supplies fresh v and:
+    //     stored<Payload>(v) === Some(before).
+    // The inherited v is an unconditional meta entry, so naming it is not the
+    // first-milestone conditional-binding limitation. No future loan is involved.
+    // Conversion/congruence then give:
+    //     diagonal(v) === before.f(v) + 1 === diagonal(v) + 1.
+    // Natural arithmetic yields False. No function extensionality is needed.
+    () # {absurd:_}
+}
+// Freshness cannot fix this: diagonal was defined at EVERY Version. Optional
+// lookup cannot fix it: write establishes Some at the newly returned version.
+// StableSnapshot cannot fix it: the logical function field never changes.
+// Thus the generic recording certificate must not be designated as written.

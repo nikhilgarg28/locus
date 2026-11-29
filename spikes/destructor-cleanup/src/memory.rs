@@ -224,10 +224,12 @@ impl<T> Drop for Buffer<T> {
     }
 }
 
-// A Box-like owner using the same descriptor. It retains a capacity word in this
-// probe; specialization to the statically known capacity 1 is not measured.
+// Sized/default-allocator single-element descriptor: capacity is known to be 1.
+// The owning PhantomData retains T's lifetimes/drop checking, without a word.
+// A temporary Allocation is only a borrowed description, never a second owner.
 pub struct Owned<T> {
-    allocation: Allocation<T>,
+    ptr: NonNull<T>,
+    marker: PhantomData<T>,
     permission: Perm<Memory<T>>,
 }
 unsafe impl<T: Send> Send for Owned<T> {}
@@ -242,9 +244,17 @@ impl<T> Owned<T> {
             allocation.ptr.as_ptr().write(value);
         }
         Ok(Self {
-            allocation,
+            ptr: allocation.ptr,
+            marker: PhantomData,
             permission: Perm::after_contract(),
         })
+    }
+    fn descriptor(&self) -> Allocation<T> {
+        Allocation {
+            ptr: self.ptr,
+            cap: 1,
+            marker: PhantomData,
+        }
     }
     pub fn pin(self) -> Pin<Self> {
         // SAFETY: heap address stable; destruction is in place; Pin's safe API
@@ -255,10 +265,11 @@ impl<T> Owned<T> {
         // Candidate consuming-dismantle encoding, not permission to move from
         // &mut self and not an implementation of a Locus dismantle construct.
         let mut owner = ManuallyDrop::new(self);
-        let value = unsafe { owner.allocation.ptr.as_ptr().read() };
+        let value = unsafe { owner.ptr.as_ptr().read() };
         let owner = &mut *owner;
+        let allocation = owner.descriptor();
         unsafe {
-            free_in_place(&owner.allocation, &mut owner.permission);
+            free_in_place(&allocation, &mut owner.permission);
         }
         value
     }
@@ -266,20 +277,21 @@ impl<T> Owned<T> {
 impl<T> Deref for Owned<T> {
     type Target = T;
     fn deref(&self) -> &T {
-        unsafe { self.allocation.ptr.as_ref() }
+        unsafe { self.ptr.as_ref() }
     }
 }
 impl<T> DerefMut for Owned<T> {
     fn deref_mut(&mut self) -> &mut T {
-        unsafe { self.allocation.ptr.as_mut() }
+        unsafe { self.ptr.as_mut() }
     }
 }
 impl<T> Drop for Owned<T> {
     fn drop(&mut self) {
         #[cfg(test)]
         audit::record(audit::Event::OuterDrop);
+        let allocation = self.descriptor();
         unsafe {
-            destroy_in_place(&self.allocation, &mut self.permission, 1);
+            destroy_in_place(&allocation, &mut self.permission, 1);
         }
     }
 }

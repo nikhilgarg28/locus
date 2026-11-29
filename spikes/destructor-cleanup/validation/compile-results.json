@@ -1,5 +1,53 @@
 [
   {
+    "name": "short_lived_element_accept",
+    "expected": "accept",
+    "exit_code": 0,
+    "passed": true
+  },
+  {
+    "name": "base_drop_all_types",
+    "expected": "accept",
+    "exit_code": 0,
+    "passed": true
+  },
+  {
+    "name": "conditional_content_same_owner",
+    "expected": "accept",
+    "exit_code": 0,
+    "passed": true
+  },
+  {
+    "name": "unobserved_closure_cannot_request_contents",
+    "expected": "E0277",
+    "exit_code": 1,
+    "passed": true
+  },
+  {
+    "name": "empty_snapshot_optional",
+    "expected": "accept",
+    "exit_code": 0,
+    "passed": true
+  },
+  {
+    "name": "empty_snapshot_total_body",
+    "expected": "E0004",
+    "exit_code": 1,
+    "passed": true
+  },
+  {
+    "name": "physical_token_constructor_private",
+    "expected": "E0624",
+    "exit_code": 1,
+    "passed": true
+  },
+  {
+    "name": "owned_borrow_cannot_escape",
+    "expected": "E0515",
+    "exit_code": 1,
+    "passed": true
+  },
+  {
     "name": "token_move_twice",
     "expected": "E0382",
     "exit_code": 1,

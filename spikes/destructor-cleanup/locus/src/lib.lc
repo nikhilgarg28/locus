@@ -3,6 +3,7 @@
 // Proof holes, conditional storage and terminal-drop rules remain unchecked.
 pub mod core;
 pub mod memory;
+pub mod content;
 pub mod owners;
 pub mod slots;
 pub mod arena;

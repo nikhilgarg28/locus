@@ -1,6 +1,242 @@
+# Shape/content follow-up: results and recommendation
+
+Prepared 2026-11-29, extending the first destructor spike at `f7bf5ed` on PR 31.
+The owner authorized the corrected split and its adversarial tests with “Go for
+it.” This is an exploratory workload, not an accepted memory specification.
+
+## Judgment
+
+The shape/content separation works as a direction: base destruction does not
+need Snapshot, and the tested native owner handles non-observable elements.
+However, **the proposed generic global `stored<T>` plus write certificate is
+inconsistent for higher-order logical contents**, even with fresh stamps,
+Maybe-valued lookup and StableSnapshot. Do not designate it for every T.
+
+A payload can hold a stable pure logical function `f: Version -> Nat`. Define
+`diagonal(v)` to return 0 if stored<Payload>(v) is None, and otherwise return
+`stored_payload.f(v) + 1`. The definition contains no syntactic recursion.
+Write Payload{f:diagonal}. At the fresh returned version k, the content contract
+then establishes:
+
+```text
+stored<Payload>(k) = Some(Payload{f:diagonal})
+diagonal(k) = diagonal(k) + 1
+```
+
+Natural arithmetic gives False. This is not the early-final-value attack: no
+mutable loan or early future stamp is used. The function was defined at every
+Version. Nor does this require function extensionality. The bridge's generic
+recording guarantee, not the user's function type, breaks the totality model.
+See [the annotated counterexample](locus/content-cases/higher_order_diagonal.lc).
+
+The new diagnostic model reproduces recursive evaluation if it accepts this
+recording. That runtime mirror is impure and its RecursionError is not a kernel
+proof; the immutable logical equations above are the soundness argument. Locus
+elaboration and kernel checking of the complete source are not available.
+
+This extension therefore supports the base API and the first-order u32 workload,
+while **refuting the unrestricted generic content interpretation**. The source
+keeps that interpretation clearly marked as the rejected candidate under test.
+No accepted rule or trust entry is changed.
+
+## Tested candidate API, in ordinary terms
+
+| Layer | Description | Bound needed on element T |
+|---|---|---|
+| Base shape | Allocation generation/provenance/layout/type binding, initialized slots, access authority | None beyond the native sized-T interface |
+| Slot label | Uninit or Init(version); fresh version on writes and completed mutable loans | None |
+| Historical content | `stored<T>(version) -> Maybe<Snap<T>>` | StableSnapshot |
+| Readiness | Each initialized stamp has Some(s) with T::valid(s) | StableSnapshot plus actual physical correspondence |
+| Content observer | Decode the prefix's versions into Seq<Snap<T>> | Readiness and shape proofs |
+| Model | An abstraction of the observation | Separate Model contract; not needed to destroy anything |
+
+The allocation's pointer and layout remain runtime data. Versions, descriptions
+and proofs erase. Allocation<T>'s designated capture observes its pointer and
+metadata, never T, so an owner's shape can be captured without capturing its
+elements. This is a proposed bridge capture recipe, not permission for users to
+implement Snapshot. Its concrete lowering remains unimplemented.
+
+In the first-order candidate, the owner stores no second contents sequence.
+`elements` is computed from slot labels under a readiness proof. The sample conditional observer obtains that
+proof from `certify_contents`, a proposed read-only certificate of the same
+physical correspondence invariant. It can apply to an owner created through the
+base interface. Its proof/runtime body erases; it does not walk memory at runtime.
+Its justification still must be proved or explicitly designated with the bridge.
+
+For that restricted workload this avoids conditional proof-field storage for the
+minimal owner/observer. The generic higher-order counterexample prevents treating
+this as a universal solution to the storage gate.
+It does NOT solve every need for conditional storage elsewhere, nor construct a
+total pure Model of arbitrary hypothetical owner snapshots. The latter cannot
+call a runtime certifier or assume every fabricated Init(v) has contents.
+
+The candidate ContentOps trait refines MemoryOps, certifying the same primitive
+implementation. It adds postconditions without adding a resource precondition.
+The concrete u32 round-trip client consumes those certificates. The Rust compile
+fixture checks an unbounded owner plus a conditional observer; it is not a test
+of Locus's refinement elaborator. Implementation-level certificate spelling and
+generic refined loop annotations are still the existing gates.
+
+## What the tests establish
+
+| Check | Current result |
+|---|---|
+| Rust debug / release | 30 tests passed in each |
+| Miri default / explicit Tree Borrows | 30 tests passed in each |
+| Rust compile fixtures | 23 expected outcomes: 7 accept, 16 reject |
+| Existing subprocess probes | 4 expected outcomes |
+| Shape/content diagnostic scenarios | 6 passed |
+| Bounded content histories | 2,401 traces, 4,770 successful transitions |
+| Adversarial controls | 4, including the higher-order totality failure |
+| Pending-term abstract IR | 6 expected outcomes: 3 permitted, 3 rejected |
+| Prior terminal-phase abstract IR | 18 expected outcomes |
+| Prior resource/cleanup finite models | 667 transition assertions; 364 traces |
+| New target Locus fixtures | 9 annotated, not compiled |
+
+The actual Rust tests construct a closure capturing a destructor-bearing value,
+store it in Buffer, invoke it and destroy it. The captured value is dropped once
+and the buffer allocation is released. An unbounded native helper is instantiated
+with both a closure and u32. A foreign Mutex value and a zero-length buffer of an
+empty enum are also destroyed without any observation trait bound.
+
+The Rust Option<Empty> encoding compiles. A purported total function returning
+Empty with no input evidence fails with E0004. Calling a content observer on an
+unobserved closure fails with E0277. A Snapshot-bound Drop still fails E0367,
+confirming why the base-contract split is necessary.
+
+The content model checks actual value/record agreement after each modeled
+successful write/take/mutable-loan transition and keeps every historical equation
+unchanged. It models protected authority separately from client descriptions.
+It rejects forged stamp changes, fabricated uninitialization, freeing live or
+borrowed storage, cross-instance access and stale authority after address reuse.
+A same-type mutable loan changes only its slot's version on completion; unrelated
+versions remain fixed. The first interface suspends the WHOLE permission while
+the loan lives, so it does not claim simultaneous disjoint loans are solved.
+
+The model uses a runtime table for diagnostics. This is not proposed executable
+Locus storage. Its type labels are diagnostic strings, not Rust TypeId; the proposed API must
+not acquire a T:'static bound (a borrowed-element encoding also compiles).
+It checks compatibility with the actual protected frame; it does
+not prove frame preservation for every possible frame or enforce all Rust
+aliasing/linearity rules. The existing Rust and algebra checks cover different
+parts of that boundary; their conjunction is not a soundness theorem.
+
+## Necessary conditions, insufficient for higher-order contents
+
+### Optional contents, including empty and wrong types
+
+A Version is not evidence that a T exists. `stored<T>` returns Maybe rather than
+Snap<T>. Only a matched recorded value justifies Some(s); arbitrary or wrongly
+typed stamps do not justify extraction. Decode's None branch must eliminate a
+contradiction from an existence proof, never invent a default T snapshot.
+
+The diagnostic model returns None for an already-issued stamp associated with
+a different type, and it has no records producing an empty-type snapshot. These
+are tests of one conservative interpretation; the public contracts need only
+promise the established Some equations and their validity, not a complete
+classification of every stamp.
+
+### No early access to mutable-loan results
+
+A replacement stamp occurs in the parent's final description, not as an ordinary
+meta-result witness returned at acquisition. Applying `version` or `stored` does
+not erase the pending-final dependency. It remains legal inside proofs and
+illegal as independent logical data until completion. Reborrows delay completion;
+parent current observations are unavailable while the original loan lives.
+
+The abstract IR checks direct terms, helper/alias propagation, proof contexts,
+completed current observations and old historical observations. It is manually
+specified IR, not a parser/dataflow implementation for the .lc files.
+
+An early stamp API could expose a ghost Nat's final value and let the program
+assign that Nat to its predicted final value plus one. The negative control
+checks nonexistence of a fixed point over a bounded range; the mathematical
+contradiction is n = n+1 over Nat. It is not a kernel-checked proof here.
+
+Restoration during unwinding or forgotten references is a logical loan-completion
+obligation. It cannot depend on a Rust guard's destructor running. This extension
+models explicit completion only; the prior destruction tests do not prove this
+restoration rule for all Rust control flow.
+
+### Protected authority and immutable historical interpretation
+
+Client generic resource updates must be compatible with protected authoritative
+state. They cannot replace the version for actual bytes 3 with a stamp recording
+7, or clear a live slot to justify free. Generic create produces another instance;
+it cannot attach a fresh abstract token to an existing allocation. Full resource
+algebra construction and the correspondence proof remain open.
+
+Freshness must cover creation history, including retirement; ordinary mint is
+not sufficient. Old snapshots may survive freeing and address reuse without
+resurrecting access. Abandonment can still leak memory, so token emptiness is not
+a deallocation receipt.
+
+A subtle additional constraint: `stored` is one immutable logical function.
+An unissued version must NOT be known to map to None and later map to Some. The
+model's `Unknown` is epistemic lack of an equation, NOT a third Maybe constructor.
+Its growing table records established equations, not mutations to the logical
+function. The trusted/mechanized interpretation must justify that all equations
+can coexist and cannot reveal future content through existing observable names.
+The test table alone does not construct that interpretation. In fact, the
+higher-order diagonal proves that the unrestricted proposed interpretation
+cannot satisfy all the claimed write certificates.
+
+## One-word Owned and niche
+
+Owned<T> now stores NonNull<T>, ownership PhantomData<T> and its ZST permission.
+Capacity 1 is implicit; destruction builds a temporary descriptor for the existing
+private bridge. On this target, Owned<u32>, Option<Owned<u32>>, Owned<Zst> and
+Option<Owned<Zst>> are each one machine word. Buffer<u32> remains three words.
+
+All earlier pinning/panic/consuming-extraction tests passed after this change.
+An over-aligned single owner retains its original deallocation layout, and a
+borrowed pointee cannot escape its source lifetime. These measurements apply to
+sized T and the default allocator on the tested toolchain, not to DSTs, custom
+allocators or a stable Rust ABI promise.
+
+## Remaining gates and recommendation
+
+Keep the unconditional base ownership/initialization/destruction layer. Keep
+non-Copy ZST tokens and the tested combined cleanup path. **Do not adopt the
+generic global historical lookup interface in this form.**
+
+The best next direction is explicit frozen, typed content observations, with
+shape available independently for all T. Their type dependencies must be visible
+to normal positivity and termination checking. A logical function may close over
+an earlier frozen observation, but there is no universal pure lookup into future
+content. This may bring back conditional content storage/certificates; that is
+preferable to hiding the problem in an inconsistent global accessor.
+
+A universal opaque World argument alone is not a repair: a payload function can
+be diagonal over World and Version together. Typed stamps with suitable dependency
+restrictions are another candidate worth evaluating, not an established fix.
+An interim first-order observation restriction could support u32-like content,
+but must be specified precisely; StableSnapshot by itself does not express it.
+
+Remaining work:
+
+1. Choose a content representation that blocks the diagonal while supporting
+   ordinary first-order elements and higher-order ghost values where possible.
+2. Prove protected authority/physical correspondence, including type/lifetime
+   indexing and generativity, for that representation.
+3. Implement descriptor capture/lowering for all native T and registration of
+   conditional certificates without rescuing native resource obligations.
+4. Establish loan-end restoration through unwind, reborrows, reference replacement
+   and forgotten handles, without exposing future data or relying on Drop guards.
+5. Settle readiness/public Model signatures and conditional storage as needed,
+   then elaborate and kernel-check the Locus workloads.
+
+No normative rules, decided litmus outcomes or active trust entries change.
+The issue records stay open. The higher-order counterexample is the most important
+new finding; the successful finite first-order tests do not override it.
+
+
 # Destructor cleanup and in-place permissions: spike report
 
-Prepared 2026-11-29. Baseline `9e32a8d`, RFC 0009 on PR 30.
+Prepared 2026-11-29. First-round baseline `9e32a8d`, RFC 0009 on PR 30.
+
+This is the first-round record at `f7bf5ed`. The [shape/content follow-up](SHAPE-CONTENT.md)
+updates the candidate interfaces, test counts and one-word owner layout.
 
 ## Judgment
 
@@ -353,7 +589,7 @@ impl Drop for Pair { fn drop(&mut self) {
 use crate::core::*;
 use crate::memory::*;
 struct Bad {
-    allocation:Allocation<u32>, permission:Perm<Heap<u32>>,
+    allocation:Allocation<u32>, permission:Perm<Heap>,
     owns:@whole(snap!(allocation),snap!(permission)),
     initialized:@prefix(snap!(permission),1),
 }
@@ -587,6 +823,173 @@ impl Drop for Pair { fn drop(&mut self) {
 } }
 ```
 
+## locus/content-cases/base_destroy_any.lc
+
+```locus
+// Candidate accept: destruction uses no content observation capability.
+use crate::owners::NativeVec;
+fn discard<T>(buffer:NativeVec<T>) { drop(buffer); }
+fn discard_callbacks<F:Fn()->u32>(callbacks:NativeVec<F>) { discard(callbacks); }
+// F has no Snapshot or Model bound. Its captured values still run their actual
+// destructors. Rust executable tests construct such a closure and check cleanup.
+```
+
+## locus/content-cases/empty_type_no_content.lc
+
+```locus
+// Candidate reject: Version does not supply a value of every observed type.
+use locus::logic::Maybe;
+use crate::{memory::*,content::*};
+#[derive(Logical)] enum Empty {}
+logic fn impossible(v:Version) -> Empty {
+    // Even if Empty has its identity snapshot and qualifies as stable, stored
+    // returns Maybe<Empty>, not Empty. None supplies no contradiction by itself.
+    match stored::<Empty>(v) {
+        Maybe::Some(x) => x,
+        Maybe::None => unreachable(_), // cannot prove False
+    }
+}
+// Rust probe uses enum Void and Option<Void> to check the inhabitedness shape.
+// Logical-type StableSnapshot/empty enum lowering is not assumed tested here.
+```
+
+## locus/content-cases/final_content_only_in_proof.lc
+
+```locus
+// Candidate accept: the same future observation stays inside a proof.
+use locus::logic::Maybe;
+use crate::{core::*,memory::*,content::*};
+fn good(a:&Allocation<u32>,p:&mut Perm<Heap>,
+    owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),0)) {
+    let parent=&mut *p;
+    let r=<MemoryBridge as ContentOps<u32>>::borrow_mut(a,parent,0,owns,live);
+    let restored:@(stored::<u32>(version(snap!(final!(parent)),0,_))
+                   === Maybe::Some(snap!(final!(r))))=_;
+    *r=7;
+    // After the returned loan/reborrows end, inspect current permission, not an
+    // out-of-scope final!(r). Ghost loan completion publishes its new stamp.
+    let now=logic!{ stored::<u32>(version(snap!(p),0,_)) };
+}
+```
+
+## locus/content-cases/forged_stamp_update.lc
+
+```locus
+// Candidate reject: generic resource updates do not perform physical writes.
+use crate::{core::*,memory::*};
+fn forge(p:&mut Perm<Heap>,other:Version) {
+    let next=logic!{ Heap::replace_slot(held(snap!(p)),0,Slot::Init(other)) };
+    update_in_place(p,next,_);
+    // Protected authority is a frame holding the real slot's current version.
+    // Cannot prove permits_update unless the replacement agrees with that frame.
+}
+// replace_slot is schematic notation for the proposed algebra, not implemented.
+```
+
+## locus/content-cases/future_content_as_data.lc
+
+```locus
+// Candidate reject: helper applications retain the final-value dependency.
+use locus::logic::Maybe;
+use crate::{core::*,memory::*,content::*};
+fn bad(a:&Allocation<u32>,p:&mut Perm<Heap>,
+    owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),0)) {
+    let parent=&mut *p;
+    let r=<MemoryBridge as ContentOps<u32>>::borrow_mut(a,parent,0,owns,live);
+    let predicted=logic!{ stored::<u32>(version(snap!(final!(parent)),0,_)) };
+    // ^ illegal non-proof data, even though final! is inside helper calls.
+    *r=7;
+}
+// If a bad API returned an ordinary future stamp instead, an owner with a Nat
+// ghost field could read its future n and assign n+1. Thus the signature must NOT
+// expose that witness early; this is not repaired by hiding final! behind a name.
+```
+
+## locus/content-cases/higher_order_diagonal.lc
+
+```locus
+// SOUNDNESS COUNTEREXAMPLE to a generic global stored + recording bridge.
+// This is the desired rejection of the PROPOSED API, not a rejection established
+// by the current Locus compiler (there is no such compiler). The field is stable:
+// it contains a pure logical function and no mutable external observation.
+use locus::logic::Maybe;
+use crate::{core::*,memory::*,content::*};
+struct Payload { f: logic fn(Version) -> Nat }
+
+logic fn diagonal(v:Version) -> Nat {
+    match stored::<Payload>(v) {
+        Maybe::None => 0,
+        Maybe::Some(s) => (s.f)(v) + 1,
+    }
+}
+// This definition has no syntactic self recursion. It applies a function whose
+// logical type promises totality. Payload's declared type is not recursive.
+
+fn bad(a:&Allocation<Payload>,p:&mut Perm<Heap>,
+    owns:@whole(snap!(a),snap!(p)),empty:@vacant(snap!(p),0)) # {
+    absurd:@False,
+} {
+    let value=Payload { f:diagonal };
+    let before=snap!(value);
+    <MemoryBridge as ContentOps<Payload>>::write(a,p,0,value,owns,empty);
+    // Suppose the generic write certificate supplies fresh v and:
+    //     stored<Payload>(v) === Some(before).
+    // The inherited v is an unconditional meta entry, so naming it is not the
+    // first-milestone conditional-binding limitation. No future loan is involved.
+    // Conversion/congruence then give:
+    //     diagonal(v) === before.f(v) + 1 === diagonal(v) + 1.
+    // Natural arithmetic yields False. No function extensionality is needed.
+    () # {absurd:_}
+}
+// Freshness cannot fix this: diagonal was defined at EVERY Version. Optional
+// lookup cannot fix it: write establishes Some at the newly returned version.
+// StableSnapshot cannot fix it: the logical function field never changes.
+// Thus the generic recording certificate must not be designated as written.
+```
+
+## locus/content-cases/u32_same_bridge.lc
+
+```locus
+// Candidate accept: additional content certificates on the same base bridge.
+use crate::{core::*,memory::*,content::*};
+fn round_trip(a:&Allocation<u32>,p:&mut Perm<Heap>,x:u32,
+    owns:@whole(snap!(a),snap!(p)),empty:@vacant(snap!(p),0)) -> (y:u32) # {
+    preserved:@(snap!(y) === snap!(x)),
+} {
+    <MemoryBridge as ContentOps<u32>>::write(a,p,0,x,owns,empty);
+    // v and the content equation need not be bound; proof search uses the facts.
+    let y=<MemoryBridge as ContentOps<u32>>::take(a,p,0,_,_);
+    y # {preserved:_}
+}
+// The base view MemoryOps<u32> executes exactly those write/take implementations,
+// but its caller cannot conclude preserved from shape alone. A generic native
+// body with conditionally checked meta results is not elaborated by this spike.
+```
+
+## locus/content-cases/unknown_is_not_none.lc
+
+```locus
+// Candidate reject: absence of known correspondence is not a None equation.
+use locus::logic::Maybe;
+use crate::{memory::*,content::*};
+logic fn invented_absence(v:Version) -> @(stored::<u32>(v) === Maybe::None) {
+    _ // no premise says whether this stamp records a u32
+}
+// stored is one immutable logical function. A diagnostic table may add KNOWN
+// equations, but no observation is allowed to change None into Some later.
+```
+
+## locus/content-cases/unstable_content.lc
+
+```locus
+// Candidate reject under these bounds; base take/drop remain available.
+use locus::logic::Maybe;
+use crate::{memory::*,content::*};
+logic fn persistent<T:Snapshot>(v:Version) -> Maybe<Snap<T>> {
+    stored::<T>(v) // missing StableSnapshot; external state may change via aliases
+}
+```
+
 ## locus/src/arena.lc
 
 ```locus
@@ -631,6 +1034,85 @@ impl<T:Snapshot> Arena<T> {
 // Rejected alternative: acquire root, update it, return to caller, then split_off.
 // Its first call already owes the invariant, while items/root do not yet agree.
 // Grouping is a programming pattern, not permission to relax I01's obligations.
+```
+
+## locus/src/content.lc
+
+```locus
+// STATUS: the GENERIC global-lookup/recording combination below is REFUTED by
+// content-cases/higher_order_diagonal.lc. Kept as the candidate under test, not a
+// proposed trusted generic implementation. Only the u32/first-order diagnostic
+// workload has positive evidence. StableSnapshot is not a sufficient restriction.
+// A production interface needs an explicit typed observation/state or another
+// stratification; fixing spellings/adding readiness alone does not repair it.
+use super::core::*;
+use super::memory::*;
+use locus::logic::{Maybe, Seq};
+
+// A proposed immutable, opaque historical interpretation, NOT a mutable lookup
+// table in the running program. Unknown correspondence yields no equation. There
+// is NO axiom that every not-yet-issued version maps to None (then Some later).
+// Some(s) may be exposed only with a matching recorded type/value and validity.
+pub logic fn stored<T:StableSnapshot>(v:Version) -> Maybe<Snap<T>>;
+pub logic fn ready<T:StableSnapshot>(p:Snap<Perm<Heap>>,n:Nat) -> Prop;
+// ready: every initialized prefix stamp has Some(s) with T::valid(s).
+// It is NOT a consequence of arbitrary hypothetical Init(v) syntax alone.
+
+pub logic fn decode<T:StableSnapshot>(v:Version,
+    present:@exists s:Snap<T>. stored::<T>(v) === Maybe::Some(s)) -> Snap<T> {
+    match stored::<T>(v) {
+        Maybe::Some(s) => s,
+        Maybe::None => unreachable(_),
+    }
+}
+// The None branch uses a contradiction; no arbitrary Snap<T> default is needed.
+// Branch evidence and proof hole must actually elaborate in the Locus compiler.
+
+pub logic fn elements<T:StableSnapshot>(p:Snap<Perm<Heap>>,n:Nat,
+    shape:@prefix(p,n),contents:@ready::<T>(p,n)) -> Seq<Snap<T>>;
+// Defined by recursion over cells(p).take(n), decode each Init(v) using contents.
+// This placeholder owes Seq recursion/length lemmas. No stored contents cache.
+
+pub trait ContentOps<T:StableSnapshot> refines MemoryOps<T> {
+    fn write(a:&Allocation<T>,p:&mut Perm<Heap>,i:usize,x:T,
+        owns:@whole(snap!(a),snap!(p)),empty:@vacant(snap!(p),i)) # {
+        // Inherited unconditional v/wrote/owns/instance entries are retained.
+        recorded:@(stored::<T>(v) === Maybe::Some(snap!(x))),
+        valid:@T::valid(snap!(x)),
+    };
+    fn take(a:&Allocation<T>,p:&mut Perm<Heap>,i:usize,
+        owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),i)) -> (x:T) # {
+        read:@(stored::<T>(version(snap!(p),i,live)) === Maybe::Some(snap!(x))),
+    };
+    fn borrow<'a>(a:&'a Allocation<T>,p:&'a Perm<Heap>,i:usize,
+        owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),i)) -> (r:&'a T) # {
+        read:@(stored::<T>(version(snap!(p),i,live)) === Maybe::Some(snap!(r))),
+    };
+    fn borrow_mut<'a>(a:&'a Allocation<T>,p:&'a mut Perm<Heap>,i:usize,
+        owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),i)) -> (r:&'a mut T) # {
+        restored:@(stored::<T>(version(snap!(final!(p)),i,_))
+                   === Maybe::Some(snap!(final!(r)))),
+    };
+}
+// Registered certificate on the SAME MemoryBridge implementation, not another
+// runtime dispatch. Inherited resource obligations remain unconditional.
+// Crucially borrow_mut returns NO ordinary v_after witness. The occurrence of
+// its replacement stamp depends on final!(p), so contracts.final.pending applies
+// transitively through version(), stored(), inferred terms, aliases and helpers.
+// Parent current-content access is suspended while its original loan/reborrows
+// live; old stamps describe history only. Loan completion on unwind must perform
+// the same logical restoration before the owner can be observed/dropped.
+
+pub fn certify_contents<T:StableSnapshot>(a:&Allocation<T>,p:&Perm<Heap>,n:usize,
+    owns:@whole(snap!(a),snap!(p)),shape:@prefix(snap!(p),n)) # {
+    contents:@ready::<T>(snap!(p),n),
+};
+// Candidate read-only physical-bridge certificate, derived from the protected
+// correspondence invariant (not generic Resource::valid). Needs no memory walk:
+// both its runtime body and proof erase. It can certify an already-existing owner
+// created through the base interface. Proving/designating this is still a gate.
+// A pure Model function cannot call this runtime operation: a total public Model
+// for all hypothetical owner snapshots is a separate validity/observer question.
 ```
 
 ## locus/src/core.lc
@@ -681,6 +1163,7 @@ pub fn abandon_in_place<R: Resource>(p: &mut Perm<R>) # {
 // Proof holes, conditional storage and terminal-drop rules remain unchecked.
 pub mod core;
 pub mod memory;
+pub mod content;
 pub mod owners;
 pub mod slots;
 pub mod arena;
@@ -693,67 +1176,103 @@ pub mod arena;
 use super::core::*;
 use locus::logic::Seq;
 
-pub struct Ptr<T>; // candidate runtime pointer wrapper, not an authority
-pub struct Allocation<T> {
-    base: Ptr<T>,
-    capacity: usize, // runtime data: cannot be recovered from an erased permission
-}
-pub struct Heap<T>; // logical resource description, conditional Snap<T> storage
+// CANDIDATE BRIDGE SCHEMA, not accepted declarations. Runtime-type parameters T
+// here range over all sized Rust types. The erased pointer/descriptor carries T
+// for ownership, provenance and drop checking; capture DOES NOT follow T.
+// Version/Heap and pointer capture recipes are designated bridge placeholders,
+// not user-defined Snapshot impls. Their complete resource algebra is still open.
+pub use locus::memory::candidate::{Version, Heap, Ptr, Allocation, SingleAllocation};
+// Allocation<T> stores Ptr<T> and runtime capacity. SingleAllocation<T> stores
+// only Ptr<T>, with capacity 1 implicit. Both capture without T:Snapshot.
+// Version has no user constructor or public pure fresh() function.
+
 #[derive(Logical)]
-pub enum Slot<S: Logical> { Uninit, Init(S) }
+pub enum Slot { Uninit, Init(Version) }
 
-pub logic fn whole<T:Snapshot>(a:Snap<Allocation<T>>,p:Snap<Perm<Heap<T>>>) -> Prop;
-pub logic fn cells<T:Snapshot>(p:Snap<Perm<Heap<T>>>) -> Seq<Slot<Snap<T>>>;
-pub logic fn prefix<T:Snapshot>(p:Snap<Perm<Heap<T>>>,n:Nat) -> Prop;
-pub logic fn all_empty<T:Snapshot>(p:Snap<Perm<Heap<T>>>) -> Prop;
-// whole includes the matching physical instance, provenance/layout, complete
-// allocation/free authority, and exclusions required for any independent frame.
-// Loans are excluded by the actual permission borrowing discipline plus authority.
+pub logic fn cells(p:Snap<Perm<Heap>>) -> Seq<Slot>;
+pub logic fn whole<T>(a:Snap<Allocation<T>>,p:Snap<Perm<Heap>>) -> Prop;
+pub logic fn whole_one<T>(a:Snap<SingleAllocation<T>>,p:Snap<Perm<Heap>>) -> Prop;
+pub logic fn prefix(p:Snap<Perm<Heap>>,n:Nat) -> Prop;
+pub logic fn all_empty(p:Snap<Perm<Heap>>) -> Prop;
+pub logic fn initialized(p:Snap<Perm<Heap>>,i:Nat) -> Prop;
+pub logic fn vacant(p:Snap<Perm<Heap>>,i:Nat) -> Prop;
+pub logic fn version(p:Snap<Perm<Heap>>,i:Nat,live:@initialized(p,i)) -> Version;
+pub logic fn one_slot_changed(before:Snap<Perm<Heap>>,after:Snap<Perm<Heap>>,i:Nat) -> Prop;
+// one_slot_changed keeps the instance, authority, every unrelated slot/version,
+// and initialization at i; only i's version may be replaced. The bridge supplies
+// a genuinely fresh version on completion, including when the value is unchanged.
+// whole includes matching generation, provenance, layout, type binding and FULL
+// allocation authority. Equal byte layouts alone do not identify the stored type.
 
-pub fn destroy_in_place<T:Snapshot>(a:&Allocation<T>,p:&mut Perm<Heap<T>>,len:usize,
+pub fn destroy_in_place<T>(a:&Allocation<T>,p:&mut Perm<Heap>,len:usize,
     owns:@whole(snap!(a),snap!(p)),initialized:@prefix(snap!(p),len)) # {
-    empty:@(held(snap!(final!(p))) === Heap::<T>::empty()),
+    empty:@(held(snap!(final!(p))) === Heap::empty()),
     instance:@(location(snap!(final!(p))) === location(snap!(p))),
 };
-// EXTRA SEMANTIC REQUIREMENT, not executable `ensures` syntax:
-// if unwinding exits this primitive, all prefix elements have finished drop
-// cleanup and the allocation is released. Abort/divergence has no exit guarantee.
-// That behavior does not deliver a normal-return meta proof on a panic path.
-// In-loan/being-dropped authority is escrowed: old descriptions are historical,
-// never a license for competing access. User destructors keep their real effects.
+// On normal return OR exiting unwind: finish destruction of every initialized
+// prefix element in place, then release allocation and retire binding. Abort or
+// divergence has no completed guarantee. No normal meta result arrives on panic.
+// This base signature needs neither T:Snapshot nor T:StableSnapshot.
 
-pub fn drop_prefix_at<T:Snapshot>(a:&Allocation<T>,p:&mut Perm<Heap<T>>,len:usize,
+pub fn destroy_one_in_place<T>(a:&SingleAllocation<T>,p:&mut Perm<Heap>,
+    owns:@whole_one(snap!(a),snap!(p)),initialized:@prefix(snap!(p),1)) # {
+    empty:@(held(snap!(final!(p))) === Heap::empty()),
+    instance:@(location(snap!(final!(p))) === location(snap!(p))),
+};
+// Same physical bridge specialized to capacity/length 1, not a second arbitrary
+// trust assumption. Runtime spike builds a temporary non-owning descriptor.
+
+pub fn drop_prefix_at<T>(a:&Allocation<T>,p:&mut Perm<Heap>,len:usize,
     owns:@whole(snap!(a),snap!(p)),initialized:@prefix(snap!(p),len)) # {
     cleared:@all_empty(snap!(final!(p))),
     owns:@whole(snap!(a),snap!(final!(p))),
     instance:@(location(snap!(final!(p))) === location(snap!(p))),
 };
-// This initial variant drops the entire initialized prefix; all other slots were
-// already empty. Normal return or exiting unwind leaves no live T in those slots.
-// General subranges/truncate need a different, precise range/frame contract.
-
-pub fn drop_at<T:Snapshot>(a:&Allocation<T>,p:&mut Perm<Heap<T>>,index:usize,
-    owns:@whole(snap!(a),snap!(p)),initialized:@(cells(snap!(p)).is_init(index))) # {
-    removed:@(cells(snap!(final!(p))) === cells(snap!(p)).update(index,Slot::Uninit)),
+pub fn drop_at<T>(a:&Allocation<T>,p:&mut Perm<Heap>,i:usize,
+    owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),i)) # {
+    removed:@(cells(snap!(final!(p))) === cells(snap!(p)).update(i,Slot::Uninit)),
     owns:@whole(snap!(a),snap!(final!(p))),
     instance:@(location(snap!(final!(p))) === location(snap!(p))),
 };
-// Both partial operations preserve whole allocation authority and identity;
-// the exact slot equation on drop_at also preserves every other slot.
-
-pub fn free_in_place<T:Snapshot>(a:&Allocation<T>,p:&mut Perm<Heap<T>>,
+pub fn free_in_place<T>(a:&Allocation<T>,p:&mut Perm<Heap>,
     owns:@whole(snap!(a),snap!(p)),empty:@all_empty(snap!(p))) # {
-    empty:@(held(snap!(final!(p))) === Heap::<T>::empty()),
+    empty:@(held(snap!(final!(p))) === Heap::empty()),
     instance:@(location(snap!(final!(p))) === location(snap!(p))),
 };
-// It must reject initialized slots, a fragment, another allocation's pointer,
-// an incorrect capacity/layout, or a still-live loan. Token exclusivity alone
-// does not establish ownership of the whole physical allocation.
+// Partial destruction's exceptional guarantees remain operational bridge facts.
+// Empty permissions never certify release: generic abandonment can empty one.
 
-// Release/retirement is an OPERATIONAL guarantee of the physical bridge. Do not
-// define `retired(a,p)` as a pure predicate of an unchanged descriptor and an
-// empty permission: abandon_in_place can produce those same observations without
-// freeing memory. Exposing logical release receipts would need a separate design.
+// Same designated implementation receives additional content certificates in
+// content.lc. No observation bound/precondition is added to these base methods.
+pub struct MemoryBridge;
+pub trait MemoryOps<T> {
+    fn write(a:&Allocation<T>,p:&mut Perm<Heap>,i:usize,x:T,
+        owns:@whole(snap!(a),snap!(p)),empty:@vacant(snap!(p),i)) # {
+        v:Version,
+        wrote:@(cells(snap!(final!(p))) === cells(snap!(p)).update(i,Slot::Init(v))),
+        owns:@whole(snap!(a),snap!(final!(p))),
+        instance:@(location(snap!(final!(p))) === location(snap!(p))),
+    };
+    fn take(a:&Allocation<T>,p:&mut Perm<Heap>,i:usize,
+        owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),i)) -> T # {
+        removed:@(cells(snap!(final!(p))) === cells(snap!(p)).update(i,Slot::Uninit)),
+        owns:@whole(snap!(a),snap!(final!(p))),
+        instance:@(location(snap!(final!(p))) === location(snap!(p))),
+    };
+    fn borrow<'a>(a:&'a Allocation<T>,p:&'a Perm<Heap>,i:usize,
+        owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),i)) -> &'a T;
+    fn borrow_mut<'a>(a:&'a Allocation<T>,p:&'a mut Perm<Heap>,i:usize,
+        owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),i)) -> (r:&'a mut T) # {
+        kept:@one_slot_changed(snap!(p),snap!(final!(p)),i),
+        owns:@whole(snap!(a),snap!(final!(p))),
+    };
+}
+// DESIGNATED impl<T> MemoryOps<T> for MemoryBridge. Native validity checks all
+// these base preconditions without conditional content evidence. Memory writes
+// update a protected authoritative piece plus client piece, never just the client.
+// allocate<T> additionally returns whole authority with all slots Uninit, or
+// allocation failure with no authority; runtime overflow/error handling unchanged.
+// Its full Result/meta dependent signature is outside this focused extension.
 ```
 
 ## locus/src/owners.lc
@@ -761,55 +1280,64 @@ pub fn free_in_place<T:Snapshot>(a:&Allocation<T>,p:&mut Perm<Heap<T>>,
 ```locus
 use super::core::*;
 use super::memory::*;
+use super::content::*;
+use locus::logic::Seq;
 
 pub struct NativeVec<T> {
     allocation: Allocation<T>,
-    permission: Perm<Heap<T>>,
+    permission: Perm<Heap>,
     len: usize,
     owns: @whole(snap!(allocation),snap!(permission)),
     initialized: @prefix(snap!(permission),len),
 }
-// As in the earlier spike, conditional proof-field storage without imposing
-// Snapshot on the runtime declaration remains a lowering/verification gate.
-
-impl<T:Snapshot> Drop for NativeVec<T> {
+// All proof fields are now base shape/authority facts, not conditional Snap<T>
+// storage. Allocation<T>'s capture observes pointer/metadata, never its pointee.
+// This requires the designated bound-free descriptor capture recipe, not a user
+// implementation of Snapshot. Complete lowering/physical semantics remain gates.
+impl<T> Drop for NativeVec<T> {
     fn drop(&mut self) {
-        let owns = self.owns;
-        let initialized = self.initialized; // immutable entry evidence
-        let len = self.len;
-        // Taking &mut permission starts the candidate terminal context.
-        // No `snap!(self)`, model capture, or whole-owner call after this point.
+        let owns=self.owns;
+        let initialized=self.initialized;
+        let len=self.len;
         destroy_in_place(&self.allocation,&mut self.permission,len,owns,initialized);
-        // New field-level facts are usable on NORMAL return. Outer proof fields
-        // are never restored or reread. Pointer/Perm fields have no cleanup code.
+        // Terminal phase: no whole-owner observation after &mut permission.
     }
 }
-// IMPORTANT LOWERING GATE: Rust rejects Drop impl<T:Snapshot> for a struct
-// declared without that bound (E0367). The Rust probe uses unconditional Drop.
-// Locus needs unconditional runtime Drop + conditional verification evidence;
-// this file does not quietly assume that the current refinement rules provide it.
-// There is also a semantic gate: conditional evidence may not discharge native
-// resource obligations. The likely correction is a destruction/initialization
-// contract independent of Snapshot, with content observation certified separately.
-// Merely moving this bound to a companion trait does not prove this body valid.
+
+// Candidate observer only: its generic content provider is refuted by the
+// higher-order diagonal. Do not designate this for every StableSnapshot T.
+impl<T:StableSnapshot> NativeVec<T> {
+    pub fn observe(&self) # {
+        items:Seq<Snap<T>>,
+        length:@(items.len() === model!(self.len)),
+    } {
+        let n=self.len;
+        certify_contents(&self.allocation,&self.permission,n,self.owns,self.initialized);
+        // This entire method has the bound. Naming its evidence is not a
+        // refinement-only local annotation in an unbounded native body.
+        let items=logic! { elements::<T>(snap!(self.permission),n,self.initialized,_) };
+        () # { items, length:_ }
+    }
+}
+// No second contents field and no conditional proof field are required for this
+// observer. A public total Model and a same-body generic Vec loop with conditional
+// content invariants are not claimed implemented by this focused example.
 
 pub struct NativeOwned<T> {
-    allocation: Allocation<T>,
-    permission: Perm<Heap<T>>,
-    owns: @whole(snap!(allocation),snap!(permission)),
+    allocation: SingleAllocation<T>,
+    permission: Perm<Heap>,
+    owns: @whole_one(snap!(allocation),snap!(permission)),
     initialized: @prefix(snap!(permission),1),
 }
-impl<T:Snapshot> Drop for NativeOwned<T> {
+impl<T> Drop for NativeOwned<T> {
     fn drop(&mut self) {
-        let owns = self.owns;
-        let initialized = self.initialized;
-        destroy_in_place(&self.allocation,&mut self.permission,1,owns,initialized);
+        let owns=self.owns;
+        let initialized=self.initialized;
+        destroy_one_in_place(&self.allocation,&mut self.permission,owns,initialized);
     }
 }
-// Destruction moves no T; consuming into_inner may move T only when the owning
-// pointer can be consumed (Pin's safe API blocks extraction for !Unpin targets).
-// The executable counterpart uses ManuallyDrop; compiler-generated dismantling
-// is still a proposal, not implemented by this spike.
+// SingleAllocation retains T's ownership/lifetimes but no runtime capacity word.
+// Sized T/default allocator only. DST metadata and custom allocators are separate.
 ```
 
 ## locus/src/slots.lc
@@ -1273,10 +1801,12 @@ impl<T> Drop for Buffer<T> {
     }
 }
 
-// A Box-like owner using the same descriptor. It retains a capacity word in this
-// probe; specialization to the statically known capacity 1 is not measured.
+// Sized/default-allocator single-element descriptor: capacity is known to be 1.
+// The owning PhantomData retains T's lifetimes/drop checking, without a word.
+// A temporary Allocation is only a borrowed description, never a second owner.
 pub struct Owned<T> {
-    allocation: Allocation<T>,
+    ptr: NonNull<T>,
+    marker: PhantomData<T>,
     permission: Perm<Memory<T>>,
 }
 unsafe impl<T: Send> Send for Owned<T> {}
@@ -1291,9 +1821,17 @@ impl<T> Owned<T> {
             allocation.ptr.as_ptr().write(value);
         }
         Ok(Self {
-            allocation,
+            ptr: allocation.ptr,
+            marker: PhantomData,
             permission: Perm::after_contract(),
         })
+    }
+    fn descriptor(&self) -> Allocation<T> {
+        Allocation {
+            ptr: self.ptr,
+            cap: 1,
+            marker: PhantomData,
+        }
     }
     pub fn pin(self) -> Pin<Self> {
         // SAFETY: heap address stable; destruction is in place; Pin's safe API
@@ -1304,10 +1842,11 @@ impl<T> Owned<T> {
         // Candidate consuming-dismantle encoding, not permission to move from
         // &mut self and not an implementation of a Locus dismantle construct.
         let mut owner = ManuallyDrop::new(self);
-        let value = unsafe { owner.allocation.ptr.as_ptr().read() };
+        let value = unsafe { owner.ptr.as_ptr().read() };
         let owner = &mut *owner;
+        let allocation = owner.descriptor();
         unsafe {
-            free_in_place(&owner.allocation, &mut owner.permission);
+            free_in_place(&allocation, &mut owner.permission);
         }
         value
     }
@@ -1315,20 +1854,21 @@ impl<T> Owned<T> {
 impl<T> Deref for Owned<T> {
     type Target = T;
     fn deref(&self) -> &T {
-        unsafe { self.allocation.ptr.as_ref() }
+        unsafe { self.ptr.as_ref() }
     }
 }
 impl<T> DerefMut for Owned<T> {
     fn deref_mut(&mut self) -> &mut T {
-        unsafe { self.allocation.ptr.as_mut() }
+        unsafe { self.ptr.as_mut() }
     }
 }
 impl<T> Drop for Owned<T> {
     fn drop(&mut self) {
         #[cfg(test)]
         audit::record(audit::Event::OuterDrop);
+        let allocation = self.descriptor();
         unsafe {
-            destroy_in_place(&self.allocation, &mut self.permission, 1);
+            destroy_in_place(&allocation, &mut self.permission, 1);
         }
     }
 }
@@ -1747,8 +2287,94 @@ fn zst_permission_and_native_sized_buffer() {
     );
     assert_eq!(
         std::mem::size_of::<Owned<u32>>(),
-        2 * std::mem::size_of::<usize>()
+        std::mem::size_of::<usize>()
     );
+    assert_eq!(
+        std::mem::size_of::<Option<Owned<u32>>>(),
+        std::mem::size_of::<usize>()
+    );
+    assert_eq!(
+        std::mem::size_of::<Owned<Zst>>(),
+        std::mem::size_of::<usize>()
+    );
+    assert_eq!(
+        std::mem::size_of::<Option<Owned<Zst>>>(),
+        std::mem::size_of::<usize>()
+    );
+}
+
+// This body has no observation trait bound. The same monomorphized source
+// serves closures, foreign values and observed scalars. Rust test only.
+fn native_round_trip<T>(value: T) -> T {
+    let mut b = Buffer::with_capacity(2).unwrap();
+    assert!(b.push(value).is_ok());
+    b.pop().unwrap()
+}
+
+#[test]
+fn closure_without_snapshot_is_destroyed_in_buffer() {
+    audit::reset();
+    let dropped = Cell::new(0);
+    struct Captured<'a>(&'a Cell<usize>);
+    impl Drop for Captured<'_> {
+        fn drop(&mut self) {
+            self.0.set(self.0.get() + 1);
+        }
+    }
+    let captured = Captured(&dropped);
+    let callback = move || {
+        let _keep_capture = &captured;
+        42u32
+    };
+    let mut b = Buffer::with_capacity(1).unwrap();
+    assert!(b.push(callback).is_ok());
+    assert_eq!(b[0](), 42);
+    drop(b);
+    assert_eq!(dropped.get(), 1);
+    assert_eq!(audit::live_count(), 0);
+    assert_eq!(released(), 1);
+}
+
+#[test]
+fn same_native_body_handles_closure_and_u32() {
+    audit::reset();
+    let input = 37;
+    let callback = native_round_trip(move || input + 5);
+    assert_eq!(callback(), 42);
+    assert_eq!(native_round_trip(91u32), 91);
+    assert_eq!(audit::live_count(), 0);
+    assert_eq!(released(), 2);
+}
+
+#[test]
+fn empty_type_needs_no_value_or_snapshot_to_drop_buffer() {
+    enum Void {}
+    audit::reset();
+    let b = Buffer::<Void>::with_capacity(0).unwrap();
+    drop(b);
+    assert_eq!(audit::live_count(), 0);
+}
+
+#[test]
+fn foreign_value_without_observation_drops_normally() {
+    audit::reset();
+    let mut b = Buffer::with_capacity(1).unwrap();
+    b.push(std::sync::Mutex::new(7u32)).unwrap();
+    drop(b);
+    assert_eq!(released(), 1);
+    assert_eq!(audit::live_count(), 0);
+}
+
+#[test]
+fn one_word_owner_preserves_overaligned_layout() {
+    #[repr(align(128))]
+    #[derive(Debug)]
+    struct Aligned(u8);
+    audit::reset();
+    let o = Owned::new(Aligned(7)).unwrap();
+    assert_eq!(o.0, 7);
+    drop(Some(o));
+    assert!(audit::events().contains(&Event::Released(128, 128)));
 }
 #[test]
 fn in_place_skeleton_supports_field_access() {

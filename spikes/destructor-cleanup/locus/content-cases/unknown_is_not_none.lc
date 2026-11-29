@@ -1,0 +1,8 @@
+// Candidate reject: absence of known correspondence is not a None equation.
+use locus::logic::Maybe;
+use crate::{memory::*,content::*};
+logic fn invented_absence(v:Version) -> @(stored::<u32>(v) === Maybe::None) {
+    _ // no premise says whether this stamp records a u32
+}
+// stored is one immutable logical function. A diagnostic table may add KNOWN
+// equations, but no observation is allowed to change None into Some later.

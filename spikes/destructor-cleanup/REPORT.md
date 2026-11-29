@@ -1,6 +1,9 @@
 # Destructor cleanup and in-place permissions: spike report
 
-Prepared 2026-11-29. Baseline `9e32a8d`, RFC 0009 on PR 30.
+Prepared 2026-11-29. First-round baseline `9e32a8d`, RFC 0009 on PR 30.
+
+This is the first-round record at `f7bf5ed`. The [shape/content follow-up](SHAPE-CONTENT.md)
+updates the candidate interfaces, test counts and one-word owner layout.
 
 ## Judgment
 

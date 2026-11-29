@@ -1,0 +1,6 @@
+// Candidate accept: destruction uses no content observation capability.
+use crate::owners::NativeVec;
+fn discard<T>(buffer:NativeVec<T>) { drop(buffer); }
+fn discard_callbacks<F:Fn()->u32>(callbacks:NativeVec<F>) { discard(callbacks); }
+// F has no Snapshot or Model bound. Its captured values still run their actual
+// destructors. Rust executable tests construct such a closure and check cleanup.

@@ -330,8 +330,94 @@ fn zst_permission_and_native_sized_buffer() {
     );
     assert_eq!(
         std::mem::size_of::<Owned<u32>>(),
-        2 * std::mem::size_of::<usize>()
+        std::mem::size_of::<usize>()
     );
+    assert_eq!(
+        std::mem::size_of::<Option<Owned<u32>>>(),
+        std::mem::size_of::<usize>()
+    );
+    assert_eq!(
+        std::mem::size_of::<Owned<Zst>>(),
+        std::mem::size_of::<usize>()
+    );
+    assert_eq!(
+        std::mem::size_of::<Option<Owned<Zst>>>(),
+        std::mem::size_of::<usize>()
+    );
+}
+
+// This body has no observation trait bound. The same monomorphized source
+// serves closures, foreign values and observed scalars. Rust test only.
+fn native_round_trip<T>(value: T) -> T {
+    let mut b = Buffer::with_capacity(2).unwrap();
+    assert!(b.push(value).is_ok());
+    b.pop().unwrap()
+}
+
+#[test]
+fn closure_without_snapshot_is_destroyed_in_buffer() {
+    audit::reset();
+    let dropped = Cell::new(0);
+    struct Captured<'a>(&'a Cell<usize>);
+    impl Drop for Captured<'_> {
+        fn drop(&mut self) {
+            self.0.set(self.0.get() + 1);
+        }
+    }
+    let captured = Captured(&dropped);
+    let callback = move || {
+        let _keep_capture = &captured;
+        42u32
+    };
+    let mut b = Buffer::with_capacity(1).unwrap();
+    assert!(b.push(callback).is_ok());
+    assert_eq!(b[0](), 42);
+    drop(b);
+    assert_eq!(dropped.get(), 1);
+    assert_eq!(audit::live_count(), 0);
+    assert_eq!(released(), 1);
+}
+
+#[test]
+fn same_native_body_handles_closure_and_u32() {
+    audit::reset();
+    let input = 37;
+    let callback = native_round_trip(move || input + 5);
+    assert_eq!(callback(), 42);
+    assert_eq!(native_round_trip(91u32), 91);
+    assert_eq!(audit::live_count(), 0);
+    assert_eq!(released(), 2);
+}
+
+#[test]
+fn empty_type_needs_no_value_or_snapshot_to_drop_buffer() {
+    enum Void {}
+    audit::reset();
+    let b = Buffer::<Void>::with_capacity(0).unwrap();
+    drop(b);
+    assert_eq!(audit::live_count(), 0);
+}
+
+#[test]
+fn foreign_value_without_observation_drops_normally() {
+    audit::reset();
+    let mut b = Buffer::with_capacity(1).unwrap();
+    b.push(std::sync::Mutex::new(7u32)).unwrap();
+    drop(b);
+    assert_eq!(released(), 1);
+    assert_eq!(audit::live_count(), 0);
+}
+
+#[test]
+fn one_word_owner_preserves_overaligned_layout() {
+    #[repr(align(128))]
+    #[derive(Debug)]
+    struct Aligned(u8);
+    audit::reset();
+    let o = Owned::new(Aligned(7)).unwrap();
+    assert_eq!(o.0, 7);
+    drop(Some(o));
+    assert!(audit::events().contains(&Event::Released(128, 128)));
 }
 #[test]
 fn in_place_skeleton_supports_field_access() {

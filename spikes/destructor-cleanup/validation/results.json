@@ -59,6 +59,14 @@
       ]
     },
     {
+      "name": "content-model",
+      "exit_code": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "<spike>/validation/content_model.py"
+      ]
+    },
+    {
       "name": "phase-model",
       "exit_code": 0,
       "command": [

@@ -3,6 +3,6 @@ drop:1
 drop:2
 caught:true
 
-thread 'main' (1788) panicked at src/bin/panic_probe.rs:19:13:
+thread 'main' (4891) panicked at src/bin/panic_probe.rs:19:13:
 bomb:0
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

@@ -9,6 +9,7 @@ commands=[
  ('compile',[sys.executable,str(OUT/'compile_cases.py')]),
  ('subprocess',[sys.executable,str(OUT/'subprocess_cases.py')]),
  ('resource-model',[sys.executable,str(OUT/'resource_model.py')]),
+ ('content-model',[sys.executable,str(OUT/'content_model.py')]),
  ('phase-model',[sys.executable,str(OUT/'phase_model.py')]),
 ]
 results=[]

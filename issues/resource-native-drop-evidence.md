@@ -33,6 +33,17 @@ owner. It is not resolved by the successful executable Rust cleanup tests.
   attach conditional content certificates. This is a larger trusted bridge than
   verifying the owner's destruction from small explicit primitives.
 
+The [shape/content follow-up](../spikes/destructor-cleanup/SHAPE-CONTENT.md)
+rewrites the candidate base signatures and owner's proof fields without a
+Snapshot bound. Conditional content is offered first for StableSnapshot through
+Maybe-valued historical observations and a readiness certificate. See
+[resource-stamped-contents](resource-stamped-contents.md) for its correspondence,
+future-value and observer obligations. The generic global content lookup is now refuted by a higher-order diagonal;
+the unconditional shape split survives, but its content representation must be
+reworked. The native Rust owner works for closures,
+foreign values and a zero-length buffer of an empty type; no Locus proof of its
+base invariants has been checked.
+
 The source spelling and the adequacy of the first option remain open. Merely
 using a symbolic snapshot carrier is not a proof of native resource validity.
 
@@ -60,3 +71,21 @@ The owner asked:
 
 Rust reproduced E0367. Reading the native-validity decision showed the second,
 semantic gate. No new capture bound or exception to native validity is adopted.
+
+### 2026-11-29, PR 31 shape/content follow-up
+
+The owner authorized extending the spike after review of the stamped proposal.
+The candidate owner now has unconditional shape/authority proof fields and Drop.
+A conditional observer derives elements from recorded stamps instead of storing
+a second contents sequence. The Rust encoding and tests support that separation;
+physical correspondence, descriptor capture and Locus checking remain open.
+Persistent content evidence currently requires StableSnapshot, which is stronger
+than the Snapshot-only acceptance target above; call-local observations remain
+a possible later extension rather than silently claiming that target is met.
+
+### 2026-11-29, generic historical-content counterexample
+
+During the same spike, a stable logical-function payload defeats the global
+stored/recording proposal: it yields d(k)=d(k)+1. Thus the candidate observer is
+not a general solution even though the base signature no longer requires
+Snapshot. resource-stamped-contents records the counterexample and alternatives.

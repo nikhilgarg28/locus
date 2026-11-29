@@ -34,6 +34,15 @@ from before the loan cannot be treated as current bytes during writes. No
 ordinary ghost field may store a pending final value to bypass this obligation.
 This is required for one-element access as well as multiple loans.
 
+For sized T with the default allocator, the single-element owner should retain
+only its nonnull pointer plus erased authority/ownership markers. Capacity is
+statically one; it should preserve the Option niche. DST/custom-allocator layouts
+are separate. PR 31 measures this representation on the current Rust target.
+
+The [shape/content follow-up](resource-stamped-contents.md) proposes initialization
+and version labels independent of Snapshot, while content observations require
+StableSnapshot. Both layers still depend on this bridge's protected authority.
+
 ## Acceptance evidence
 
 - Native Box and Vec push/pop with exact snapshots and initialization facts.
@@ -70,3 +79,12 @@ The candidate interfaces also distinguish operational retirement from token
 emptiness. Abandonment can produce an empty permission without freeing memory,
 so those snapshots alone cannot encode a physical release certificate. Logical
 release receipts, if needed, require an explicit observation/event design.
+
+### 2026-11-29, PR 31 shape/content and single-element descriptor
+
+The extended spike removes the runtime capacity word from Owned<T> for sized T,
+constructing a temporary descriptor when it calls the existing destruction bridge.
+Owned<u32>, Option<Owned<u32>>, and their tested zero-sized counterparts occupy
+one machine word. Pinning, panic cleanup and lifetime rejection tests still pass.
+The base/content candidate API and its immutable-history obligations are tracked
+in resource-stamped-contents; no physical correspondence theorem is claimed.

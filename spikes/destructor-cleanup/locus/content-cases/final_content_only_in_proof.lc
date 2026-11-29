@@ -1,0 +1,14 @@
+// Candidate accept: the same future observation stays inside a proof.
+use locus::logic::Maybe;
+use crate::{core::*,memory::*,content::*};
+fn good(a:&Allocation<u32>,p:&mut Perm<Heap>,
+    owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),0)) {
+    let parent=&mut *p;
+    let r=<MemoryBridge as ContentOps<u32>>::borrow_mut(a,parent,0,owns,live);
+    let restored:@(stored::<u32>(version(snap!(final!(parent)),0,_))
+                   === Maybe::Some(snap!(final!(r))))=_;
+    *r=7;
+    // After the returned loan/reborrows end, inspect current permission, not an
+    // out-of-scope final!(r). Ghost loan completion publishes its new stamp.
+    let now=logic!{ stored::<u32>(version(snap!(p),0,_)) };
+}

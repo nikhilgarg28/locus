@@ -1,0 +1,23 @@
+error[E0277]: the trait bound `{closure@unobserved_closure_cannot_request_contents.rs:2:183}: StableSnapshot` is not satisfied
+ --> <spike>/validation/compile_cases/unobserved_closure_cannot_request_contents.rs:2:209
+  |
+2 | ...ty(1).unwrap();assert!(b.push(||7u32).is_ok());contents(&b);}
+  |                                                   -------- ^^ the trait `StableSnapshot` is not implemented for closure `{closure@unobserved_closure_cannot_request_contents.rs:2:183}`
+  |                                                   |
+  |                                                   required by a bound introduced by this call
+  |
+note: required by a bound in `contents`
+ --> <spike>/validation/compile_cases/unobserved_closure_cannot_request_contents.rs:2:84
+  |
+2 | ... StableSnapshot for u32{}fn contents<T:StableSnapshot>(_:&Buffer<T>){}fn bad(){let mut b=Buffer::with_capacity(1).unwrap();assert!...
+  |                                           ^^^^^^^^^^^^^^ required by this bound in `contents`
+  = note: the full name for the type has been written to '<spike>/target/unobserved_closure_cannot_request_contents.long-type-3299620249813346193.txt'
+  = note: consider using `--verbose` to print the full type name to the console
+help: use parentheses to call this closure
+  |
+2 | use spike::Buffer;trait StableSnapshot{}impl StableSnapshot for u32{}fn contents<T:StableSnapshot>(_:&Buffer<T>){}fn bad(){let mut b=Buffer::with_capacity(1).unwrap();assert!(b.push(||7u32).is_ok());contents(&b());}
+  |                                                                                                                                                                                                                   ++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0277`.

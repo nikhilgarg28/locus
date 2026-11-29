@@ -1,0 +1,6 @@
+// Candidate reject under these bounds; base take/drop remain available.
+use locus::logic::Maybe;
+use crate::{memory::*,content::*};
+logic fn persistent<T:Snapshot>(v:Version) -> Maybe<Snap<T>> {
+    stored::<T>(v) // missing StableSnapshot; external state may change via aliases
+}

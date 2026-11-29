@@ -1,0 +1,14 @@
+// Candidate reject: helper applications retain the final-value dependency.
+use locus::logic::Maybe;
+use crate::{core::*,memory::*,content::*};
+fn bad(a:&Allocation<u32>,p:&mut Perm<Heap>,
+    owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),0)) {
+    let parent=&mut *p;
+    let r=<MemoryBridge as ContentOps<u32>>::borrow_mut(a,parent,0,owns,live);
+    let predicted=logic!{ stored::<u32>(version(snap!(final!(parent)),0,_)) };
+    // ^ illegal non-proof data, even though final! is inside helper calls.
+    *r=7;
+}
+// If a bad API returned an ordinary future stamp instead, an owner with a Nat
+// ghost field could read its future n and assign n+1. Thus the signature must NOT
+// expose that witness early; this is not repaired by hiding final! behind a name.

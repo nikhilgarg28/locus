@@ -8,7 +8,7 @@ programs='# Target Locus programs and candidate fixtures\n\nThese are annotated,
 for p in locus:
  programs+=f'## {p.relative_to(ROOT)}\n\n```locus\n{p.read_text().rstrip()}\n```\n\n'
 (ROOT/'PROGRAMS.md').write_text(programs)
-packet=ROOT.joinpath('REPORT.md').read_text()+'\n\n'+programs+'\n# Executable Rust experiment\n\n'
+packet=ROOT.joinpath('SHAPE-CONTENT.md').read_text()+'\n\n'+ROOT.joinpath('REPORT.md').read_text()+'\n\n'+programs+'\n# Executable Rust experiment\n\n'
 for p in rust:packet+=f'## {p.relative_to(ROOT)}\n\n```rust\n{p.read_text().rstrip()}\n```\n\n'
 (ROOT/'REVIEW_PACKET.md').write_text(packet)
 sources=locus+rust+sorted((ROOT/'validation').glob('*.py'))+[ROOT/'Cargo.toml',ROOT/'Cargo.lock',ROOT/'locus/Cargo.toml']
