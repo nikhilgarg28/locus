@@ -12,9 +12,19 @@ compiler, type checker or kernel has checked them.
 - [Snapshot-default future crate](snapshot-default/src/lib.lc).
 - [Adversarial source cases](adversarial.open.lc).
 - [Executable Rust and finite counterexample probes](../../spikes/capture-ergonomics/README.md).
-- [Open design decision](../../issues/capture-default-ergonomics.md).
+- [Settled decision and remaining implementation work](../../issues/capture-default-ergonomics.md).
 
-## Fixed assumptions
+## Subsequent owner decision
+
+The owner selected [model-default capture](../../design/model-capture.md), then
+approved explicit `snap!`/`model!`, closed snapshots and bounded integer snapshot
+carriers. The original workloads, assumptions and measurements below remain
+historical evidence. In particular, they used Nat/Int snapshots and did not
+measure the newly chosen named operations and conversions on NatN/IntN.
+[Migration remains open](../../issues/model-capture-and-trait-observations.md);
+the default choice itself is settled.
+
+## Fixed assumptions of the original study
 
 The baseline is commit `6cf4ed9` on PR 27. Later conversation supplies the two
 capture hypotheses and model-grounded trait direction; the current normative

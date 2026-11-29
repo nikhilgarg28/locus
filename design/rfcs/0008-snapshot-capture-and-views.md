@@ -4,10 +4,14 @@
 - **Issue:** [snapshot-view-reconciliation](../../issues/snapshot-view-reconciliation.md)
 - **Supersedes:** the snapshot/model, barrier, and collection choices of RFCs 0001, 0002, and 0006 identified below; those RFCs remain drafts/proposals
 
-**Pending reconciliation, 28 November 2026:** the owner's later discussion
-favored explicit model-default capture with `snap(...)` as the representation
-escape hatch. The snapshot-default text below has not been reconciled with
-that direction; see the [capture and trait-observation issue](../../issues/model-capture-and-trait-observations.md).
+**Approved capture decision; reconciliation pending, 28 November 2026.**
+The owner selected [declared models by default](../model-capture.md), with no
+snapshot fallback, explicit `snap!`/`model!`, closed generated snapshots,
+bounded integer snapshots and independent model-side derives. That canonical
+record supersedes the capture direction in this older body; its rules and
+examples have not yet been migrated. RFC 0002 decision 129 records authorization,
+and the [reconciliation inventory](../../issues/model-capture-and-trait-observations.md)
+tracks the required coordinated changes rather than claiming them complete.
 The owner also approved [StableSnapshot](../stable-snapshots.md), a structural
 shared-access property independent of the capture default. Its
 [implementation issue](../../issues/stable-snapshot-implementation.md) includes

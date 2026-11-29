@@ -1,6 +1,13 @@
 # Capture ergonomics: paired-program study
 
-**28 November 2026 · exploratory, no language decision adopted**
+**Original study: 28 November 2026 · exploratory, no decision adopted by the study**
+
+**Subsequent owner decision:** [model-default capture was selected](../../design/model-capture.md).
+The approved design also introduces closed bounded integer snapshots and
+`snap!`/`model!`; the original source, measurements and assessment below remain
+unchanged historical evidence. Their Nat/Int snapshot assumption does not test
+or measure that later bounded-snapshot API. Normative reconciliation and actual
+Locus checking remain outstanding.
 
 ## Judgment
 

@@ -426,3 +426,23 @@ logical collections retain their policy parameters. Equality laws hold over
 all snapshots. Core's existing Borrow<T> for T certificate is the first test,
 with no duplicate runtime blanket implementation. The linked design issue
 keeps registry, library proofs, snapshot support and key stability work open.
+
+### 2026-11-28, owner settles I23/I24 model capture and snapshot API
+
+The owner selected model-default capture without fallback, approved the reviewed
+one-pager and requested the commit/PR update. The
+[canonical record](../design/model-capture.md) specifies `snap!`/`model!`, inert
+field paths, closed snapshot representations, bounded integer snapshots with
+named operations and fixed sameness `==`, and independent model-side derives.
+Native comparison refinements align with model relations, Clone preserves the
+model by sameness, and Hash traces are over models. The earlier I08b EqOf
+snapshot-domain direction is superseded for these aligned APIs; Borrow's
+primitive projection, permissions and StableSnapshot stay snapshot-level.
+
+I23/I24 in the [discussion ledger](https://chatgpt.com/space/page_23235d6240b881919c6d8a182c29fd09)
+are settled design choices. Their [normative migration](model-capture-and-trait-observations.md)
+and lowering checks remain open, and historical spike evidence is not promoted
+to checked Locus code. I09 is next: affine runtime permissions, construction and
+sealing, provenance, initialization, zero-sized types, framing, destruction and
+deallocation, and an explicit trust RFC for the memory core. No other ledger
+item is closed by this capture decision.

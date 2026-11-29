@@ -1,48 +1,47 @@
 # Capture default, explicit models and ergonomics
 
-- **Kind:** decision
+- **Kind:** design
 - **Status:** open
-- **Blocks:** final capture spelling and reconciliation of model-grounded contracts
+- **Blocks:** migration of the owner-selected capture design into specification, lowering and examples
 - **Rules:** `models.observation`, `models.capture.fields`, `models.capture.methods`, `traits.equivalence`
 
-## Question
+## Decision settled; migration remains open
 
-Choose between model-default capture with explicit `snap`, and snapshot-default
-capture with the owner's preferred postfix `#` for a model. Hold the recent
-model-grounded comparison/clone/hash contract direction constant. This question
-reopens the default deliberately; it does not change the settled reason for
-model-preserving clone or make ordinary Rust traits require Model.
+The owner selected **model-default capture without fallback** after the paired
+workload, then approved explicit `snap!`/`model!`, inert structural field paths,
+closed compiler snapshot representations, bounded integer snapshots, independent
+model-side derives and the standard-trait observation inventory. The canonical
+[approved record](../design/model-capture.md) and RFC 0002 decision 129 record the
+choice. This issue is now design/reconciliation work, not a request to choose the
+default again. It remains open because no accepted RFC/specification migration
+or compiler implementation has completed it.
 
-## Evidence and options
+## What must be implemented and reconciled
 
-The [fourteen paired workloads](../studies/capture-ergonomics/REPORT.md) favor
+- Keep `#` for meta results; the postfix model operator was the alternative
+  studied, not the selected design.
+- Elaborate snapshot/model selection before observations, including `final!`,
+  without evaluating arbitrary runtime code or reborrowing suspended sources.
+- Permit roots with supported structural field/tuple and built-in reference
+  projections in explicit `snap!` and `model!`. Unqualified field access remains
+  after model capture, so old sibling examples need explicit source changes.
+- Protect compiler-generated snapshot identities against user implementations,
+  including aliases, without closing ordinary logical types that snapshot to
+  themselves. The fixed `==` on NatN/IntN means sameness; it is not a user hook.
+- Generate `Model` and `#[model(derive(...))]` independently of native trait
+  derives. Preserve native-only uses and conditionally expose certificates.
+- Validate cuts, recursive/generic types, proof-dependent fields, associated
+  evidence bounds and source-type retention for saved observations.
+- Complete the expectation inventory in
+  [model-capture-and-trait-observations](model-capture-and-trait-observations.md).
+
+## Evidence limits
+
+The [fourteen paired workloads](../studies/capture-ergonomics/REPORT.md) favored
 model-default for client contracts and snapshot-default for representation
-work. The author leans model-default for the public default, with explicit
-snapshots in low-level code. Neither candidate is mechanically verified.
-
-The ten Rust encoding probes and twenty lexer probes establish narrower facts:
-compact `x#` cannot enter the current function-like macro in editions 2021/2024;
-`x #` can. Stored `Snap<T>` cannot generally infer T for a later model conversion.
-An associated-type supertrait bound can avoid repeating the model's comparison
-bound in the tested encoding.
-
-## Decisions still needed
-
-1. Choose the capture default; no fallback Model is proposed.
-2. If snapshot-default is selected, specify `#`'s accepted operands, precedence,
-   field-place behavior, stored-snapshot behavior and macro-stage spelling.
-   Keep `T::model(s)` for an explicit origin. A source parser can support compact
-   `x#` later; changing the first-stage pipeline is a separate cost.
-3. Specify whether post-capture field lookup always requires a whole available
-   parent observation. Both candidates in this study use the owner's stated
-   post-capture rule, with `snap(p.field)` as the explicit partial-place route.
-4. Decide how the source exposes implied model relation bounds. The study's
-   associated-type supertrait form is a tested candidate, not a new spec rule.
-
-Public representation-equality warnings and observation-type diagnostics are
-recommended ergonomics, not semantic requirements or substitutes for deciding
-these rules. Missing a marker in a negation, implication premise or a normalized
-field projection can change a claim without producing a type error.
+work. Their integer snapshots were Nat/Int and they used the then-candidate
+syntax: the study did not test the final bounded, closed snapshot API. The Rust
+probes establish only specific lexer/encoding facts. No Locus proof was checked.
 
 ## Log
 
@@ -56,3 +55,25 @@ Recorded the comparison and unresolved syntax/typing questions without adopting
 either default or changing decided examples. The paired workload, source report
 and executable probes are review inputs. Reconciliation remains tracked by
 [model-capture-and-trait-observations](model-capture-and-trait-observations.md).
+
+### 2026-11-28, owner adopts the capture design and requests PR update
+
+The owner said:
+
+> Sure, let's go with model based capture.
+
+After the review and the separate model-derive attribute proposal, the owner
+said:
+
+> Agree with everything.
+
+For bounded integer snapshot equality, the owner added:
+
+> If possible, we should also throw in == which under the hood will be identical to ===
+
+and requested a background commit and PR update. Recorded the complete decision
+in [model-capture](../design/model-capture.md), including the limited NatN/IntN
+exception, without rewriting decided outcomes piecemeal. Changed this issue from
+a decision question to design work; its previous log remains intact. I23/I24 in
+the [discussion ledger](https://chatgpt.com/space/page_23235d6240b881919c6d8a182c29fd09)
+are settled by this record; I09 permissions is the next substantive discussion.

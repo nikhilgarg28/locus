@@ -4,6 +4,14 @@
 - **Issue:** [proof-construction](../../issues/proof-construction.md), [runtime-semantics](../../issues/runtime-semantics.md)
 - **Supersedes:** none. It restates rules of [RFC 0002](0002-logical-layer.md), [RFC 0003](0003-proof-construction.md), and [RFC 0004](0004-runtime-code.md), which are still being decided.
 
+**Approved capture decision; reconciliation pending, 28 November 2026.**
+The [canonical model-capture record](../model-capture.md) selects declared
+models by default, explicit `snap!`/`model!`, closed snapshot types and
+bounded integer snapshots. Explicit observation intrinsics and model-first projection need core-term reconciliation; loan identity and pending-final restrictions remain.
+The older body below has not been fully migrated; this notice changes no
+RFC status or decided example. The [reconciliation inventory](../../issues/model-capture-and-trait-observations.md)
+tracks the coordinated rule/example migration.
+
 ## Summary
 
 Every logical expression is translated to a term of a small core language before any rule about proofs applies, and the rules for equality, rewriting, inferred values, and evaluation are stated on those terms. The core makes explicit what source leaves implicit: which version of a place is meant, which explicit view calls are applied to a captured snapshot, that machine arithmetic wraps, and what a runtime condition evaluated to. This RFC also says what the context holds at each point of a function, when two propositions are the same, and what a proof may cite.

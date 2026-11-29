@@ -14,6 +14,14 @@ including its trait arguments and generic conditions. Existing implementations
 and newly written implementations use the same evidence interface. A public
 Rust marker is not checked evidence.
 
+**Later capture decision, 28 November 2026:** the owner selected
+[model-default capture and model-aligned comparison](model-capture.md).
+The snapshot-domain EqOf direction below is retained as the earlier design
+record, not the current target for aligned standard-shaped collections.
+Their policies now use the key model's Equiv; Borrow's primitive projection
+remains on snapshots. The [migration issue](../issues/model-capture-and-trait-observations.md)
+tracks the complete signature, law and example reconciliation.
+
 ## Equality and EqOf
 
 For homogeneous comparison, the designated Locus `PartialEq` refinement exposes
