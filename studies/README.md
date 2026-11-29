@@ -11,6 +11,8 @@ are independent experiments, not implementations used by these Locus modules.
   native Vec acquisition and its support interface.
 - [Conditional-refinement study](conditional-refinement/README.md): generic
   contract views, native Hash/Hasher signatures and candidate rejection cases.
+- [Capture ergonomics study](capture-ergonomics/README.md): fourteen paired
+  workloads comparing model-default with snapshot-default plus postfix `#`.
 
 Each directory has a Cargo manifest with a `.lc` library root, following the
 intended crate shape. The compiler and required library support do not exist yet;

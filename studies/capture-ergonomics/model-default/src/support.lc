@@ -1,0 +1,128 @@
+// INTERFACE INVENTORY ONLY. These declarations are obligations for the future
+// Locus library. They are not implemented, executable stubs, or trusted axioms.
+// Trait slices list methods exercised by this study, not the complete standard
+// trait inventories (ne, cmp companions, hash slices, etc.). See README.md.
+pub use locus::logic::{Seq, Maybe, Map, Nat, Logical, PartialEquiv, Equiv, TotalOrd};
+pub use locus::snapshot::{Snapshot, Snap, StableSnapshot};
+pub use locus::model::{Model, ModelOf};
+pub use locus::collections::{Vec, HashMap};
+pub use locus::text::String;
+pub use locus::permissions::{Region, Slot};
+pub use locus::order::le;
+pub use locus::invariants::{prefix, initialized_at, prefix_after_loan};
+pub use locus::borrow::{BorrowEquiv, BorrowHash};
+
+// Assumed Model interface: trait Model: Snapshot { type Output: Logical;
+// logic fn model(s: Snap<Self>) -> Self::Output; }. No fallback implementation.
+// ModelOf<T> = <T as Model>::Output; references capture their referents.
+
+pub trait Clone: Model refines std::clone::Clone {
+    fn clone(&self) -> (copy: Self) # {
+        preserved: @(copy === self),
+    };
+}
+
+pub trait PartialEq<Rhs: ?Sized + Model = Self>: Model<Output: PartialEquiv<ModelOf<Rhs>>>
+    refines std::cmp::PartialEq<Rhs>
+{
+    fn eq(&self, rhs: &Rhs) -> (yes: bool) # {
+        agrees: @iff(yes, self == rhs),
+    };
+}
+pub trait Eq: PartialEq + Model<Output: Equiv> refines std::cmp::Eq {}
+pub trait Ord: Eq + Model<Output: TotalOrd> refines std::cmp::Ord {
+    fn cmp(&self, rhs: &Self) -> (order: std::cmp::Ordering) # {
+        agrees: @(order === <ModelOf<Self> as TotalOrd>::compare(self, rhs)),
+    };
+}
+
+#[derive(Logical)]
+pub enum HashEvent { U32(Nat), U8(Nat) }
+pub trait Hasher: Model refines std::hash::Hasher {
+    logic fn step(s: ModelOf<Self>, e: HashEvent) -> ModelOf<Self>;
+    logic fn finish_value(s: ModelOf<Self>) -> Nat;
+    fn write_u32(&mut self, n: u32) # {
+        effect: @(final!(self) === Self::step(self, HashEvent::U32(n))),
+    };
+    fn write_u8(&mut self, n: u8) # {
+        effect: @(final!(self) === Self::step(self, HashEvent::U8(n))),
+    };
+    fn finish(&self) -> (n: u64) # { value: @(n === Self::finish_value(self)) };
+}
+pub logic fn run<H: Hasher>(s: ModelOf<H>, events: Seq<HashEvent>) -> ModelOf<H> {
+    match events {
+        Seq::Nil => s,
+        Seq::Cons(event, rest) => run::<H>(H::step(s, event), rest),
+    }
+}
+pub trait Hash: Model refines std::hash::Hash {
+    logic fn trace(s: ModelOf<Self>) -> Seq<HashEvent>;
+    fn hash<H: Hasher>(&self, h: &mut H) # {
+        effect: @(final!(h) === run::<H>(h, Self::trace(self))),
+    };
+}
+// BuildHasher also owes equivalent initial states for repeated construction;
+// its stability alone is insufficient. Full associated Hasher bounds omitted.
+pub use locus::hash::{BuildHasher, EquivHash};
+
+pub trait Borrow<Q: ?Sized + Snapshot>: Snapshot refines std::borrow::Borrow<Q> {
+    logic fn borrowed(s: Snap<Self>) -> Snap<Q>;
+    fn borrow(&self) -> (q: &Q) # {
+        projected: @(snap(q) === Self::borrowed(snap(self))),
+    };
+}
+
+// Vec<T> and HashMap<K,V,S> themselves have no Snapshot or Model bounds.
+// Conditional certificates below attach to the same native-shaped operations.
+// Vec<T>'s model is Seq<ModelOf<T>>. Snap<Vec<T>> also exposes capacity through
+// a designated observer; no user runtime method is called by that observation.
+impl<T: Model> Vec<T> {
+    pub logic fn capacity(s: Snap<Self>) -> Nat;
+    pub fn new() -> (v: Self) # { empty: @(v === Seq::Nil) };
+    pub fn len(&self) -> (n: usize) # { length: @(n === self.len()) };
+    pub fn get(&self, i: usize) -> (out: Option<&T>) # {
+        found: @(out === self.get(i)),
+    };
+    pub fn push(&mut self, x: T) # {
+        contents: @(final!(self) === self.push(x)),
+        capacity: @(self.len() < Self::capacity(snap(self)) ==>
+            Self::capacity(snap(final!(self))) === Self::capacity(snap(self))),
+    };
+    pub fn pop(&mut self) -> (out: Option<T>) # {
+        contents: @(match out {
+            Maybe::None => self === Seq::Nil && final!(self) === Seq::Nil,
+            Maybe::Some(x) => self === final!(self).push(x),
+        }),
+    };
+}
+
+// Map model: Map<ModelOf<K>, ModelOf<V>, ModelOf<K>>. Its key policy is the key
+// model's Equiv, NOT the default Same. Runtime keys themselves are retained
+// separately if an API promises a representative, e.g. get_key_value.
+impl<K: Eq + Hash + EquivHash + StableSnapshot, V: Model,
+    S: BuildHasher + StableSnapshot> HashMap<K, V, S>
+{
+    pub fn insert(&mut self, k: K, v: V) -> (old: Option<V>) # {
+        previous: @(old === self.get(k)),
+        updated: @(final!(self) === self.insert(k, v)),
+    };
+    pub fn get<Q: ?Sized + Eq + Hash + EquivHash + StableSnapshot>(&self, q: &Q)
+        -> (out: Option<&V>) # {
+        found: @(out === lookup_borrowed::<K, Q, V>(self, q)),
+    } where K: BorrowEquiv<Q> + BorrowHash<Q>;
+}
+// lookup_borrowed is the heterogeneous map observer justified by Borrow's
+// projection/equality/hash laws. String and str have the same Text model, so
+// lookup_borrowed reduces to Map::get in C10. Do NOT assume this for arbitrary Q.
+pub logic fn lookup_borrowed<K: Eq, Q: ?Sized + Eq, V: Model>(
+    m: Map<ModelOf<K>, ModelOf<V>, ModelOf<K>>, q: ModelOf<Q>) -> Maybe<ModelOf<V>>;
+
+// Representation dependencies for C11/C12:
+// - Slot's snapshot includes initialization and value, not address identity.
+// - take(p, filled) returns x, leaves empty, and identifies snap(x) with the
+//   previous contents; put consumes x, requires empty and restores contents.
+// - Region's snapshot exposes a sequence of Maybe<Snap<T>>; its mutable loan
+//   replaces only one initialized value, preserving the slot's Some shape.
+// - prefix_after_loan is a proved Seq theorem, not a new primitive axiom.
+// These are the permission-core assumptions already isolated by the earlier
+// stdlib and mutable-loan studies. They remain implementation/proof gates.

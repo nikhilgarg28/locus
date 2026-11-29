@@ -1,0 +1,24 @@
+error[E0599]: the method `snap` exists for reference `&Envelope<F>`, but its trait bounds were not satisfied
+ --> cases/whole_capture.rs:8:41
+  |
+3 | struct Envelope<F> { callback: F, count: u32 }
+  | ------------------ doesn't satisfy `Envelope<F>: Snapshot`
+...
+8 | fn count<F>(e: &Envelope<F>) -> u64 { e.snap().1 }
+  |                                         ^^^^ method cannot be called on `&Envelope<F>` due to unsatisfied trait bounds
+  |
+note: trait bound `F: Snapshot` was not satisfied
+ --> cases/whole_capture.rs:4:9
+  |
+4 | impl<F: Snapshot> Snapshot for Envelope<F> {
+  |         ^^^^^^^^  --------     -----------
+  |         |
+  |         unsatisfied trait bound introduced here
+help: consider restricting the type parameter to satisfy the trait bound
+  |
+8 | fn count<F>(e: &Envelope<F>) -> u64 where F: Snapshot { e.snap().1 }
+  |                                     +++++++++++++++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.

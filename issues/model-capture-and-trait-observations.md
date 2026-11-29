@@ -62,3 +62,13 @@ The branch still states snapshot-default capture. Recorded the later model
 direction and missing reconciliation explicitly, without rewriting that rule
 as a side effect of publishing StableSnapshot. The trait-domain recommendations
 are to be made explicit in the continuing design discussion.
+
+### 2026-11-28, comparative capture ergonomics spike
+
+The owner reopened the choice between model-default capture and snapshot-default
+with postfix `#` for models, and requested a spike. Fourteen paired workload
+modules and executable encoding/counterexample probes are recorded in
+[capture ergonomics](../studies/capture-ergonomics/REPORT.md). The comparison
+holds model-grounded trait contracts constant and makes no default decision.
+The remaining owner choices are in
+[capture-default-ergonomics](capture-default-ergonomics.md).

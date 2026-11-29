@@ -1,0 +1,19 @@
+// C09: replacement and readback; preserve the map's declared key policy.
+use crate::support::*;
+
+#[verified]
+pub fn replace_and_read<K: Eq + Hash + EquivHash + StableSnapshot, V: Model,
+    S: BuildHasher + StableSnapshot>(m: &mut HashMap<K, V, S>, k: K, v: V)
+    -> (old: Option<V>) # {
+    previous: @(old === m.get(k)),
+    updated: @(final!(m) === m.insert(k, v)),
+} {
+    let key = logic! { k };
+    let value = logic! { v };
+    let old = m.insert(k, v);
+    // A logical observation does not execute a second hash/eq call.
+    let found: @(m.get(key) === Maybe::Some(value)) = _;
+    old # { previous: _, updated: _ }
+    // OPEN: map insert/read lemma. This abstract Map ignores which equal key
+    // representative remains; a keys/get_key_value contract needs more data.
+}

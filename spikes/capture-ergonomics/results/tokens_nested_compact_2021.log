@@ -1,0 +1,7 @@
+error: found invalid character; only `#` is allowed in raw string delimitation:
+ --> target/tokens_nested_compact_2021.rs:2:37
+  |
+2 | capture! { fn f() -> (r:T) # { p: @(r# === self#) } }
+  |                                     ^^^
+
+error: aborting due to 1 previous error

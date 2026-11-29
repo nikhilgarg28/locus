@@ -1,0 +1,14 @@
+// C05: client combines abstract content with exact capacity.
+use crate::support::*;
+
+#[verified]
+pub fn push_without_growing<T: Model>(v: &mut Vec<T>, x: T,
+    space: @({{M|v}}.len() < Vec::<T>::capacity({{S|v}}))) # {
+    contents: @({{M|final!(v)}} === {{M|v}}.push({{M|x}})),
+    capacity: @(Vec::<T>::capacity({{S|final!(v)}}) === Vec::<T>::capacity({{S|v}})),
+} {
+    v.push(x);
+    () # { contents: _, capacity: _ }
+    // The exact no-reallocation certificate is required from Vec::push.
+    // A content-only push contract cannot prove the capacity clause.
+}

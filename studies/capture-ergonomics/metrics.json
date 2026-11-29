@@ -1,0 +1,130 @@
+{
+  "meaning": "Explicit observation sites in controlled templates; not proof or usability results.",
+  "cases": [
+    {
+      "case": "c01_clone",
+      "M": 4,
+      "S": 0,
+      "P": 0,
+      "model_extra_characters": 0,
+      "snapshot_extra_characters": 4
+    },
+    {
+      "case": "c02_comparison",
+      "M": 6,
+      "S": 0,
+      "P": 0,
+      "model_extra_characters": 0,
+      "snapshot_extra_characters": 6
+    },
+    {
+      "case": "c03_order",
+      "M": 8,
+      "S": 0,
+      "P": 0,
+      "model_extra_characters": 0,
+      "snapshot_extra_characters": 8
+    },
+    {
+      "case": "c04_hashing",
+      "M": 6,
+      "S": 0,
+      "P": 0,
+      "model_extra_characters": 0,
+      "snapshot_extra_characters": 6
+    },
+    {
+      "case": "c05_bounded_push",
+      "M": 4,
+      "S": 3,
+      "P": 0,
+      "model_extra_characters": 18,
+      "snapshot_extra_characters": 4
+    },
+    {
+      "case": "c06_pop_restore",
+      "M": 4,
+      "S": 0,
+      "P": 0,
+      "model_extra_characters": 0,
+      "snapshot_extra_characters": 4
+    },
+    {
+      "case": "c07_filter",
+      "M": 4,
+      "S": 0,
+      "P": 0,
+      "model_extra_characters": 0,
+      "snapshot_extra_characters": 4
+    },
+    {
+      "case": "c08_binary_search",
+      "M": 6,
+      "S": 0,
+      "P": 0,
+      "model_extra_characters": 0,
+      "snapshot_extra_characters": 6
+    },
+    {
+      "case": "c09_map",
+      "M": 10,
+      "S": 0,
+      "P": 0,
+      "model_extra_characters": 0,
+      "snapshot_extra_characters": 10
+    },
+    {
+      "case": "c10_borrowed_lookup",
+      "M": 3,
+      "S": 2,
+      "P": 0,
+      "model_extra_characters": 12,
+      "snapshot_extra_characters": 3
+    },
+    {
+      "case": "c11_representation",
+      "M": 0,
+      "S": 9,
+      "P": 0,
+      "model_extra_characters": 54,
+      "snapshot_extra_characters": 0
+    },
+    {
+      "case": "c12_mutable_loan",
+      "M": 0,
+      "S": 9,
+      "P": 1,
+      "model_extra_characters": 54,
+      "snapshot_extra_characters": 0
+    },
+    {
+      "case": "c13_partial_capture",
+      "M": 1,
+      "S": 0,
+      "P": 1,
+      "model_extra_characters": 0,
+      "snapshot_extra_characters": 1
+    },
+    {
+      "case": "c14_frozen_observations",
+      "M": 2,
+      "S": 1,
+      "P": 0,
+      "model_extra_characters": 6,
+      "snapshot_extra_characters": 2
+    }
+  ],
+  "totals": {
+    "M": 58,
+    "S": 24,
+    "P": 2,
+    "model_extra_characters": 144,
+    "snapshot_extra_characters": 58
+  },
+  "notes": [
+    "Primitive identity captures and already-logical variables need no slot.",
+    "Shared support interfaces are excluded from totals.",
+    "P sites cost the same in both styles.",
+    "Text overhead excludes formatting; it is not a preference score."
+  ]
+}

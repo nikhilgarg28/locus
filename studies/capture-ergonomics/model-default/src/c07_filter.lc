@@ -1,0 +1,35 @@
+// C07: actual loop; cache an observation to avoid favoring either style.
+use crate::support::*;
+
+pub logic fn even_values(xs: Seq<Nat>) -> Seq<Nat> {
+    match xs {
+        Seq::Nil => Seq::Nil,
+        Seq::Cons(x, rest) => {
+            let tail = even_values(rest);
+            if x % 2 === 0 { Seq::Cons(x, tail) } else { tail }
+        },
+    }
+}
+
+#[verified]
+pub fn filter_even(xs: &Vec<u32>) -> (out: Vec<u32>) # {
+    filtered: @(out === even_values(xs)),
+} {
+    let input = logic! { xs };
+    let mut out = Vec::new();
+    let n = xs.len();
+    let mut i: usize = 0;
+    let mut inv: @(i <= n && out === even_values(input.take(i))) = _;
+    while i < n {
+        let x = match xs.get(i) {
+            Some(x) => *x,
+            None => panic!("index invariant"),
+        };
+        if x % 2 == 0 { out.push(x); }
+        i += 1;
+        inv = _; // OPEN: take-successor, even_values, push and version rewrite.
+    }
+    out # { filtered: _ }
+    // Standalone verified function: this is not a refined-only invariant in
+    // an implementation whose native body has weaker bounds.
+}

@@ -1,0 +1,26 @@
+// C02: operator facts and logical locals must keep the same relation.
+use crate::support::*;
+
+#[verified]
+pub fn same_key<T: PartialEq>(a: &T, b: &T) -> (yes: bool) # {
+    agrees: @iff(yes, a# == b#),
+} {
+    let yes = a == b; // Executes Rust PartialEq with the selected certificate.
+    yes # { agrees: _ }
+}
+
+#[verified]
+pub fn require_equal<T: PartialEq>(a: &T, b: &T) # {
+    equal: @(a# == b#),
+} {
+    let ma = logic! { a# };
+    let mb = logic! { b# };
+    if a == b {
+        let frozen: @(ma == mb) = _;
+        () # { equal: frozen }
+    } else {
+        panic!("different keys")
+    }
+    // The models may be equivalent without being ===. No substitutivity for
+    // arbitrary logical functions is claimed from this result.
+}

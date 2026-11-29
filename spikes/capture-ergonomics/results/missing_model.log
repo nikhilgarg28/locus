@@ -1,0 +1,27 @@
+error[E0277]: the trait bound `NativeOnly: Model` is not satisfied
+  --> cases/missing_model.rs:11:9
+   |
+11 |     ask(&x); // Snapshot existence does not supply the chosen model certificate.
+   |     --- ^^ unsatisfied trait bound
+   |     |
+   |     required by a bound introduced by this call
+   |
+help: the trait `Model` is not implemented for `NativeOnly`
+  --> cases/missing_model.rs:5:1
+   |
+ 5 | struct NativeOnly(u32);
+   | ^^^^^^^^^^^^^^^^^
+help: this trait has no implementations, consider adding one
+  --> cases/missing_model.rs:2:1
+   |
+ 2 | trait Model: Snapshot { type M; }
+   | ^^^^^^^^^^^^^^^^^^^^^
+note: required by a bound in `ask`
+  --> cases/missing_model.rs:7:11
+   |
+ 7 | fn ask<T: Model>(_: &T) {}
+   |           ^^^^^ required by this bound in `ask`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0277`.

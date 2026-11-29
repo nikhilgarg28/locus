@@ -1,0 +1,28 @@
+// C04: two concrete writes in one conditional Hash implementation.
+use crate::support::*;
+
+#[derive(Model)]
+pub struct Packet { pub id: u32, pub kind: u8 }
+
+impl Hash for Packet {
+    logic fn trace(p: ModelOf<Self>) -> Seq<HashEvent> {
+        seq![HashEvent::U32(p.id), HashEvent::U8(p.kind)]
+    }
+    fn hash<H: Hasher>(&self, h: &mut H) # {
+        effect: @({{M|final!(h)}} === run::<H>({{M|h}}, Self::trace({{M|self}}))),
+    } {
+        h.write_u32(self.id);
+        h.write_u8(self.kind);
+        // Straight-line conditional evidence: no named conditional binding or
+        // refined-only loop invariant is required in the native body.
+        () # { effect: _ }
+    }
+}
+
+#[verified]
+pub fn hash_packet<H: Hasher>(h: &mut H, p: &Packet) # {
+    effect: @({{M|final!(h)}} === run::<H>({{M|h}}, Packet::trace({{M|p}}))),
+} {
+    <Packet as Hash>::hash(p, h);
+    () # { effect: _ }
+}

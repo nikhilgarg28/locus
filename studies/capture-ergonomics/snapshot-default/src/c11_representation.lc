@@ -1,0 +1,26 @@
+// C11: a representation helper with no model for the generic payload.
+use crate::support::*;
+
+#[verified]
+pub fn exchange<T: Snapshot>(a: &mut T, b: &mut T) # {
+    left: @(final!(a) === b),
+    right: @(final!(b) === a),
+} {
+    // Dependency: mem::swap's registered representation-level contract.
+    locus::mem::swap(a, b);
+    () # { left: _, right: _ }
+}
+
+#[verified]
+pub fn move_out_and_back<T: Snapshot>(p: &mut Slot<T>,
+    filled: @Slot::<T>::initialized(p)) # {
+    restored: @(final!(p) === p),
+} {
+    let original = logic! { p };
+    let x = p.take(filled);
+    p.put(x, _);
+    let restored: @(p === original) = _;
+    () # { restored }
+    // Slot::take/put are permission operations, not std::mem::take. This
+    // function explicitly requires initialized-on-entry evidence.
+}

@@ -1,0 +1,21 @@
+// C14: delay abstraction; keep origin T explicit once only its snapshot remains.
+use crate::support::*;
+
+#[verified]
+pub fn save_then_clone<T: Clone>(x: &T) -> (copy: T) # {
+    old: Snap<T>,
+    entry: @(old === snap(x)),
+    content: @(copy === T::model(old)),
+} {
+    let old = snap(x);
+    let old_model = logic! { T::model(old) };
+    let copy = x.clone();
+    let same: @(copy === old_model) = _;
+    copy # { old, entry: _, content: same }
+}
+
+// old is already a logical value. It is NOT implicitly captured again.
+// In snapshot-default, old# cannot generally recover T: Snap<u8> and Snap<u32>
+// are both Nat. T::model(old) is unambiguous, works in both candidates, and
+// must remain available. Using a provenance-sensitive meaning for Nat would
+// make logically identical values elaborate differently.

@@ -1,0 +1,292 @@
+{
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "rust_cases": [
+    {
+      "case": "projection_inference",
+      "edition": 2024,
+      "expected": "E0283",
+      "compile_exit": 1,
+      "run_exit": null,
+      "passed": true
+    },
+    {
+      "case": "projection_explicit",
+      "edition": 2024,
+      "expected": "compile and run",
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    },
+    {
+      "case": "conditional_bounds",
+      "edition": 2024,
+      "expected": "compile and run",
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    },
+    {
+      "case": "missing_model",
+      "edition": 2024,
+      "expected": "E0277",
+      "compile_exit": 1,
+      "run_exit": null,
+      "passed": true
+    },
+    {
+      "case": "partial_capture",
+      "edition": 2024,
+      "expected": "compile and run",
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    },
+    {
+      "case": "whole_capture",
+      "edition": 2024,
+      "expected": "E0599",
+      "compile_exit": 1,
+      "run_exit": null,
+      "passed": true
+    },
+    {
+      "case": "snapshot_only",
+      "edition": 2024,
+      "expected": "compile and run",
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    },
+    {
+      "case": "final_token",
+      "edition": 2024,
+      "expected": "compile and run",
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    },
+    {
+      "case": "associated_where",
+      "edition": 2024,
+      "expected": "E0277",
+      "compile_exit": 1,
+      "run_exit": null,
+      "passed": true
+    },
+    {
+      "case": "associated_supertrait",
+      "edition": 2024,
+      "expected": "compile and run",
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    },
+    {
+      "case": "tokens_compact_2021",
+      "edition": 2021,
+      "expected": "prefix `x` is unknown",
+      "compile_exit": 1,
+      "run_exit": null,
+      "passed": true
+    },
+    {
+      "case": "tokens_method_2021",
+      "edition": 2021,
+      "expected": "prefix `x` is unknown",
+      "compile_exit": 1,
+      "run_exit": null,
+      "passed": true
+    },
+    {
+      "case": "tokens_index_2021",
+      "edition": 2021,
+      "expected": "prefix `x` is unknown",
+      "compile_exit": 1,
+      "run_exit": null,
+      "passed": true
+    },
+    {
+      "case": "tokens_field_2021",
+      "edition": 2021,
+      "expected": "prefix `field` is unknown",
+      "compile_exit": 1,
+      "run_exit": null,
+      "passed": true
+    },
+    {
+      "case": "tokens_spaced_2021",
+      "edition": 2021,
+      "expected": "compile and run",
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    },
+    {
+      "case": "tokens_parenthesized_2021",
+      "edition": 2021,
+      "expected": "compile and run",
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    },
+    {
+      "case": "tokens_final_2021",
+      "edition": 2021,
+      "expected": "compile and run",
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    },
+    {
+      "case": "tokens_raw_identifier_2021",
+      "edition": 2021,
+      "expected": "compile and run",
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    },
+    {
+      "case": "tokens_nested_compact_2021",
+      "edition": 2021,
+      "expected": "invalid character",
+      "compile_exit": 1,
+      "run_exit": null,
+      "passed": true
+    },
+    {
+      "case": "tokens_nested_spaced_2021",
+      "edition": 2021,
+      "expected": "compile and run",
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    },
+    {
+      "case": "tokens_compact_2024",
+      "edition": 2024,
+      "expected": "prefix `x` is unknown",
+      "compile_exit": 1,
+      "run_exit": null,
+      "passed": true
+    },
+    {
+      "case": "tokens_method_2024",
+      "edition": 2024,
+      "expected": "prefix `x` is unknown",
+      "compile_exit": 1,
+      "run_exit": null,
+      "passed": true
+    },
+    {
+      "case": "tokens_index_2024",
+      "edition": 2024,
+      "expected": "prefix `x` is unknown",
+      "compile_exit": 1,
+      "run_exit": null,
+      "passed": true
+    },
+    {
+      "case": "tokens_field_2024",
+      "edition": 2024,
+      "expected": "prefix `field` is unknown",
+      "compile_exit": 1,
+      "run_exit": null,
+      "passed": true
+    },
+    {
+      "case": "tokens_spaced_2024",
+      "edition": 2024,
+      "expected": "compile and run",
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    },
+    {
+      "case": "tokens_parenthesized_2024",
+      "edition": 2024,
+      "expected": "compile and run",
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    },
+    {
+      "case": "tokens_final_2024",
+      "edition": 2024,
+      "expected": "compile and run",
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    },
+    {
+      "case": "tokens_raw_identifier_2024",
+      "edition": 2024,
+      "expected": "compile and run",
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    },
+    {
+      "case": "tokens_nested_compact_2024",
+      "edition": 2024,
+      "expected": "invalid character",
+      "compile_exit": 1,
+      "run_exit": null,
+      "passed": true
+    },
+    {
+      "case": "tokens_nested_spaced_2024",
+      "edition": 2024,
+      "expected": "compile and run",
+      "compile_exit": 0,
+      "run_exit": 0,
+      "passed": true
+    }
+  ],
+  "semantic_cases": [
+    {
+      "case": "positive_sameness_becomes_stronger",
+      "passed": true
+    },
+    {
+      "case": "negated_sameness_silently_weakens",
+      "passed": true
+    },
+    {
+      "case": "antecedent_sameness_silently_weakens",
+      "passed": true
+    },
+    {
+      "case": "projection_slip_has_same_field_type",
+      "passed": true
+    },
+    {
+      "case": "primitive_projection_still_differs_after_normalization",
+      "passed": true
+    },
+    {
+      "case": "snapshot_equality_implies_model_equality",
+      "passed": true
+    },
+    {
+      "case": "equivalence_is_not_sameness",
+      "passed": true
+    },
+    {
+      "case": "map_policy_cannot_default_to_same",
+      "passed": true
+    },
+    {
+      "case": "float_ieee_equivalence_not_reflexive",
+      "passed": true
+    },
+    {
+      "case": "float_sameness_can_be_reflexive",
+      "passed": true
+    },
+    {
+      "case": "pop_push_preserves_contents",
+      "passed": true
+    }
+  ],
+  "limits": "No Locus parser/typechecker/proof checker or performance/usability study."
+}

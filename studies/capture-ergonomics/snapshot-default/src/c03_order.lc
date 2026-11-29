@@ -1,0 +1,16 @@
+// C03: generic selection; a borrowing result preserves the chosen observation.
+use crate::support::*;
+
+#[verified]
+pub fn maximum<'a, T: Ord>(a: &'a T, b: &'a T) -> (r: &'a T) # {
+    upper: @(le(a#, r#) && le(b#, r#)),
+    selected: @(r# === a# || r# === b#),
+} {
+    if a.cmp(b) == std::cmp::Ordering::Less {
+        b # { upper: _, selected: _ }
+    } else {
+        a # { upper: _, selected: _ }
+    }
+    // OPEN proof: explicitly invoke total-order reversal/reflexivity lemmas;
+    // the holes are obligations, not evidence of automatic proof search.
+}

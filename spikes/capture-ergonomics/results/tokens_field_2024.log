@@ -1,0 +1,13 @@
+error: prefix `field` is unknown
+ --> target/tokens_field_2024.rs:2:14
+  |
+2 | capture! { p.field# }
+  |              ^^^^^ unknown prefix
+  |
+  = note: prefixed identifiers and literals are reserved since Rust 2021
+help: consider inserting whitespace here
+  |
+2 | capture! { p.field # }
+  |                   +
+
+error: aborting due to 1 previous error

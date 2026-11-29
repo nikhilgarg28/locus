@@ -1,0 +1,30 @@
+// C13: a supported field of an otherwise uncapturable generic aggregate.
+use crate::support::*;
+
+pub struct Envelope<F> { pub callback: F, pub count: u32 }
+
+#[verified]
+pub fn count<F>(e: &Envelope<F>) -> (n: u32) # {
+    exact: @(n === {{P|e.count}}),
+} {
+    e.count # { exact: _ }
+}
+
+// F may have neither Snapshot nor Model. In BOTH candidates, ordinary logical
+// e.count means capture e, then select count. It can fail at the capture of e.
+// snap(e.count) deliberately selects the runtime field BEFORE capturing it.
+// Runtime e.count in the body is ordinary Rust and needs no such evidence.
+
+pub struct Cache { pub value: u32, pub hits: std::cell::Cell<u32> }
+impl Model for Cache {
+    type Output = Nat;
+    logic fn model(s: Snap<Self>) -> Nat { s.value }
+}
+
+#[verified]
+pub fn read_cache(c: &Cache) -> (n: u32) # { value: @(n === {{M|c}}) } {
+    c.hits.set(c.hits.get().wrapping_add(1));
+    c.value # { value: _ }
+    // The Cell is cut from snapshots. Neither style can use this contract to
+    // assert its hit count. Snapshot stability does not imply no side effects.
+}

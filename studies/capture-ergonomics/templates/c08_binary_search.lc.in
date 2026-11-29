@@ -1,0 +1,45 @@
+// C08: lower_bound, preserving a quantified exclusion invariant.
+use crate::support::*;
+
+pub logic fn sorted(xs: Seq<Nat>) -> Prop {
+    forall |i: Nat, j: Nat| i <= j && j < xs.len() ==>
+        xs.at(i, _) <= xs.at(j, _)
+}
+
+#[verified]
+pub fn lower_bound(xs: &Vec<u32>, needle: u32, order: @sorted({{M|xs}}))
+    -> (at: usize) # {
+    partition: @(at <= {{M|xs}}.len()
+        && (forall |j: Nat| j < at ==> {{M|xs}}.at(j, _) < needle)
+        && (forall |j: Nat| at <= j && j < {{M|xs}}.len() ==>
+            needle <= {{M|xs}}.at(j, _))),
+} {
+    let input = logic! { {{M|xs}} };
+    let mut lo: usize = 0;
+    let mut hi = xs.len();
+    let mut inv: @(lo <= hi && hi <= input.len()
+        && (forall |j: Nat| j < lo ==> input.at(j, _) < needle)
+        && (forall |j: Nat| hi <= j && j < input.len() ==>
+            needle <= input.at(j, _))) = _;
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2;
+        let x = match xs.get(mid) {
+            Some(x) => *x,
+            None => panic!("index invariant"),
+        };
+        if x < needle {
+            let next = mid + 1;
+            let next_value: @(next === mid + 1) = _;
+            lo = next;
+            // OPEN: use sorted to widen the lower exclusion interval, THEN
+            // extended.rewrite with lo's assignment equation under forall.
+            // Linear arithmetic treating forall as an atom cannot do this.
+            inv = _;
+        } else {
+            hi = mid;
+            // OPEN: symmetric upper-interval lemma and explicit rewriting.
+            inv = _;
+        }
+    }
+    lo # { partition: _ }
+}
