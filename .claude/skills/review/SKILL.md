@@ -12,7 +12,17 @@ You are the check that the author is not. Review from the diff, the spec, and th
 1. **Authorization.** Does an accepted RFC, a spec rule, or an issue authorize the change? Is it one kind of PR (design or build), not both?
 2. **Expectations.** Does it change or remove any decided litmus outcome, mode, program, expected error, run result, or spec rule? If so, is it labeled `expectation-change`, and is each change justified? `cargo xtask pr-check` lists what it finds, but read the diff too.
 3. **Trust.** Does it add an axiom, a trusted declaration, an unchecked path, or a dependency the trust model does not list?
-4. **Evidence.** Do the cited examples actually exercise the rules they cite? A citation on an example that would pass anyway is not coverage.
+4. **Joint consistency.** For trusted constructors, updates and observers, check
+   their contracts together against arbitrary user-defined logical values. Can a
+   value feed back through an equation, relation, observer or universal lookup to
+   defeat positivity or totality? Fresh IDs and opaque representations are not a
+   proof. Try a stable payload holding `f: Version -> Nat`, define
+   `d(v) = match stored(v) { None => 0, Some(p) => p.f(v)+1 }`, then store
+   `Payload{f:d}`: a recording equation at k implies `d(k)=d(k)+1`.
+   Trace dependencies through aliases, associated types and erased/deferred
+   carriers; do not substitute Rust variance or marker layouts for logical strict
+   positivity. Ask for the joint model/stratification that excludes this feedback.
+5. **Evidence.** Do the cited examples actually exercise the rules they cite? A citation on an example that would pass anyway is not coverage.
 
 ## For a design PR
 

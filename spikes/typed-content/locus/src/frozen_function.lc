@@ -1,0 +1,13 @@
+use locus::logic::Seq;
+// Ordinary higher-order logical code over EXPLICIT frozen data. Indexing uses a
+// proof/bounds guard; no hidden runtime state or future observation is consulted.
+logic fn reader(saved:Seq<Nat>) -> logic fn(Nat)->Nat {
+    |i:Nat| if i < saved.len() {saved.at(i,_)+1} else {0}
+}
+struct Payload { f:logic fn(Nat)->Nat }
+fn wrap_saved(saved:Seq<Nat>) -> Payload {Payload{f:logic!{reader(saved)}}}
+// Later changes to the source runtime collection do not mutate saved. Payload
+// may be stored using the conditional typed-content bridge. No recursive type
+// occurs: its function accepts Nat, not its own typed content snapshot.
+// This file assumes the existing logical lambda spelling/elaboration; it is not
+// a tested frontend. Explicit proof holes are obligations, not admitted axioms.

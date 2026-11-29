@@ -1,80 +1,62 @@
-# Historical content certificates over unbounded native storage
+# Explicit typed content after the stamped-lookup counterexample
 
 - **Kind:** design
 - **Status:** open
-- **Blocks:** a verified shape/content memory bridge with generic native destruction
-- **Rules:** `contracts.final.pending`
+- **Blocks:** verified conditional content observations over unbounded native storage
+- **Rules:** `contracts.final.pending`, `logic.types.positive`
 
-## Scope
+## Chosen direction
 
-The [shape/content spike](../spikes/destructor-cleanup/SHAPE-CONTENT.md) explores
-base permissions carrying initialization and version labels for every native T,
-with optional historical snapshots available under T:StableSnapshot. The owner
-has authorized the experiment, not an active trust entry or a completed kernel
-interpretation.
+The owner approved explicit frozen typed content, with unconditional base shape
+and authority, on 2026-11-29. [RFC 0009](../design/rfcs/0009-permissions-and-resources.md)
+records that architecture. No global historical accessor or first-order stopgap
+is adopted, and per-write version stamps are absent from the minimal base.
+The file keeps its permanent name and earlier logs as the history of the rejected
+stamped proposal. The [typed-content spike](../spikes/typed-content/REPORT.md)
+contains the replacement workload, not a production implementation.
 
-The base owner's invariants and Drop use no T:Snapshot bound. A conditional
-content observer decodes recorded stamps using a readiness certificate from the
-protected physical correspondence invariant. No duplicate contents sequence is
-needed for that minimal observer. This narrows
-[resource-native-drop-evidence](resource-native-drop-evidence.md), without closing
-it or the general conditional-storage work.
+## Why the global accessor was rejected
 
-## Blocking counterexample found by the extension
+For a stable payload with a logical function f, define d(v) to be zero on None
+and stored<Payload>(v).f(v)+1 on Some. Writing Payload{f:d} with the proposed
+recording certificate gives d(k)=d(k)+1 at the returned version. Freshness,
+Maybe lookup, StableSnapshot and final-value restrictions do not block it.
+No loan is involved. The annotated [counterexample](../spikes/destructor-cleanup/locus/content-cases/higher_order_diagonal.lc)
+is not compiler-checked, but its proposed logical equations are contradictory.
+A universal opaque world argument does not itself remove the feedback.
 
-The unrestricted global lookup/recording proposal is inconsistent for a stable
-payload with a logical function field. Define `d(v)` as zero on None and as
-`stored<Payload>(v).f(v)+1` on Some. Writing `Payload{f:d}` with the promised
-certificate gives a version k with `d(k) = d(k)+1`. Freshness, optional lookup,
-StableSnapshot and final-value restrictions do not block it: no loan is involved.
-The [source counterexample](../spikes/destructor-cleanup/locus/content-cases/higher_order_diagonal.lc)
-is annotated but not compiled. Its mathematical contradiction and the diagnostic
-recursive-evaluation failure mean a generic bridge must NOT be designated as
-written.
+## Remaining design/implementation obligations
 
-The preferred next experiment is explicit frozen typed content observations,
-whose type dependencies participate in ordinary positivity/termination checks.
-A universal opaque world key is insufficient. Conditional storage may remain
-necessary. Precisely restricted first-order contents or typed version schemes
-are alternatives, not approved solutions.
-
-## Questions the design must answer
-
-- Give `stored<T>(v) -> Maybe<Snap<T>>` an immutable interpretation. A growing
-  diagnostic table records newly known equations, not changes from None to Some.
-  Valid snapshots of empty types cannot be manufactured from an unrelated stamp.
-- Define generativity across allocation/loan history, including retired IDs,
-  and type/lifetime indexing. Ordinary `mint` has no uniqueness guarantee.
-- Prove that every exposed Some equation has a valid actual observation and
-  remains consistent with prior equations. The same established stamp cannot
-  acquire incompatible content equations.
-- Specify protected authoritative state so all permitted client generic updates
-  preserve physical correspondence. Compatibility with one sampled frame in a
-  finite model does not prove preservation against every frame.
-- Restore a mutable slot's new stamp only at original-loan completion, accounting
-  for reborrows, replacements, unwind and forgotten references. No early ordinary
-  meta witness may expose future content through stored; no Rust guard Drop may
-  be required for logical restoration.
-- Give a source/registration form for conditional certificates on the same native
-  primitive and a bound-free capture recipe for its pointer/allocation descriptor.
-- Decide the readiness interface for pure observers of hypothetical snapshots.
-  The candidate runtime `certify_contents` can return a proof for a live owner,
-  but a pure Model cannot call it. The first minimal owner need not store a
-  conditional proof field; this does not settle every total Model signature.
+- Normalize conditional storage to explicit typed contents only under appropriate
+  observation evidence, without imposing that bound on the runtime container or
+  its Drop implementation. Distinguish Snapshot type availability from the
+  StableSnapshot premise for persistent current-content correspondence.
+- Derive or store a conditional correspondence invariant: matching shape and
+  allocation identity alone do not certify arbitrary typed contents as current.
+  Protect construction/mutation in the defining module too; an ordinary private
+  record is not authentic. The spike's `forge_current_content.open.lc` exposes
+  this still-missing gate in its illustrative layout.
+- Expand aliases, associated types and deferred capture families before logical
+  strict-positivity checks. Rust variance/marker acceptance is insufficient.
+- Preserve binding identity and base resource obligations without requiring whole
+  snapshots of unobservable T; partial final-field capture is a concrete test.
+- Restore typed content at original-loan completion through reborrows, unwind,
+  replacements and forgotten references. Do not use a runtime guard or store
+  unresolved final terms as data.
+- Implement generic refinement-only internal annotations needed by methods that
+  maintain content fields, plus a total public observer/Model validity policy.
+- Mechanize the joint resource/physical/observation contracts and check the Locus
+  workloads. The Rust/Python experiments do not provide those proofs.
 
 ## Acceptance workload
 
-- One unconditional Drop implementation handles a closure, a foreign native type,
-  and a zero-length buffer of an empty type.
-- The same primitive implementation has content contracts for u32, with no
-  conditional fact used to discharge native resource obligations.
-- Stored returns no extractable snapshot for an empty/unrelated type without
-  appropriate evidence; hypothetical Init(v) does not imply content readiness.
-- Pending final stamps are rejected as data through helper calls/aliases/inference
-  but allowed inside proofs; old historical snapshots remain usable.
-- Forged client versions, live-slot clearing and address-reuse attacks fail.
-- Native validity, borrow resolution and conditional certificate elaboration are
-  checked mechanically in Locus, not just represented in a Rust/Python model.
+An unbounded owner destroys a closure or foreign value using only base facts.
+The same native operations gain content certificates for supported observable T.
+A logical function captures an earlier frozen sequence and remains usable after
+the live owner changes. A same-family chain of earlier frozen functions is also
+allowed. Negative self-content argument types, including hidden aliases/carriers,
+are rejected for the logical capability. Frozen data grants no physical authority.
+Pending typed content remains proof-only until its loan completes.
 
 ## Log
 
@@ -98,3 +80,11 @@ exposed the diagonal above. The corresponding Rust/Python recursion failure is
 only a diagnostic; the logical equation is the soundness argument. The generic
 content candidate is now explicitly marked refuted. Base shape/destruction and
 the native one-word owner results remain valid within their reported scope.
+
+### 2026-11-29, explicit typed content adopted
+
+The owner approved the minimal base/explicit typed-content direction and asked
+to proceed. The new experiment exercises conditional carrier normalization and
+functions over earlier frozen values. RFC 0009 and the review checklist record
+the joint consistency requirement. Positivity/conditional invariant elaboration
+and physical correspondence remain open; the former global API is not revived.

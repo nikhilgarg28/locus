@@ -1,0 +1,15 @@
+error[E0367]: `Drop` impl requires `T: Observe` but the struct it is implemented for does not
+ --> <spike>/validation/compile_cases/drop_bound_still_illegal.rs:2:38
+  |
+2 | trait Observe{}struct S<T>(T);impl<T:Observe> Drop for S<T>{fn drop(&mut self){}}
+  |                                      ^^^^^^^
+  |
+note: the implementor must specify the same requirement
+ --> <spike>/validation/compile_cases/drop_bound_still_illegal.rs:2:16
+  |
+2 | trait Observe{}struct S<T>(T);impl<T:Observe> Drop for S<T>{fn drop(&mut self){}}
+  |                ^^^^^^^^^^^
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0367`.

@@ -39,9 +39,10 @@ only its nonnull pointer plus erased authority/ownership markers. Capacity is
 statically one; it should preserve the Option niche. DST/custom-allocator layouts
 are separate. PR 31 measures this representation on the current Rust target.
 
-The [shape/content follow-up](resource-stamped-contents.md) proposes initialization
-and version labels independent of Snapshot, while content observations require
-StableSnapshot. Both layers still depend on this bridge's protected authority.
+The owner-approved [typed-content direction](resource-stamped-contents.md) keeps
+initialization independent of Snapshot and removes per-write version labels from
+the minimal base. Conditional explicit typed observations initially require
+StableSnapshot. Both layers still depend on protected physical authority.
 
 ## Acceptance evidence
 
@@ -88,3 +89,11 @@ Owned<u32>, Option<Owned<u32>>, and their tested zero-sized counterparts occupy
 one machine word. Pinning, panic cleanup and lifetime rejection tests still pass.
 The base/content candidate API and its immutable-history obligations are tracked
 in resource-stamped-contents; no physical correspondence theorem is claimed.
+
+### 2026-11-29, minimal base and explicit typed content
+
+The owner approved unconditional shape/authority with conditional explicit typed
+content, without a global lookup or per-write stamps. The replacement spike
+exercises bound-free carriers and earlier frozen function environments. Full
+bridge contracts, conditional correspondence and native proof checking remain
+open. No active trust entry is added.

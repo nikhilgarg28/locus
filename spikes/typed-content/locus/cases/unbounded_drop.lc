@@ -1,0 +1,4 @@
+// Candidate accept without Snapshot/Model on T; proof checking remains undone.
+use crate::owner::NativeOwner;
+fn discard<T>(owner:NativeOwner<T>){drop(owner);}
+fn discard_callback<F:Fn()->u32>(owner:NativeOwner<F>){discard(owner);}

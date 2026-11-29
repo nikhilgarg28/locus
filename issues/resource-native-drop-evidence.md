@@ -21,31 +21,30 @@ its content observations need `T: Snapshot`? The
 This combines with conditional logical storage and the proof fields of the
 owner. It is not resolved by the successful executable Rust cleanup tests.
 
-## Options
+## Chosen direction and remaining work
 
-- Separate allocation ownership and initialization authority from observations
-  of the values stored. Destruction uses an unconditional base contract; stronger
-  Snapshot bounds expose content certificates. This is the recommended direction
-  to investigate, with no new struct bound and no relaxation of native validity.
-- Require Snapshot on the owner and its Drop implementation. This excludes some
-  native Rust element types and reverses the existing container-bound direction.
-- Initially trust a complete native owner-destruction adapter for all T and
-  attach conditional content certificates. This is a larger trusted bridge than
-  verifying the owner's destruction from small explicit primitives.
+The owner approved the minimal base layer and explicit typed contents on
+2026-11-29, recorded in [RFC 0009](../design/rfcs/0009-permissions-and-resources.md).
+Base shape, identity/layout and authority need no observation bound or per-write
+version stamps. Conditional content uses explicit frozen typed state, never a
+universal name-to-value lookup. The RFC remains proposed; no trust is activated.
 
-The [shape/content follow-up](../spikes/destructor-cleanup/SHAPE-CONTENT.md)
-rewrites the candidate base signatures and owner's proof fields without a
-Snapshot bound. Conditional content is offered first for StableSnapshot through
-Maybe-valued historical observations and a readiness certificate. See
-[resource-stamped-contents](resource-stamped-contents.md) for its correspondence,
-future-value and observer obligations. The generic global content lookup is now refuted by a higher-order diagonal;
-the unconditional shape split survives, but its content representation must be
-reworked. The native Rust owner works for closures,
-foreign values and a zero-length buffer of an empty type; no Locus proof of its
-base invariants has been checked.
+The [typed-content experiment](../spikes/typed-content/REPORT.md) checks an
+unbounded native owner, deferred nominal storage and conditional normalization.
+The first runtime acceptance criterion has experimental evidence. The second,
+proving physical resource obligations in Locus under native assumptions, is not
+closed by that evidence. Initially the bridge targets sized T/default allocation;
+DSTs and custom allocators remain separate.
 
-The source spelling and the adequacy of the first option remain open. Merely
-using a symbolic snapshot carrier is not a proof of native resource validity.
+Still required: base descriptor capture, typed-state/physical correspondence,
+conditional invariant and annotation elaboration, loan-end restoration and actual
+Locus proof checking. Persistent content certificates initially require
+StableSnapshot; Snapshot-only call-local observations remain a possible extension.
+
+Earlier alternatives were a Snapshot bound on the owner, or a larger trusted
+owner adapter. Neither is the chosen architecture. The attempted global stamped
+lookup was refuted by a higher-order diagonal; its record remains in
+[resource-stamped-contents](resource-stamped-contents.md).
 
 ## Acceptance evidence
 
@@ -89,3 +88,15 @@ During the same spike, a stable logical-function payload defeats the global
 stored/recording proposal: it yields d(k)=d(k)+1. Thus the candidate observer is
 not a general solution even though the base signature no longer requires
 Snapshot. resource-stamped-contents records the counterexample and alternatives.
+
+### 2026-11-29, owner-approved minimal base and typed content
+
+After the four qualifications about evidence, unnecessary version stamps,
+expanded positivity and joint trust review, the owner said:
+
+> Okay - sounds good and please proceed.
+
+RFC 0009 records the chosen architecture. The new typed-content spike tests
+conditional storage plus unconditional Drop and useful functions over earlier
+frozen observations. This issue stays open for the unchecked native resource
+proofs and lowering obligations; the architecture choice is not being reopened.

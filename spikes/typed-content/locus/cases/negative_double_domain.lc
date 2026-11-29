@@ -1,0 +1,2 @@
+// Candidate reject: strict positivity is stronger than net covariance.
+struct Bad {f:logic fn(logic fn(Snap<Bad>)->Nat)->Nat}

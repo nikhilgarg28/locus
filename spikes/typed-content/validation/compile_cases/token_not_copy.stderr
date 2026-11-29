@@ -1,0 +1,12 @@
+error[E0382]: use of moved value: `c`
+ --> <spike>/validation/compile_cases/token_not_copy.rs:2:92
+  |
+2 | use spike::ContentToken;fn bad<T>(c:ContentToken<T>)->(ContentToken<T>,ContentToken<T>){(c,c)}
+  |                                   -                                                      - ^ value used here after move
+  |                                   |                                                      |
+  |                                   |                                                      value moved here
+  |                                   move occurs because `c` has type `ContentToken<T>`, which does not implement the `Copy` trait
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.

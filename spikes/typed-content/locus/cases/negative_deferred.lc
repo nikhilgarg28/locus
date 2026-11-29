@@ -1,0 +1,5 @@
+// Candidate reject: normalization must recover the source logical dependency.
+use crate::storage::ContentToken;
+struct Bad {f:logic fn(Snap<ContentToken<Bad>>)->Nat}
+// DeferredContents<Bad> may look harmless to rustc, but expands to typed contents
+// of Snap<Bad> for logical checking. Inspecting only marker layouts misses this.

@@ -1,0 +1,8 @@
+// Candidate reject after normalizing the associated type; metadata is required.
+use crate::storage::Contents;
+trait Family {type Out:Logical;}
+struct Alias;
+impl Family for Alias {type Out=Contents<Snap<Bad>>;}
+struct Bad {f:logic fn(<Alias as Family>::Out)->Nat}
+// If normalization is unavailable, defer/reject the capability; do not certify it
+// just because the runtime carrier is a nonrecursive zero-sized Rust struct.

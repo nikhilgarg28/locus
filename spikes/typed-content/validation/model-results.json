@@ -1,0 +1,182 @@
+{
+  "scope": "Diagnostic frozen-data and strict-positivity model. No Locus frontend/kernel.\nType expressions/alias metadata below are hand authored. Rust tests separately\ncover the erased carrier; neither model checks the Locus source files.\n",
+  "scenarios": [
+    "function_captures_old_numeric_observation",
+    "function_captures_earlier_same_family_without_a_cycle",
+    "foreign_or_stale_contents_do_not_certify_current_bytes",
+    "base_destruction_has_no_content_obligation",
+    "empty_sequence_needs_no_element_value"
+  ],
+  "histories": 343,
+  "successful_transitions": 540,
+  "positivity_cases": [
+    {
+      "name": "scalar",
+      "accepted": true,
+      "reason": "",
+      "type": "Nat"
+    },
+    {
+      "name": "ordinary_function",
+      "accepted": true,
+      "reason": "",
+      "type": [
+        "fn",
+        "Nat",
+        "Nat"
+      ]
+    },
+    {
+      "name": "positive_recursive_sequence",
+      "accepted": true,
+      "reason": "",
+      "type": [
+        "seq",
+        [
+          "slot",
+          "Self"
+        ]
+      ]
+    },
+    {
+      "name": "positive_function_result",
+      "accepted": true,
+      "reason": "",
+      "type": [
+        "fn",
+        "Nat",
+        "Self"
+      ]
+    },
+    {
+      "name": "direct_negative",
+      "accepted": false,
+      "reason": "recursive occurrence under a function domain",
+      "type": [
+        "fn",
+        "Self",
+        "Nat"
+      ]
+    },
+    {
+      "name": "alias_negative",
+      "accepted": false,
+      "reason": "recursive occurrence under a function domain",
+      "type": [
+        "fn",
+        "Alias",
+        "Nat"
+      ]
+    },
+    {
+      "name": "associated_negative",
+      "accepted": false,
+      "reason": "recursive occurrence under a function domain",
+      "type": [
+        "fn",
+        "foreign::AssociatedContents",
+        "Nat"
+      ]
+    },
+    {
+      "name": "deferred_snapshot_negative",
+      "accepted": false,
+      "reason": "recursive occurrence under a function domain",
+      "type": [
+        "fn",
+        "DeferredOfSelf",
+        "Nat"
+      ]
+    },
+    {
+      "name": "double_negative_still_not_strictly_positive",
+      "accepted": false,
+      "reason": "recursive occurrence under a function domain",
+      "type": [
+        "fn",
+        [
+          "fn",
+          "Self",
+          "Nat"
+        ],
+        "Nat"
+      ]
+    },
+    {
+      "name": "missing_metadata",
+      "accepted": false,
+      "reason": "missing constructor/associated-type/positivity metadata",
+      "type": [
+        "unknown",
+        "Self"
+      ]
+    },
+    {
+      "name": "missing_metadata_in_domain",
+      "accepted": false,
+      "reason": "missing constructor/associated-type/positivity metadata",
+      "type": [
+        "fn",
+        [
+          "unknown",
+          "OpaqueFamily"
+        ],
+        "Nat"
+      ]
+    },
+    {
+      "name": "missing_metadata_in_nested_domain",
+      "accepted": false,
+      "reason": "missing constructor/associated-type/positivity metadata",
+      "type": [
+        "fn",
+        [
+          "fn",
+          "Nat",
+          [
+            "unknown",
+            "OpaqueFamily"
+          ]
+        ],
+        "Nat"
+      ]
+    },
+    {
+      "name": "unknown_constructor_in_domain",
+      "accepted": false,
+      "reason": "missing constructor/associated-type/positivity metadata",
+      "type": [
+        "fn",
+        [
+          "foreign_constructor",
+          "Nat"
+        ],
+        "Nat"
+      ]
+    },
+    {
+      "name": "unresolved_named_family_in_domain",
+      "accepted": false,
+      "reason": "missing type/positivity metadata",
+      "type": [
+        "fn",
+        "foreign::UnknownFamily",
+        "Nat"
+      ]
+    }
+  ],
+  "pending_cases": [
+    {
+      "name": "saved_data",
+      "accepted": true
+    },
+    {
+      "name": "pending_data",
+      "accepted": false
+    },
+    {
+      "name": "pending_inside_proof",
+      "accepted": true
+    }
+  ]
+}
