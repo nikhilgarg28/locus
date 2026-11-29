@@ -123,3 +123,16 @@ The mutex interpretation is corrected too: the direct mutation in the plain
 Rust probe cannot be performed on a Locus value with the corresponding proof
 field under `contracts.invariants.assignment` and the acquisition rules.
 Invariants outside the protected value remain separate design work.
+
+### 2026-11-29, adopted resource baseline and RFC 0009
+
+The owner accepted continuing with non-Copy ZST tokens, disjunctive shared
+validation and the existing proof-field invariant treatment of mutex recovery.
+[RFC 0009](../design/rfcs/0009-permissions-and-resources.md) records the generic
+core and inventories the next physical bridge contracts without activating them.
+
+The remaining gates now have focused decision issues:
+[physical bridges](resource-physical-bridges.md),
+[several returned loans](resource-loan-composition.md), and
+[owner dismantling](resource-owner-dismantling.md).
+The Rust spike does not settle their logical semantics or supply kernel proofs.

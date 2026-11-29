@@ -1,0 +1,13 @@
+//~ question: Do equal creation arguments establish equality of the generated instance identities?
+//~ spec: resources.transforms
+//~ rfc: 0009
+
+use locus::permissions::{Perm, Resource, location, create};
+fn bad<R: Resource>(piece: R, valid: @R::valid(piece))
+    -> (a: Perm<R>, b: Perm<R>) # {
+    same_instance: @(location(snap!(a)) === location(snap!(b))),
+} {
+    let a = create(piece,valid);
+    let b = create(piece,valid);
+    (a,b) # { same_instance: _ } //~ error: equal creation arguments do not establish equal instance identities
+}

@@ -1,0 +1,8 @@
+//~ question: May exclusive validation borrow the same token mutably twice?
+//~ spec: resources.validation
+//~ rfc: 0009
+
+use locus::permissions::{Perm, Resource, validate_exclusive};
+fn bad<R: Resource>(p: &mut Perm<R>) {
+    validate_exclusive(p,p,_); //~ error: cannot borrow one permission mutably twice for this call
+}

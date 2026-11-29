@@ -1,0 +1,13 @@
+//~ question: Can exclusive validation establish unconditional compatibility without mutation?
+//~ spec: resources.validation
+//~ rfc: 0009
+
+use locus::permissions::{Perm, Resource, held, location, validate_exclusive};
+fn inspect<R: Resource>(a: &mut Perm<R>, b: &mut Perm<R>,
+    same: @(location(snap!(a)) === location(snap!(b)))) # {
+    compatible: @R::valid(R::join(held(snap!(a)),held(snap!(b)))),
+    unchanged: @(snap!(final!(a)) === snap!(a) && snap!(final!(b)) === snap!(b)),
+} {
+    validate_exclusive(a,b,same);
+    () # { compatible: _, unchanged: _ }
+}

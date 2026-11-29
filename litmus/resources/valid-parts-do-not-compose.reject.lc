@@ -1,0 +1,11 @@
+//~ question: Does individual validity suffice to compose two resource pieces?
+//~ spec: resources.algebra
+//~ rfc: 0009
+
+use locus::permissions::Resource;
+logic fn bad<R: Resource>(a: R, b: R, pa: @R::valid(a), pb: @R::valid(b))
+    -> @R::valid(R::join(a,b))
+{
+    _ //~ error: individual validity does not establish validity of the join
+}
+// Two copies of an exclusive description are a counterexample.

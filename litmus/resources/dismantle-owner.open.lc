@@ -1,0 +1,16 @@
+//~ question: How may a consuming method take fields from an owner with Drop exactly once?
+//~ issue: resource-owner-dismantling
+//~ rfc: 0009
+
+use candidate_memory::{Owned, take, free};
+fn into_inner<T: Snapshot>(owner: Owned<T>) -> (value: T) # {
+    preserved: @(snap!(value) === Owned::<T>::contents(snap!(owner))),
+} {
+    // Placeholder spelling, deliberately undecided. Ordinary field moves are
+    // forbidden by Rust for Drop types; take_out requires restoration.
+    let (ptr,mut perm) = dismantle!(owner);
+    let value = take(ptr,&mut perm,0,_);
+    free(ptr,perm,_);
+    value # { preserved: _ }
+}
+// Contrast with Drop::drop(&mut self): this consuming operation cannot take self.

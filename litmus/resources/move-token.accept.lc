@@ -1,0 +1,6 @@
+//~ question: Can a permission be transferred without copying its authority?
+//~ spec: resources.tokens
+//~ rfc: 0009
+
+use locus::permissions::{Perm, Resource};
+fn transfer<R: Resource>(p: Perm<R>) -> Perm<R> { p }

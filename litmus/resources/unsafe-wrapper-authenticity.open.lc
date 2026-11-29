@@ -1,0 +1,15 @@
+//~ question: Which resource-aware assumption covers unsafe duplication of a sealed ZST wrapper?
+//~ issue: permission-resource-algebra
+//~ rfc: 0009
+
+// Illustrative exported Rust client. This is an assumption-boundary probe,
+// not a claim that verified Locus permits unsafe code or that rustc rejects it.
+// ExportedTicket is a concrete sealed, non-Copy ZST around a live permission.
+use exported_resource_library::ExportedTicket;
+unsafe fn duplicate(x: ExportedTicket) -> (ExportedTicket,ExportedTicket) {
+    let y = unsafe { std::ptr::read(&x) };
+    (x,y)
+}
+// For a ZST with no invalid bit patterns or destructor this need not be Rust UB.
+// It nevertheless duplicates authority: the external resource obligation must
+// forbid it explicitly, or this boundary must remain unsupported.

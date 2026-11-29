@@ -62,3 +62,4 @@ Each chapter is a file in this directory, listed here in reading order.
 9. [Core terms](core.md)
 10. [Locus's collections](collections.md)
 11. [Traits](traits.md)
+12. [Permissions and resources](resources.md)

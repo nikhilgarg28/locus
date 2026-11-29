@@ -1,0 +1,12 @@
+//~ question: May shared validation receive two aliases and return only its disjunction?
+//~ spec: resources.validation
+//~ rfc: 0009
+
+use locus::permissions::{Perm, Resource, held, validate_shared};
+fn inspect<R: Resource>(p: &Perm<R>) # {
+    limited: @(R::valid(R::join(held(snap!(p)),held(snap!(p))))
+             || held(snap!(p)) === held(snap!(p))),
+} {
+    validate_shared(p,p,_);
+    () # { limited: _ }
+}

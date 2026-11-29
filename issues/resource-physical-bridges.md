@@ -1,0 +1,58 @@
+# Exact contracts for physical resource bridges
+
+- **Kind:** decision
+- **Status:** open
+- **Blocks:** implementing RFC 0009's memory and file bridges
+
+## Question
+
+Which typed allocation and IO operations should the first bridge certify, and
+what do they guarantee on allocation failure, panic, destructor execution and
+external interference? [RFC 0009](../design/rfcs/0009-permissions-and-resources.md)
+proposes an inventory, not executable trusted declarations.
+
+## Options
+
+1. Begin with typed, uniquely owned allocations and explicit initialized slots;
+   require uninitialized storage before freeing. Add reads, writes, take and one
+   mutable element loan. Add slices and relocation after exact contracts exist.
+2. Begin with a heterogeneous heap/resource map. More expressive, but requires
+   layout, casts, provenance, aggregates and overlapping regions immediately.
+3. Keep bespoke bridge tokens initially, and prove their later embedding into
+   the generic algebra.
+
+Every option must account for protected authoritative holdings, allocation
+generation, zero-sized types, overflow and allocation failure. Generic updates
+must not invent physical writes. Runtime ownership markers must retain the
+owned `T`'s lifetimes and auto-trait restrictions even if `Snap<T>` does not.
+IO contracts must distinguish handle validity from mutable external file state.
+
+A returned mutable loan needs an in-loan correspondence interpretation: suspend
+or escrow the lent slot, exclude competing accesses, retain unrelated frames,
+and restore its description at the original loan's end. The parent description
+from before the loan cannot be treated as current bytes during writes. No
+ordinary ghost field may store a pending final value to bypass this obligation.
+This is required for one-element access as well as multiple loans.
+
+## Acceptance evidence
+
+- Native Box and Vec push/pop with exact snapshots and initialization facts.
+- Failed allocation preserves caller-owned values; no authority on failure.
+- A forged abstract token cannot access an existing physical allocation.
+- A drop-panicking element neither produces double drop nor frees borrowed data.
+- Non-Send/non-Sync and short-lived `T` remain restricted in runtime owners.
+- Raw reads/writes through other fragments cannot reach a lent slot, and loan
+  completion after reborrows, reference swaps and unwinding restores the right
+  slot's actual final contents without reading stale authoritative descriptions.
+- File duplication admits shared cursor/external mutation; close failures are
+  neither silently ruled out nor reported as successful persistence.
+
+The core theorem and unsafe boundary remain in
+[permission-resource-algebra](permission-resource-algebra.md).
+
+## Log
+
+### 2026-11-29, permission-core RFC drafting
+
+Split out the physical contract gate when the owner accepted the token baseline
+and asked to continue. No memory or IO trust entry is activated by the draft.

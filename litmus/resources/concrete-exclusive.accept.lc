@@ -1,0 +1,99 @@
+//~ question: Can a concrete exclusive resource prove its laws without trusted algebra axioms?
+//~ spec: resources.algebra, resources.transforms
+//~ rfc: 0009
+
+use locus::permissions::{Resource, Perm, create};
+
+#[derive(Logical)]
+enum Exclusive { Empty, Held, Conflict }
+use Exclusive::{Empty, Held, Conflict};
+
+impl Resource for Exclusive {
+    logic fn empty() -> Self { Empty }
+    logic fn join(a: Self, b: Self) -> Self {
+        match (a,b) {
+            (Empty,x) => x,
+            (x,Empty) => x,
+            _ => Conflict,
+        }
+    }
+    logic fn valid(a: Self) -> Prop {
+        match a { Empty | Held => True, Conflict => False }
+    }
+    logic fn unit(a: Self) -> @(Self::join(a,Self::empty()) === a) {
+        match a { Empty => _, Held => _, Conflict => _ }
+    }
+    logic fn comm(a: Self,b: Self) -> @(Self::join(a,b) === Self::join(b,a)) {
+        match (a,b) {
+            (Empty,Empty) => _,
+            (Empty,Held) => _,
+            (Empty,Conflict) => _,
+            (Held,Empty) => _,
+            (Held,Held) => _,
+            (Held,Conflict) => _,
+            (Conflict,Empty) => _,
+            (Conflict,Held) => _,
+            (Conflict,Conflict) => _,
+        }
+    }
+    logic fn assoc(a: Self,b: Self,c: Self)
+        -> @(Self::join(Self::join(a,b),c) === Self::join(a,Self::join(b,c)))
+    {
+        // Exhaustive constructor cases reduce each goal to reflexive sameness.
+        // In particular, invalid Conflict values are not excluded from the law.
+        match (a,b,c) {
+            (Empty,Empty,Empty) => _,
+            (Empty,Empty,Held) => _,
+            (Empty,Empty,Conflict) => _,
+            (Empty,Held,Empty) => _,
+            (Empty,Held,Held) => _,
+            (Empty,Held,Conflict) => _,
+            (Empty,Conflict,Empty) => _,
+            (Empty,Conflict,Held) => _,
+            (Empty,Conflict,Conflict) => _,
+            (Held,Empty,Empty) => _,
+            (Held,Empty,Held) => _,
+            (Held,Empty,Conflict) => _,
+            (Held,Held,Empty) => _,
+            (Held,Held,Held) => _,
+            (Held,Held,Conflict) => _,
+            (Held,Conflict,Empty) => _,
+            (Held,Conflict,Held) => _,
+            (Held,Conflict,Conflict) => _,
+            (Conflict,Empty,Empty) => _,
+            (Conflict,Empty,Held) => _,
+            (Conflict,Empty,Conflict) => _,
+            (Conflict,Held,Empty) => _,
+            (Conflict,Held,Held) => _,
+            (Conflict,Held,Conflict) => _,
+            (Conflict,Conflict,Empty) => _,
+            (Conflict,Conflict,Held) => _,
+            (Conflict,Conflict,Conflict) => _,
+        }
+    }
+    logic fn valid_empty() -> @Self::valid(Self::empty()) { _ }
+    logic fn valid_part(a: Self,b: Self,whole: @Self::valid(Self::join(a,b)))
+        -> @Self::valid(a)
+    {
+        match (a,b) {
+            (Empty,Empty) => _,
+            (Empty,Held) => _,
+            (Empty,Conflict) => _,
+            (Held,Empty) => _,
+            (Held,Held) => _,
+            (Held,Conflict) => _,
+            (Conflict,Empty) => whole,
+            (Conflict,Held) => whole,
+            (Conflict,Conflict) => whole,
+        }
+    }
+}
+
+fn make_one() -> Perm<Exclusive> { create(logic! { Held },_) }
+
+// Individual Held is valid, but Held joined with itself is Conflict.
+logic fn two_exclusive_are_invalid(p: @Exclusive::valid(Exclusive::join(Held,Held)))
+    -> @False
+{
+    p
+}

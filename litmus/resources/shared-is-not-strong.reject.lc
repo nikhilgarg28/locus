@@ -1,0 +1,11 @@
+//~ question: May a shared validator count one exclusive token twice?
+//~ spec: resources.validation
+//~ rfc: 0009
+
+use locus::permissions::{Perm, Resource, held, validate_shared};
+fn bad<R: Resource>(p: &Perm<R>) # {
+    compatible: @R::valid(R::join(held(snap!(p)),held(snap!(p)))),
+} {
+    validate_shared(p,p,_);
+    () # { compatible: _ } //~ error: the sameness alternative does not prove compatibility
+}

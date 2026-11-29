@@ -1,0 +1,12 @@
+//~ question: Can a proved valid description create authority at a fresh abstract instance?
+//~ spec: resources.transforms
+//~ rfc: 0009
+
+use locus::permissions::{Perm, Resource, held, create};
+fn make<R: Resource>(piece: R, valid: @R::valid(piece)) -> (p: Perm<R>) # {
+    description: @(held(snap!(p)) === piece),
+} {
+    let p = create(piece,valid);
+    p # { description: _ }
+}
+// Freshness is part of the primitive semantics, not a claim about a runtime address.

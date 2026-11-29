@@ -1,0 +1,13 @@
+//~ question: Can an update use an explicit proof against every possible frame?
+//~ spec: resources.transforms
+//~ rfc: 0009
+
+use locus::permissions::{Perm, Resource, held, location, permits_update, update};
+fn change<R: Resource>(p: Perm<R>, next: R,
+    allowed: @permits_update(held(snap!(p)),next)) -> (q: Perm<R>) # {
+    piece: @(held(snap!(q)) === next),
+    instance: @(location(snap!(q)) === location(snap!(p))),
+} {
+    let q = update(p,next,allowed);
+    q # { piece: _, instance: _ }
+}

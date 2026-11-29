@@ -19,7 +19,7 @@ signatures and blocked steps. It excludes meta inputs and new permission sorts.
 
 1. The Resource laws and total/partial join policy, including all invalid values.
 2. Fresh instance identities, live holding identity, and permitted token creation.
-3. Adopt or revise the proposed shared result `valid(join(a,b)) || a === b`,
+3. Formalize the adopted shared result `valid(join(a,b)) || a === b`,
    alongside strong owned/exclusive validation. It does not count aliases twice.
 4. Same-instance evidence for arena lookup. The weaker shared rule handles the
    bound without general separation evidence; full Locus validation is pending.
@@ -30,6 +30,16 @@ signatures and blocked steps. It excludes meta inputs and new permission sorts.
 7. Affine loss versus required completion, and the runtime owner's Drop policy.
 8. Interaction with the existing loan, dismantling, conditional storage and
    shared-invariant gates in [permissioned-pointers](permissioned-pointers.md).
+9. Resource-aware unsafe interoperability: decide the explicit global
+   authenticity/non-duplication obligation for sealed runtime wrappers. Rust
+   memory safety alone does not protect logical authority in a ZST. Options are
+   to extend the unsafe-invariant assumption explicitly, or initially restrict
+   such wrappers to controlled boundaries. Direct `Perm<R>` already retains the
+   existing restrictions on exposed logical type arguments.
+
+The adopted direction is now specified by proposed
+[RFC 0009](../design/rfcs/0009-permissions-and-resources.md). Exact physical
+bridges, multiple loans and dismantling have separate open decision issues.
 
 ## Options
 
@@ -65,3 +75,17 @@ This is a supported candidate, not an owner decision or a kernel proof.
 Claude also correctly identified that existing proof-field invariant rules
 already reject the mutex example's intermediate mutation. External lock
 invariants remain open; the proof-field case needs no new poison policy.
+
+### 2026-11-29, owner adoption and permission-core RFC
+
+After the recommendation to adopt the non-Copy ZST baseline, the disjunctive
+shared validator, and the existing-invariant explanation of mutex recovery,
+the owner replied:
+
+> Yes sounds good - please continue
+
+RFC 0009 records that subset and proposes the core contracts. Physical bridges,
+multiple-loan restoration and owner dismantling remain explicit open decisions;
+the issue is not closed and no active trust entry is changed. The draft also
+identifies global resource authenticity as an unsafe-boundary obligation beyond
+ordinary Rust memory safety.

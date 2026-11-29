@@ -1,0 +1,10 @@
+//~ question: Can validity of the new piece replace preservation against every frame?
+//~ spec: resources.transforms
+//~ rfc: 0009
+
+use locus::permissions::{Perm, Resource, update};
+fn bad<R: Resource>(p: Perm<R>, next: R, valid: @R::valid(next)) -> Perm<R> {
+    update(p,next,_) //~ error: validity alone does not establish a frame-preserving update
+}
+// For example, empty and an exclusive piece are individually valid, but upgrading
+// empty to exclusive conflicts with a frame that already holds exclusive access.

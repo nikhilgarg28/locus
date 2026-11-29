@@ -1,0 +1,9 @@
+//~ question: Can separate validity proofs replace the equation required to split a token?
+//~ spec: resources.transforms
+//~ rfc: 0009
+
+use locus::permissions::{Perm, Resource, split};
+fn bad<R: Resource>(p: Perm<R>, a: R, b: R,
+    va: @R::valid(a), vb: @R::valid(b)) -> (Perm<R>, Perm<R>) {
+    split(p,a,b,_) //~ error: no proof that the requested pieces join to the token's old description
+}

@@ -1,0 +1,14 @@
+//~ question: Can splitting and rejoining preserve the description and instance?
+//~ spec: resources.transforms
+//~ rfc: 0009
+
+use locus::permissions::{Perm, Resource, held, location, split, join};
+fn round_trip<R: Resource>(p: Perm<R>, a: R, b: R,
+    parts: @(held(snap!(p)) === R::join(a,b))) -> (q: Perm<R>) # {
+    piece: @(held(snap!(q)) === held(snap!(p))),
+    instance: @(location(snap!(q)) === location(snap!(p))),
+} {
+    let (left,right) = split(p,a,b,parts);
+    let q = join(left,right,_);
+    q # { piece: _, instance: _ }
+}

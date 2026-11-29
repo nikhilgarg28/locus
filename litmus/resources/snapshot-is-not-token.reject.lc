@@ -1,0 +1,8 @@
+//~ question: Can a permission snapshot be converted back into a live token?
+//~ spec: resources.tokens
+//~ rfc: 0009
+
+use locus::permissions::{Perm, Resource};
+fn fabricate<R: Resource>(description: Snap<Perm<R>>) -> Perm<R> {
+    description //~ error: a permission snapshot is logical data, not a live Perm token
+}

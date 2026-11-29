@@ -1,0 +1,8 @@
+//~ question: Can two owned results be made by moving one permission twice?
+//~ spec: resources.tokens
+//~ rfc: 0009
+
+use locus::permissions::{Perm, Resource};
+fn duplicate<R: Resource>(p: Perm<R>) -> (Perm<R>, Perm<R>) {
+    (p, p) //~ error: use of moved permission `p`; Perm does not implement Copy
+}

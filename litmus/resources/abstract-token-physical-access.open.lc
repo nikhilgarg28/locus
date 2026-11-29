@@ -1,0 +1,12 @@
+//~ question: What exact bridge contract rejects a fresh abstract token for an existing allocation?
+//~ issue: resource-physical-bridges
+//~ rfc: 0009
+
+use locus::permissions::{create, held};
+use candidate_memory::{Ptr, HeapPiece, read};
+fn forged(ptr: Ptr<u32>, description: HeapPiece<u32>, valid: @HeapPiece::valid(description)) {
+    let abstract_token = create(description,valid);
+    // Must not grant access. The bridge needs a physical instance association
+    // and protected authoritative correspondence, not only a valid description.
+    let _ = read(ptr,&abstract_token,_,_);
+}

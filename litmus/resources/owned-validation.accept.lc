@@ -1,0 +1,14 @@
+//~ question: Can owned validation preserve both tokens while certifying their join?
+//~ spec: resources.validation
+//~ rfc: 0009
+
+use locus::permissions::{Perm, Resource, held, location, validate_owned};
+fn inspect<R: Resource>(a: Perm<R>, b: Perm<R>,
+    same: @(location(snap!(a)) === location(snap!(b))))
+    -> (aa: Perm<R>, bb: Perm<R>) # {
+    unchanged: @(snap!(aa) === snap!(a) && snap!(bb) === snap!(b)),
+    compatible: @R::valid(R::join(held(snap!(a)),held(snap!(b)))),
+} {
+    let (aa,bb) = validate_owned(a,b,same);
+    (aa,bb) # { unchanged: _, compatible: _ }
+}
