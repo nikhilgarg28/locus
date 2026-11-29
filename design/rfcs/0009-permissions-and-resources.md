@@ -349,7 +349,7 @@ multi-loan restoration and dismantling remain design candidates with open tests.
 | Rule | Examples |
 |---|---|
 | `resources.tokens` | `litmus/resources/move-token.accept.lc`, `litmus/resources/copy-token.reject.lc`, `litmus/resources/snapshot-is-not-token.reject.lc` |
-| `resources.algebra` | `litmus/resources/valid-part.accept.lc`, `litmus/resources/valid-parts-do-not-compose.reject.lc` |
+| `resources.algebra` | `litmus/resources/concrete-exclusive.accept.lc`, `litmus/resources/valid-part.accept.lc`, `litmus/resources/valid-parts-do-not-compose.reject.lc` |
 | `resources.transforms` | `litmus/resources/split-join.accept.lc`, `litmus/resources/frame-update.accept.lc`, `litmus/resources/create-valid.accept.lc`, `litmus/resources/create-without-validity.reject.lc`, `litmus/resources/join-without-instance.reject.lc`, `litmus/resources/split-without-equation.reject.lc`, `litmus/resources/update-without-frame-proof.reject.lc`, `litmus/resources/create-in-logic.reject.lc`, `litmus/resources/create-is-not-deterministic.reject.lc` |
 | `resources.validation` | `litmus/resources/shared-alias.accept.lc`, `litmus/resources/shared-different.accept.lc`, `litmus/resources/owned-validation.accept.lc`, `litmus/resources/strong-exclusive.accept.lc`, `litmus/resources/shared-is-not-strong.reject.lc`, `litmus/resources/exclusive-alias.reject.lc` |
 
