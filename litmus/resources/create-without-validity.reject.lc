@@ -1,0 +1,8 @@
+//~ question: May creation omit the proof that its resource description is valid?
+//~ spec: resources.transforms
+//~ rfc: 0009
+
+use locus::permissions::{Perm, Resource, create};
+fn bad<R: Resource>(piece: R) -> Perm<R> {
+    create(piece, _) //~ error: cannot establish Resource::valid for an arbitrary description
+}

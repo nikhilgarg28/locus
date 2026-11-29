@@ -1,0 +1,8 @@
+//~ question: May independently supplied permissions be joined without same-instance evidence?
+//~ spec: resources.transforms
+//~ rfc: 0009
+
+use locus::permissions::{Perm, Resource, join};
+fn bad<R: Resource>(a: Perm<R>, b: Perm<R>) -> Perm<R> {
+    join(a,b,_) //~ error: no evidence that the two permissions belong to the same instance
+}

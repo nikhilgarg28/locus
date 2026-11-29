@@ -1,0 +1,10 @@
+//~ question: Can a resource law extract validity of a component from a valid join?
+//~ spec: resources.algebra
+//~ rfc: 0009
+
+use locus::permissions::Resource;
+logic fn part<R: Resource>(a: R, b: R, whole: @R::valid(R::join(a,b)))
+    -> @R::valid(a)
+{
+    R::valid_part(a,b,whole)
+}

@@ -1,0 +1,9 @@
+//~ question: May a pure logical computation allocate a live resource instance?
+//~ spec: resources.transforms
+//~ rfc: 0009
+
+use locus::permissions::{Resource, create};
+logic fn bad<R: Resource>(piece: R, valid: @R::valid(piece)) -> Nat {
+    let p = create(piece,valid); //~ error: a logical function cannot call the runtime operation create
+    0
+}

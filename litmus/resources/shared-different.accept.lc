@@ -1,0 +1,15 @@
+//~ question: Can shared validation prove compatibility when equal descriptions are ruled out?
+//~ spec: resources.validation
+//~ rfc: 0009
+
+use locus::permissions::{Perm, Resource, held, location, validate_shared};
+fn inspect<R: Resource>(a: &Perm<R>, b: &Perm<R>,
+    same: @(location(snap!(a)) === location(snap!(b))),
+    different: @!(held(snap!(a)) === held(snap!(b)))) # {
+    compatible: @R::valid(R::join(held(snap!(a)),held(snap!(b)))),
+} {
+    validate_shared(a,b,same);
+    () # { compatible: _ }
+}
+// Unlike the aliased near-miss, this result needs the primitive's disjunction.
+// The arena proves `different` from the exact/lower constructors of its pieces.
