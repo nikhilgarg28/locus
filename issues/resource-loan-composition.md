@@ -7,6 +7,10 @@
 
 ## Question
 
+**Current owner discussion, after adopting scoped edit!.** An edit! region
+finishes its field loans before restoring the owner. This question is different:
+returning several loans for the caller to use after acquisition has returned.
+
 Can one named acquisition return multiple disjoint loans and one restoration
 relation under the existing invariant rule? How does lowering bind every final
 value to its original loan and handle reborrows ending at different points?
@@ -38,3 +42,10 @@ acquisition versus later-unwind behavior.
 
 Recorded as open, with a proposed relation and acceptance test. The owner has
 adopted the token baseline, not a general simultaneous-loan rule.
+
+### 2026-11-29, next discussion after edit! adoption
+
+The owner adopted edit!, requested publication and asked to open the next issue.
+Promote this existing open question to the current discussion. Start with one
+acquisition returning two disjoint elements and one final-state relation; do
+not assume independent acquisitions or arbitrary outstanding loans are adopted.
