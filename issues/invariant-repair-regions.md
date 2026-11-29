@@ -7,18 +7,38 @@
 
 ## Discussion order and scope
 
-**Next discussion after the current authenticated-content correspondence task.**
-The owner asked to retain the idea and its panic handling for the next issue.
-This schedules a decision, not implementation or adoption. The current named
+**Current owner discussion, following the settled content-fragment architecture.**
+The owner asked to move here after recording that decision. This schedules a
+decision, not implementation or adoption of repair regions. The current named
 acquisition rule and decided litmus outcomes remain unchanged.
 
-The earlier [opening-invariants decision](opening-invariants.md) is closed by
-I01; this issue does not reopen or rewrite its history. It asks about a broader
-mechanism than immediate final-invariant preservation at one call's return.
+The earlier [opening-invariants issue](opening-invariants.md) remains closed by
+I01 and its history is preserved. **Choosing a general repair region would,
+however, revisit the semantic restriction in RFC 0002 decision 67.** It is a
+broader mechanism than immediate preservation at one acquisition call's return.
 Related work includes [terminal destruction](resource-owner-dismantling.md),
 [pledges and unwind contracts](invariant-loan-extensions.md),
 [conditional annotations](conditional-refinement-annotations.md), and
 [authenticated typed contents](resource-stamped-contents.md).
+
+## Historical decision that adoption would revisit
+
+[RFC 0002](../design/rfcs/0002-logical-layer.md) decision 51 introduced an open!
+region with field updates, whole-owner observation restrictions and abort on
+escaping unwind. Decision 67 withdrew it, recording the owner's instruction:
+
+> We will not support temporarily breaking an invariant while retaining the object's certified identity.
+
+Decision 125 later adopted only I01's narrow acquisition. Calling the new state
+an incomplete place rather than an opened invariant clarifies that no certified
+whole value is available, but does not by itself avoid revisiting decision 67:
+multi-operation in-place mutation and its unwind policy are still a new choice.
+
+The motivations to assess are local multi-field updates, less forced grouping
+into State records/helpers, preservation of existing layouts, and conditional
+invariant maintenance. The arena's grouped helper already works in the spike;
+compare against that baseline rather than claiming repair regions are required
+for the chosen content-fragment architecture.
 
 ## Question
 
@@ -134,3 +154,11 @@ The owner then asked:
 
 Recorded as the next discussion after authenticated content correspondence.
 No language rule, trust entry, or decided example changes with this record.
+
+### 2026-11-29, current discussion and explicit decision-67 comparison
+
+The owner settled the reviewed content-fragment architecture and requested the
+next issue. Claude noted that option 2 resembles decision 51's withdrawn open!
+region. The head now explicitly cites decision 67 and distinguishes preserving
+the old issue's history from reconsidering its semantic restriction. The owner
+has not yet chosen a repair-region policy or syntax.

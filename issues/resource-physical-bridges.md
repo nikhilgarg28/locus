@@ -44,6 +44,38 @@ initialization independent of Snapshot and removes per-write version labels from
 the minimal base. Conditional explicit typed observations initially require
 StableSnapshot. Both layers still depend on protected physical authority.
 
+The owner subsequently settled the exclusive authority/fragment architecture
+recorded in that issue. The content capability is an unconditional ordinary
+runtime result; only its typed interpretation and facts are conditional. Shape
+and content instance bindings to the allocation are base facts independent of
+Snap<T>. The record's closure does not close the bridge work below.
+
+## Typed-content follow-up from the settled architecture
+
+- Reconcile the chosen API into RFC/spec/source workloads without promoting the
+  old illustrative struct or bodyless schemas into trusted implementations.
+- Prove the complete algebra's laws on all descriptions, and the permitted joint
+  authority/fragment updates. Forbid forged existing-instance content and
+  duplication of writable fragments; permit abandonment and trivial empty splits.
+- Validate bound-free runtime capability storage and identity access, conditional
+  Resource interpretation and expanded logical positivity through deferred types.
+- Establish physical correspondence, conditional proof-field initialization and
+  preservation for all mutation paths, including calls through the base view,
+  helpers, returned loans and generated constructors. Unsafe code and terminal
+  destruction keep their separately stated boundary obligations.
+- Restore contents at the original loan's completion, including all derived
+  loans, reference replacements and unwind, before the owner is observable.
+  No pending final term becomes ordinary data and no forgettable guard restores
+  logical authority.
+- Check generic push/pop/get_mut and unconditional destruction for closures.
+  Native resource obligations must not rely on conditional content evidence.
+- Supply a total observer/Model policy for hypothetical contents and complete
+  [conditional annotation](conditional-refinement-annotations.md) support where
+  generic algorithms need internal witnesses or traversal invariants.
+
+These are proof, integration and implementation gates, not a request to choose
+the rejected global content accessor again.
+
 ## Acceptance evidence
 
 - Native Box and Vec push/pop with exact snapshots and initialization facts.
@@ -97,3 +129,11 @@ content, without a global lookup or per-write stamps. The replacement spike
 exercises bound-free carriers and earlier frozen function environments. Full
 bridge contracts, conditional correspondence and native proof checking remain
 open. No active trust entry is added.
+
+### 2026-11-29, fragment architecture settled; bridge obligations retained
+
+The owner accepted the reviewed exclusive fragment design and moved the
+discussion to repair regions. The typed-content issue closes for architecture;
+this issue retains its physical correspondence, exact contracts, conditional
+interpretation and validation checklist. No kernel or Locus verification is
+claimed by that decision, and RFC 0009 remains proposed.

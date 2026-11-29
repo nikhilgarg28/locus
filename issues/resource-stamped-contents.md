@@ -1,8 +1,8 @@
 # Explicit typed content after the stamped-lookup counterexample
 
 - **Kind:** design
-- **Status:** open
-- **Blocks:** verified conditional content observations over unbounded native storage
+- **Status:** closed
+- **Closed by:** the owner, recorded in PR #31
 - **Rules:** `contracts.final.pending`, `logic.types.positive`
 
 ## Chosen direction
@@ -15,20 +15,29 @@ The file keeps its permanent name and earlier logs as the history of the rejecte
 stamped proposal. The [typed-content spike](../spikes/typed-content/REPORT.md)
 contains the replacement workload, not a production implementation.
 
-The next owner discussion after this correspondence task is
+The owner settled the fragment architecture below on 2026-11-29. This closes
+the architecture discussion, not the bridge proof or implementation. Exact
+contracts, authenticated lowering and checks remain in
+[physical bridges](resource-physical-bridges.md),
+[the resource core](permission-resource-algebra.md), and
+[conditional annotations](conditional-refinement-annotations.md).
+RFC/spec reconciliation remains required; no active trust entry is added.
+
+The next owner discussion is
 [temporary incompleteness and repair regions](invariant-repair-regions.md).
 That candidate could simplify maintaining owner invariants; it does not supply
 token authentication or physical authority.
 
-## Current fragment proposal, not yet adopted
+## Owner-adopted fragment architecture
 
-Claude's follow-up proposes an unconditional runtime content capability alongside
+Use an unconditional runtime content capability alongside
 shape authority, with knowledge of its typed contents conditional on observation
 evidence. Tokens do not enter meta results, and refinements do not add ordinary
-result components. A bound-free Perm carrier needs its conditional Resource
-interpretation defined; moving bounds alone does not establish that semantics.
+result components. Declare Perm without a Resource bound; its resource operations
+require that evidence. The bound-free carrier's conditional Resource interpretation
+still needs definition/validation; moving bounds alone does not establish it.
 
-For typed contents S, investigate an exclusive whole-allocation algebra:
+For typed contents S, the first version uses an exclusive whole-allocation algebra:
 Empty, Auth(S), Frag(S), Both(S,S), Conflict. Empty is the unit for every element;
 Conflict is absorbing. Auth(a) joined with Frag(b), in either order, is Both(a,b).
 Two Auth pieces, two Frag pieces, or Both joined with a nonempty piece conflict.
@@ -47,12 +56,16 @@ The shape/content instances may differ. Their certified bindings to one
 allocation use identities only and belong in the base contract for every T.
 Reading those identities must not require observing the typed payload.
 
-Conditional proof-field initialization and preservation remain a proposed
-extension: every transition capable of changing dependencies must preserve the
+Allow pure, erased conditional proof-field initializers under the refined
+assumptions, without using conditional facts to justify native obligations.
+Every transition capable of changing dependencies must preserve the
 invariant whenever its condition holds, even through a weaker interface. Private
 fields constrain direct access, but exported mutable references, delegated
-helpers, generated code and Drop must also be covered by the preservation or
-loan protocol. The obligation cannot depend only on a function's module.
+helpers and generated constructors must also be covered by preservation,
+establishment or the loan protocol. Destruction needs its separately validated
+terminal protocol; unsafe access retains the explicit boundary obligations.
+The obligation cannot depend only on a function's module. Source selection,
+lowering and obligation generation for conditional fields remain follow-up work.
 
 Straight-line push/pop/get_mut are acceptance targets, not established successes
 under today's first milestone. A loop preserving validity by calling a certified
@@ -77,7 +90,10 @@ No loan is involved. The annotated [counterexample](../spikes/destructor-cleanup
 is not compiler-checked, but its proposed logical equations are contradictory.
 A universal opaque world argument does not itself remove the feedback.
 
-## Remaining design/implementation obligations
+## Follow-up work, not closed by the architecture decision
+
+The following checklist is retained for traceability; it is tracked by the open
+[physical-bridge issue](resource-physical-bridges.md) and its linked dependencies.
 
 - Normalize conditional storage to explicit typed contents only under appropriate
   observation evidence, without imposing that bound on the runtime container or
@@ -150,3 +166,19 @@ the unit exception, all-description proof obligations, boundary-preservation
 qualification and the distinction between loop validity and traversal contracts.
 This is review input, not owner adoption of those proposed rules. The owner
 separately requested the repair-region idea be queued as the next issue.
+
+### 2026-11-29, owner settles the reviewed fragment architecture
+
+After Claude accepted the algebra's unit/trivial-split corrections, preservation
+through all mutation paths and the loop-validity qualification, the owner said:
+
+> Looks like Claude agrees so let's consider it done and move to the next issue.
+
+Adopted: unconditional runtime capabilities with conditional knowledge; the
+exclusive whole-allocation authority/fragment algebra; identity-only allocation
+bindings; a bound-free Perm declaration; pure conditional proof-field initializers
+and preservation wherever dependencies may change. Loop validity can follow from
+certified operations; generic extend's full traversal contract remains an
+annotation-milestone target. This closes the architecture question, not its
+mechanization, physical bridge, conditional lowering or RFC/spec reconciliation.
+The next discussion is invariant repair regions. No repair-region rule is adopted.

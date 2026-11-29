@@ -8,10 +8,17 @@
 ## Scope
 
 The owner approved the [native-validity rule and first milestone](../design/meta-results-and-refinement.md#conditional-evidence-and-native-validity).
-The first milestone allows anonymous conditional facts in refined meta-result
-proofs, but not named conditional meta bindings or refinement-only internal
-annotations. This issue is the required next design milestone, not a later
-backlog item. It does not reopen native validity or authorize new trust.
+The original first milestone allows anonymous conditional facts in refined
+meta-result proofs, but not named conditional meta bindings or refinement-only
+internal annotations. The owner subsequently added the narrow conditional
+proof-field initialization/preservation direction in the
+[content-fragment decision](resource-stamped-contents.md): pure erased field
+initializers may use refined assumptions, and applicable object invariants are
+preserved through every mutation path, even through a base interface. Exact
+elaboration and checking remain to be implemented. This does not admit general
+conditional local bindings or loop annotations. This issue is the required next
+design milestone, not a later backlog item. It does not reopen native validity
+or authorize new trust.
 
 Support names for conditional proofs and logical witnesses, and internal proof
 annotations including loop invariants, in their applicable verification view.
@@ -44,6 +51,14 @@ contract is insufficient. Proved sequence/run lemmas are ordinary dependencies.
 The example is open and uncompiled; it uses the proposed hashing vocabulary
 without adopting that independent library contract choice.
 
+Also check a generic Buffer<T>::extend whose full contract states that final
+contents equal the initial contents followed by all appended input observations.
+Verify its actual loop, with the conditional relation across iterations, under
+the content-observation bound while keeping its native obligations independent.
+A loop that merely preserves owner validity by repeatedly calling certified
+push does not inherently require a new conditional loop annotation; that weaker
+claim must not be confused with the full traversal contract.
+
 Include positive cases for named conditional proof and witness bindings,
 unconditional helper facts, and all loop edges. Include negative cases where
 a conditional binding or invariant is used to discharge a native obligation,
@@ -61,3 +76,12 @@ Created as the explicitly required follow-up to option 1. The owner approved
 named conditional bindings and view-specific annotations as the next milestone,
 with a linked-list traversal acceptance test. Syntax remains open. This issue
 is scheduled by dependency, not assigned a calendar deadline.
+
+### 2026-11-29, conditional fields and the extend acceptance target
+
+The owner settled the reviewed content-fragment architecture and its narrow
+conditional proof-field initialization/preservation extension. Preserve native
+validity and check all relevant mutation paths, rather than only functions
+declaring a refined result. Generic extend with a full content contract is an
+additional acceptance target here; loop-based methods are not categorically
+deferred when their only obligation is preservation through certified calls.
