@@ -1,0 +1,31 @@
+use super::resource::*;
+
+// Native Mutex can hold a sealed value with a non-Copy permission. That fact
+// alone does not give an invariant-opening protocol or a poison recovery law.
+pub struct AccountPair<R:Resource> {
+    left: u64,
+    right: u64,
+    access: Perm<R>,
+    balance: @(left + right === 100),
+}
+
+// Intentionally blocked target program, not an accepted Locus implementation:
+// let mut guard = mutex.lock()?;
+// guard.left = 20;      // temporarily violates balance
+// may_panic();          // std Mutex poisons and unlocks
+// guard.right = 80;
+//
+// CORRECTION after Claude's review: the direct assignment above is ALREADY
+// REJECTED by contracts.invariants.assignment. For AccountPair with balance as
+// a proof field, ordinary replacement must prove the new invariant; admitted
+// acquisition obeys contracts.invariants.acquisition-unwind. Thus recovery of
+// an observable AccountPair gives a valid AccountPair, under the existing
+// library/unsafe boundary assumptions. No new poison rule is needed for it.
+// The Rust probe stores an ordinary tuple with no Locus balance proof field.
+// It explains the need for those restrictions, not a hole in accepted rules.
+// A lock invariant about an external resource or relation NOT represented by
+// the protected value's proof fields still needs a separate opening protocol.
+//
+// A safe restricted client increments a plain counter while holding its guard.
+// It demonstrates transporting the resource, not verifying an invariant protocol.
+// First-order shared invariants and atomics remain separate design work.

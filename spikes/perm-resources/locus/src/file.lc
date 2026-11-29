@@ -1,0 +1,50 @@
+use super::resource::*;
+use locus::Opaque;
+
+#[derive(Logical)]
+pub enum FileState { Closed, Open }
+pub struct FilePiece; // logical resource with protected external authority
+
+pub struct FileOwner {
+    raw: Opaque<std::fs::File>,
+    access: Perm<FilePiece>,
+}
+// Raw snapshots to Unit. A permission may describe the handle's validity and
+// identity; it does NOT make the file's contents or cursor stable under aliases.
+pub logic fn is_open(f:Snap<FileOwner>) -> Prop;
+pub logic fn handle_id(f:Snap<FileOwner>) -> Nat;
+pub logic fn underlying_file(f:Snap<FileOwner>) -> Nat;
+
+// Declarations specify a candidate bridge; errors are real runtime results.
+pub fn open(path:&std::path::Path) -> (r:Result<FileOwner,std::io::Error>) # {
+    live: @(match snap!(r) { Ok(f)=>is_open(f),Err(_)=>True }),
+};
+
+pub fn duplicate(f:&FileOwner) -> (r:Result<FileOwner,std::io::Error>) # {
+    shared_file: @(match snap!(r) {
+        Ok(g)=>is_open(g) && underlying_file(g) === underlying_file(snap!(f)),
+        Err(_)=>True,
+    }),
+};
+// Must NOT promise independent cursor or identical immutable file contents.
+
+// The executable bridge first syncs; failure returns the owner. Success drops
+// std::File, whose close errors are not exposed. It promises release of this
+// handle, not successful POSIX close/flush under every platform error policy.
+pub fn sync_then_release(f:FileOwner)
+    -> (r:Result<(),(FileOwner,std::io::Error)>) # {
+    retry: @(match snap!(r) { Ok(_)=>True,Err((g,_))=>is_open(g) && handle_id(g) === handle_id(snap!(f)) }),
+};
+
+#[verified]
+pub fn close_or_keep(f:FileOwner) -> (r:Result<(),FileOwner>) # {
+    retry: @(match snap!(r) {Ok(_)=>True,Err(g)=>is_open(g)}),
+} {
+    match sync_then_release(f) {
+        Ok(())=>Ok(()) # {retry:_},
+        Err((still_open,_error))=>Err(still_open) # {retry:_},
+    }
+}
+// OPEN: describe precise IO error/cancellation outcomes and unsafe/native escape.
+// Rejected semantic candidate: generic update(Closed,Open) authorizes read(fd).
+// The finite algebra explicitly exhibits that update WITHOUT opening a file.

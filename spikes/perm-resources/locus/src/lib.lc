@@ -1,0 +1,11 @@
+// Prospective Locus crate. No Locus compiler has checked these programs.
+// No meta inputs and no new resource sort: Perm<R> is an ordinary runtime type.
+// Semicolon-only primitive declarations describe CANDIDATE trusted contracts;
+// they are not approved axioms or an assertion that these declarations compile.
+// Proof holes `_` are obligations, NOT claims that today's proof search solves them.
+pub mod resource;
+pub mod slots;
+pub mod memory;
+pub mod arena;
+pub mod file;
+pub mod protected;

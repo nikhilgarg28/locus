@@ -1,0 +1,9 @@
+warning: unused import: `perm_resources_spike::*`
+ --> <spike>/validation/compile_cases/fractional_description_does_not_create_a_token.rs:2:5
+  |
+2 | use perm_resources_spike::*;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted

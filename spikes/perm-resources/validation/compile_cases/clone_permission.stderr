@@ -1,0 +1,9 @@
+error[E0599]: no method named `clone` found for struct `Perm<R>` in the current scope
+ --> <spike>/validation/compile_cases/clone_permission.rs:4:34
+  |
+4 | let p=fresh_exclusive(); let _=p.clone();
+  |                                  ^^^^^ method not found in `Perm<Exclusive>`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.

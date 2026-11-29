@@ -1,0 +1,57 @@
+use super::resource::*;
+use super::slots::*;
+use locus::collections::Vec;
+
+pub struct Arena<T> {
+    items: Vec<T>,
+    root: Perm<Slots>,
+    shape: @(held(snap!(root)) === exactly(Vec::<T>::elements(snap!(items)).len())),
+}
+// Conditional well-formedness of this proof field without T:Snapshot on the
+// runtime struct is an existing storage/lowering gate, not solved by Perm<R>.
+pub struct Handle {
+    index: usize,
+    lower: Perm<Slots>,
+    bound: @(held(snap!(lower)) === at_least(index+1)),
+}
+// No borrow of Arena is stored in Handle: push/reallocation remain possible.
+
+#[verified]
+pub fn duplicate(h:Handle) -> (a:Handle,b:Handle) # {
+    same_index: @(snap!(a).index === snap!(h).index && snap!(b).index === snap!(h).index),
+} {
+    let Handle{index,lower,bound}=h;
+    let dup=lower_dup(index+1);
+    let (left,right)=split(lower,at_least(index+1),at_least(index+1),_);
+    (Handle{index,lower:left,bound:_},Handle{index,lower:right,bound:_}) # { same_index:_ }
+}
+
+// Public logical identity observers avoid exposing private token fields in the
+// caller's proof argument. A handle already carries identity through lower.
+pub logic fn arena_id<T:Snapshot>(a:Snap<Arena<T>>) -> Loc { location(a.root) }
+pub logic fn handle_arena(h:Snap<Handle>) -> Loc { location(h.lower) }
+pub logic fn handle_index(h:Snap<Handle>) -> Nat { h.index.as_nat() }
+
+// This is the read-only bound-acquisition part of get. It uses the proposed
+// shared primitive and an explicit same-arena proof; no separation witness.
+#[verified]
+pub fn lookup_bound<T:Snapshot>(a:&Arena<T>,h:&Handle,
+    same_arena:@(arena_id(snap!(a)) === handle_arena(snap!(h)))) # {
+    in_range:@(handle_index(snap!(h)) < Vec::<T>::elements(snap!(a.items)).len()),
+} {
+    let shape=a.shape;
+    let bound=h.bound;
+    validate_shared(&a.root,&h.lower,same_arena);
+    let in_range=lower_from_shared(Vec::<T>::elements(snap!(a.items)).len(),handle_index(snap!(h)),_);
+    () # { in_range }
+}
+
+// Remaining library method body obligations, deliberately left OPEN:
+// push: take the old root, push to items, prove grow(n), update/split root,
+//       restore shape. Needs invariant opening / empty-slot or dismantle support.
+//       Export the new handle's arena identity and preserve the arena's identity.
+// get(&self,&Handle,same_arena): use lookup_bound, then certified indexing.
+//       The full Locus typing/proof remains unchecked; shared compatibility
+//       itself no longer needs a general separation mechanism.
+// The executable Rust arena uses invariant generative brands and a private
+// constructor instead. It does NOT prove this value-indexed Locus get body.

@@ -1,0 +1,15 @@
+error[E0382]: borrow of moved value: `f`
+ --> <spike>/validation/compile_cases/file_after_release.rs:4:110
+  |
+4 | let mut f=file::FileOwner::open(std::path::Path::new("unused")).unwrap(); let _=f.sync_then_release(); let _=f.read_byte();
+  |     -----                                                                         -------------------        ^ value borrowed here after move
+  |     |                                                                             |
+  |     |                                                                             `f` moved due to this method call
+  |     move occurs because `f` has type `FileOwner`, which does not implement the `Copy` trait
+  |
+note: `perm_resources_spike::file::FileOwner::sync_then_release` takes ownership of the receiver `self`, which moves `f`
+ --> src/file.rs:46:29
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.

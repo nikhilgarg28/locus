@@ -1,0 +1,67 @@
+{
+  "exhaustive": [
+    {
+      "algebra": "exclusive protocol state",
+      "valid_ledgers": 15,
+      "calls": 86,
+      "aliased_calls": 34,
+      "distinct_calls": 52,
+      "equality_only": 12,
+      "unequal_descriptions": 32
+    },
+    {
+      "algebra": "canonical grow-only arena",
+      "valid_ledgers": 525,
+      "calls": 4180,
+      "aliased_calls": 1460,
+      "distinct_calls": 2720,
+      "equality_only": 370,
+      "unequal_descriptions": 2380
+    },
+    {
+      "algebra": "quarter shares with value agreement",
+      "valid_ledgers": 107,
+      "calls": 746,
+      "aliased_calls": 274,
+      "distinct_calls": 472,
+      "equality_only": 40,
+      "unequal_descriptions": 360
+    },
+    {
+      "algebra": "three disjoint slots",
+      "valid_ledgers": 99,
+      "calls": 692,
+      "aliased_calls": 254,
+      "distinct_calls": 438,
+      "equality_only": 156,
+      "unequal_descriptions": 388
+    },
+    {
+      "algebra": "authority plus agreeing fragments",
+      "valid_ledgers": 387,
+      "calls": 2886,
+      "aliased_calls": 1034,
+      "distinct_calls": 1852,
+      "equality_only": 380,
+      "unequal_descriptions": 1632
+    },
+    {
+      "algebra": "two-key finite ownership map",
+      "valid_ledgers": 83,
+      "calls": 550,
+      "aliased_calls": 206,
+      "distinct_calls": 344,
+      "equality_only": 112,
+      "unequal_descriptions": 288
+    }
+  ],
+  "calls": 9140,
+  "nonempty_fraction_agreement_cases": 16,
+  "focused_checks": [
+    "exclusive alias gives only equality",
+    "arena different descriptions give bound",
+    "distinct equal shares remain possible",
+    "both disjuncts give fractional value agreement",
+    "wrong instance rejected"
+  ]
+}

@@ -1,0 +1,70 @@
+[
+  {
+    "path": "locus/src/arena.lc",
+    "sha256": "832b43a5cb8090fc547b8b657349406339dec58e1d7c7c83c054419a6df66887"
+  },
+  {
+    "path": "locus/src/file.lc",
+    "sha256": "e9421c26f3ec97a7b26d2de7bd9844502137740edf282f52cc96bdcd4406b61b"
+  },
+  {
+    "path": "locus/src/lib.lc",
+    "sha256": "0469f7798772a506408abc0d908693a0159c13c29b2de2a4b287c07215e712a6"
+  },
+  {
+    "path": "locus/src/memory.lc",
+    "sha256": "0bcdb79262393e0a1be5c2e724045487c14102053068cd0be9eb20cb36c856e4"
+  },
+  {
+    "path": "locus/src/protected.lc",
+    "sha256": "998048146cc0b0aa84e6bc789471e35bc3af57eba5297ce907d258b8e478f86f"
+  },
+  {
+    "path": "locus/src/resource.lc",
+    "sha256": "b9e93a48ffdfe19cd36f3c2c3984aae91ff1df33782c3f1444b9c793636e8059"
+  },
+  {
+    "path": "locus/src/slots.lc",
+    "sha256": "969962e92358a9747ecf94a821e7344a4d53c63043cc821d6054eac7c7044735"
+  },
+  {
+    "path": "src/arena.rs",
+    "sha256": "5c07f4fdf6c05f9ad943c30f97c4f4b5359d512a870a9fba3afe35e931ca9b03"
+  },
+  {
+    "path": "src/cell.rs",
+    "sha256": "d724b81068301730e945f87b8116ae4bf631c2bd273829cd5ac05bf77a11848b"
+  },
+  {
+    "path": "src/file.rs",
+    "sha256": "23bf0843a64026cdfa988a65f7c42f39cc8ae176cd46336681767d1be9e91080"
+  },
+  {
+    "path": "src/lib.rs",
+    "sha256": "40818d6f2666f55cfd3875ab464be93268b13c0bb99a07cabc6dee66d8aa3772"
+  },
+  {
+    "path": "src/memory.rs",
+    "sha256": "067226133facaba5d9cb501ed307094a7b796e1bd61308453cb56b498945dd0e"
+  },
+  {
+    "path": "src/protected.rs",
+    "sha256": "d040343088a4066db92e50c255103e8d3c639aa45822bce2368437f4b16c9fdf"
+  },
+  {
+    "path": "src/resource.rs",
+    "sha256": "8ed0a0b182e2ebeb9db463493248180d54c74e5db1ba83cf1d1282394b10507a"
+  },
+  {
+    "path": "validation/algebra.py",
+    "sha256": "32cfff5cfcd283c092ee6c83120edcae9e2c78a103b5124f68c0fa0294013aa3"
+  },
+  {
+    "path": "validation/compile_cases.py",
+    "sha256": "db4011c4f72fd97b83f35106149f6a611de7479cf6b6bed6287a30939d1372bd"
+  },
+  {
+    "path": "validation/shared_validation.py",
+    "sha256": "dfb78e80cf96cfc7b17f87312ac4286bf921b65e70588346a423ed0e02e5b88e"
+  }
+]

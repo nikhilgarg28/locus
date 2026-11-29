@@ -1,0 +1,12 @@
+error[E0502]: cannot borrow `p` as mutable because it is also borrowed as immutable
+ --> <spike>/validation/compile_cases/cell_write_during_read.rs:4:58
+  |
+4 | cell::with_cell(1,|c,mut p| {let r=c.get(&p); *c.get_mut(&mut p)=2; println!("{}",r);});
+  |                                          --              ^^^^^^                   - immutable borrow later used here
+  |                                          |               |
+  |                                          |               mutable borrow occurs here
+  |                                          immutable borrow occurs here
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0502`.

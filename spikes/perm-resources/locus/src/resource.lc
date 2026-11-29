@@ -1,0 +1,86 @@
+// Generic descriptions are ordinary logical data. Live Perm values are not.
+pub trait Resource: Logical {
+    logic fn empty() -> Self;
+    logic fn join(a: Self, b: Self) -> Self;
+    logic fn valid(a: Self) -> Prop;
+    logic fn unit(a: Self) -> @(Self::join(a, Self::empty()) === a);
+    logic fn comm(a: Self, b: Self) -> @(Self::join(a,b) === Self::join(b,a));
+    logic fn assoc(a: Self, b: Self, c: Self)
+        -> @(Self::join(Self::join(a,b),c) === Self::join(a,Self::join(b,c)));
+    logic fn valid_empty() -> @Self::valid(Self::empty());
+    logic fn valid_part(a: Self, b: Self, p: @Self::valid(Self::join(a,b)))
+        -> @Self::valid(a);
+}
+
+// Private, generative identity. Representation/creation is a primitive gate.
+// A Nat from mint() does not supply the required freshness guarantee.
+#[derive(Logical)]
+pub struct Loc { serial: Nat } // private representation; not a runtime handle
+
+pub struct Perm<R: Resource> {
+    instance: Loc, // logical field, erased; R is fixed by Perm's type
+    piece: R,        // logical field, erased
+}
+// No Copy, Clone, Default, public constructor, or destructor. Runtime size is zero.
+// Compiler-generated snapshots remain closed. These are free observers, not
+// user implementations or inherent methods on generated snapshot types.
+pub logic fn location<R: Resource>(p: Snap<Perm<R>>) -> Loc { p.instance }
+pub logic fn held<R: Resource>(p: Snap<Perm<R>>) -> R { p.piece }
+
+pub logic fn permits_update<R: Resource>(old: R, new: R) -> Prop {
+    forall |frame: R| R::valid(R::join(old,frame)) ==> R::valid(R::join(new,frame))
+}
+
+// CANDIDATE foundational interface; these operations need one resource
+// soundness theorem. They are not definable merely by constructing private Perm.
+pub fn create<R: Resource>(piece: R, valid: @R::valid(piece)) -> (p: Perm<R>) # {
+    description: @(held(snap!(p)) === piece),
+};
+// ADDITIONAL semantic requirement: location(p) is fresh globally. The signature
+// above alone does not express that requirement. This is an open trust gate.
+
+pub fn split<R: Resource>(p: Perm<R>, a: R, b: R,
+    parts: @(held(snap!(p)) === R::join(a,b))) -> (left: Perm<R>, right: Perm<R>) # {
+    same_instance: @(location(snap!(left)) === location(snap!(p))
+                 && location(snap!(right)) === location(snap!(p))),
+    pieces: @(held(snap!(left)) === a && held(snap!(right)) === b),
+};
+
+pub fn join<R: Resource>(a: Perm<R>, b: Perm<R>,
+    instance: @(location(snap!(a)) === location(snap!(b)))) -> (p: Perm<R>) # {
+    description: @(location(snap!(p)) === location(snap!(a))
+        && held(snap!(p)) === R::join(held(snap!(a)),held(snap!(b)))),
+};
+
+pub fn update<R: Resource>(p: Perm<R>, next: R,
+    allowed: @permits_update(held(snap!(p)),next)) -> (q: Perm<R>) # {
+    description: @(location(snap!(q)) === location(snap!(p)) && held(snap!(q)) === next),
+};
+
+// Owned validation avoids the alias hole and returns the exact holdings.
+pub fn validate_owned<R: Resource>(a: Perm<R>, b: Perm<R>,
+    instance: @(location(snap!(a)) === location(snap!(b))))
+    -> (aa: Perm<R>, bb: Perm<R>) # {
+    restored: @(snap!(aa) === snap!(a) && snap!(bb) === snap!(b)),
+    compatible: @R::valid(R::join(held(snap!(a)),held(snap!(b)))),
+};
+
+// A strong borrowed version can require two &mut tokens, even though it changes
+// no state. Rust then rejects aliasing. Keep it for unconditional composition.
+pub fn validate_exclusive<R: Resource>(a: &mut Perm<R>, b: &mut Perm<R>,
+    instance: @(location(snap!(a)) === location(snap!(b)))) # {
+    compatible: @R::valid(R::join(held(snap!(a)),held(snap!(b)))),
+    unchanged: @(snap!(final!(a)) === snap!(a) && snap!(final!(b)) === snap!(b)),
+};
+
+// Claude's proposed weaker read-only interface (not an adopted primitive).
+// Both operands must reference actual live tokens with stable entry descriptions.
+// Distinct holdings give validity; two aliases give identical descriptions.
+pub fn validate_shared<R: Resource>(a: &Perm<R>, b: &Perm<R>,
+    instance: @(location(snap!(a)) === location(snap!(b)))) # {
+    compatible_or_same: @(R::valid(R::join(held(snap!(a)),held(snap!(b))))
+                        || held(snap!(a)) === held(snap!(b))),
+};
+// No identity test runs. This supplies a disjunction, not which case occurred.
+// Equal descriptions do not establish aliasing: distinct halves may be equal.
+// The UNCONDITIONAL shared conclusion remains refuted by validate_shared(&p,&p).

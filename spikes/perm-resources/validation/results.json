@@ -1,0 +1,62 @@
+{
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "checks": [
+    {
+      "name": "format",
+      "command": [
+        "cargo",
+        "fmt",
+        "--manifest-path",
+        "<spike>/Cargo.toml",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "rust-debug",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "<spike>/Cargo.toml"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "rust-release",
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--manifest-path",
+        "<spike>/Cargo.toml"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "algebra",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "<spike>/validation/algebra.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "shared-validation",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "<spike>/validation/shared_validation.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "compile",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "<spike>/validation/compile_cases.py"
+      ],
+      "exit_code": 0
+    }
+  ]
+}

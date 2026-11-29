@@ -1,0 +1,30 @@
+error: lifetime may not live long enough
+ --> <spike>/validation/compile_cases/cell_reference_cannot_escape_brand.rs:4:38
+  |
+4 | let _escaped=cell::with_cell(1,|c,p| c.get(&p));
+  |                                 -  - ^^^^^^^^^ returning this value requires that `'1` must outlive `'2`
+  |                                 |  |
+  |                                 |  return type of closure is &'2 i32
+  |                                 has type `PCell<'1, i32>`
+
+error[E0515]: cannot return value referencing function parameter `c`
+ --> <spike>/validation/compile_cases/cell_reference_cannot_escape_brand.rs:4:38
+  |
+4 | let _escaped=cell::with_cell(1,|c,p| c.get(&p));
+  |                                      -^^^^^^^^
+  |                                      |
+  |                                      returns a value referencing data owned by the current function
+  |                                      `c` is borrowed here
+
+error[E0515]: cannot return value referencing function parameter `p`
+ --> <spike>/validation/compile_cases/cell_reference_cannot_escape_brand.rs:4:38
+  |
+4 | let _escaped=cell::with_cell(1,|c,p| c.get(&p));
+  |                                      ^^^^^^--^
+  |                                      |     |
+  |                                      |     `p` is borrowed here
+  |                                      returns a value referencing data owned by the current function
+
+error: aborting due to 3 previous errors
+
+For more information about this error, try `rustc --explain E0515`.

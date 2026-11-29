@@ -1,0 +1,12 @@
+error[E0499]: cannot borrow `p` as mutable more than once at a time
+ --> <spike>/validation/compile_cases/exclusive_validation_rejects_aliases.rs:4:52
+  |
+4 | let mut p=fresh_exclusive(); exclusive_pair(&mut p,&mut p);
+  |                              -------------- ------ ^^^^^^ second mutable borrow occurs here
+  |                              |              |
+  |                              |              first mutable borrow occurs here
+  |                              first borrow later used by call
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0499`.
