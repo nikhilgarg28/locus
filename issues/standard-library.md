@@ -554,3 +554,13 @@ exact movement, unchanged native bounds, model consequences, and complete
 helper interfaces without runtime unfolding. Exact signatures, framing and
 proof validation remain open. I18c stays with [proof debugging](proof-debugging.md)
 as a separate diagnostic proposal. No new mechanism or active trust is adopted.
+
+### 2026-11-29, proof diagnostics broadened beyond I18c
+
+The owner asked to explore diagnostics generally and emphasized their quality.
+[Proof debugging](proof-debugging.md#broader-proof-diagnostics-exploration) now
+tracks the broader proposal: evidence provenance and versions, typed/source
+goals, checking contexts, distinct failure classes and editor/CLI inspection.
+I18c is one acceptance case within that work. Source syntax, evaluation and
+counterexample interfaces remain proposals, with no automatic proof or new
+trusted capability introduced.
