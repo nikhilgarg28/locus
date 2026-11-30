@@ -523,3 +523,14 @@ protocol. No additional general Rust spike is scheduled at this point.
 [I17 shared ownership](shared-ownership-rc-arc.md) is next: distinguish handle
 clone from payload clone, shared observations, uniqueness recovery, Weak,
 destruction/reclamation, and standard contracts versus a native Rc/Arc proof.
+
+### 2026-11-29, I17 equality bundle registration experiment
+
+The review of Rc/Arc's native-Eq shortcut exposed fundamental-wrapper and
+generic-family obligations. The owner requested a focused spike, now recorded
+in [equality bundles](../spikes/equality-bundles/REPORT.md). Real Rust dispatch
+tests and a finite registration model support the reviewed direction and reject
+naive public marker encodings. [The checker gate](equality-bundle-registration.md)
+remains open for actual metadata, generic blanket coverage and logical proofs.
+I17's operation/observation reconciliation remains open; no later ledger item is
+settled and no spec or trust change is implied by the experiment.

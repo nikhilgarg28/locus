@@ -1,0 +1,56 @@
+// FUTURE LOCUS WORKLOAD. Not compiled, not decided litmus, and not a new
+// certificate-registration syntax. The fixture types are the separate Rust
+// cases in ../rust/. Their candidate certificates are described in REPORT.md.
+// A future harness must supply the real library and checked fixture metadata.
+use locus::{Model, StableSnapshot};
+use locus::cmp::PartialEq;
+use std::{rc::Rc, sync::Arc};
+
+// This is the generic caller whose proof must survive every instantiation.
+// Both the actual std payload-comparison path and its Eq shortcut must satisfy
+// the selected Rc certificate. No new facts arrive during monomorphization.
+pub fn certified_rc_eq<T: PartialEq + StableSnapshot>(a: &Rc<T>, b: &Rc<T>)
+    -> (same: bool) # { agrees: @iff(same, a == b) }
+{
+    let same = a == b;
+    same # { agrees: _ }
+}
+
+pub fn certified_arc_eq<T: PartialEq + StableSnapshot>(a: &Arc<T>, b: &Arc<T>)
+    -> (same: bool) # { agrees: @iff(same, a == b) }
+{
+    let same = a == b;
+    same # { agrees: _ }
+}
+
+// Intended acceptance: partial equality is useful without reflexivity. IEEE
+// NaN remains unequal to itself; this call cannot prove same === true.
+pub fn nan_comparison(a: &Rc<f64>) -> bool {
+    certified_rc_eq(a, a)
+}
+
+// Intended rejection at the bound, NOT rejection of the Rust fixture's Eq impl.
+// Local's own comparison is always false. Native Eq for Box<Local> makes the
+// same-allocation comparison true, so Local's blanket bundle is withheld.
+pub fn wrapper_counterexample(a: &Rc<Box<fixtures::Local>>) -> bool {
+    certified_rc_eq(a, a)
+}
+
+// Intended rejection: an imported generic certificate cannot be instantiated
+// at the excluded member of a family after its prerequisites were accepted.
+pub fn family_counterexample(a: &Rc<Box<fixtures::Family<u8>>>) -> bool {
+    certified_rc_eq(a, a)
+}
+
+// Intended acceptance ONLY with a separately registered concrete certificate.
+// It cannot be obtained by publishing Family<T> and subtracting u8 afterwards.
+pub fn concrete_family_member(a: &Rc<Box<fixtures::Family<u16>>>) -> bool {
+    certified_rc_eq(a, a)
+}
+
+// Independent, truthful call facts are not rejected merely because a type's
+// bundle is unavailable. This free function is the proof-bearing body that a
+// method reading could certify; the attachment spelling is still an open gate.
+pub fn always_false() -> (r: bool) # { value: @(r === false) } {
+    false # { value: _ }
+}

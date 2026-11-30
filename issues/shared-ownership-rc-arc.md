@@ -41,6 +41,30 @@ with its actual conditions on strong and weak ownership and threading.
 3. Limit the first version to immutable payload observations and handle clone;
    postpone uniqueness recovery and Weak. Smaller surface, weaker interop.
 
+## Reviewed comparison policy and validation
+
+The discussion converged on retaining truthful independent method readings,
+while strengthening the certified PartialEq<Self> bundle used by generic
+library contracts. Its registration covers native Eq for the type and relevant
+fundamental wrappers under the candidate's prerequisites. Native Eq can change
+Rc/Arc dispatch without establishing logical reflexivity. Blanket lifting cannot
+be made safe by withdrawing an instance only after generic checking.
+
+The [focused equality spike](../spikes/equality-bundles/REPORT.md) reproduces the
+dispatch and orphan/coherence cases and tests a finite registration model.
+[Equality registration](equality-bundle-registration.md) keeps actual metadata,
+proof encoding and import/checker adequacy open. These are not demonstrated by
+passing Rust probes. The policy's family-wide cost, including Local<T> with
+Eq for Box<Local<u8>>, is recorded there.
+
+The operation discussion also distinguishes identity from content bounds,
+readable-at-the-same-time agreement under StableSnapshot, make_mut's reuse,
+move-with-Weak and clone paths, useful failure facts, Weak's empty state and
+untracked uniqueness. For Arc, contracts describe the path taken, not one
+predicted from an earlier reference-count query. Reconciliation of these exact
+contracts and the proposed allocation-identity observation remains separate
+from this narrow equality experiment.
+
 ## Questions and acceptance cases
 
 - What does handle clone preserve: payload observation, allocation identity,
@@ -67,3 +91,14 @@ with its actual conditions on strong and weak ownership and threading.
 The owner accepted the reviewed I16 direction and asked whether to spike again
 or move on. Record its remaining contract/adequacy work there and introduce I17
 as the next discussion. No option or new Rc/Arc trust entry is adopted yet.
+
+### 2026-11-29, equality bundle review and registration spike
+
+The owner requested a spike after the review found that native Eq on fundamental
+wrappers can change Rc/Arc equality. Record the corrected family-wide candidate
+and [its evidence](../spikes/equality-bundles/REPORT.md), including the extra
+Local<T>/Box<Local<u8>> test. Ordinary Rust acceptance is independent of bundle
+registration. Method readings remain usable when a bundle is withheld. The
+full checker, standard blanket implementation coverage and metadata mechanism
+remain [open](equality-bundle-registration.md). I17 is not closed by these tests,
+and no active library trust or decided snapshot expectation changes.

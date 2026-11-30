@@ -1,0 +1,288 @@
+[
+  {
+    "label": "toolchain",
+    "argv": [
+      "rustc",
+      "-vV"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "compile-runtime-debug",
+    "argv": [
+      "rustc",
+      "--edition=2021",
+      "--test",
+      "rust/runtime.rs",
+      "-o",
+      "<build>/runtime-debug"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "runtime-debug",
+    "argv": [
+      "<build>/runtime-debug",
+      "--nocapture"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "compile-runtime-release",
+    "argv": [
+      "rustc",
+      "--edition=2021",
+      "--test",
+      "rust/runtime.rs",
+      "-O",
+      "-o",
+      "<build>/runtime-release"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "runtime-release",
+    "argv": [
+      "<build>/runtime-release",
+      "--nocapture"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "compile-naive_upstream",
+    "argv": [
+      "rustc",
+      "--edition=2021",
+      "--crate-type=rlib",
+      "--crate-name",
+      "naive_upstream",
+      "rust/naive_upstream.rs",
+      "-o",
+      "<build>/libnaive_upstream.rlib"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "compile-witness_api",
+    "argv": [
+      "rustc",
+      "--edition=2021",
+      "--crate-type=rlib",
+      "--crate-name",
+      "witness_api",
+      "rust/witness_api.rs",
+      "-o",
+      "<build>/libwitness_api.rlib"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "compile-imported_blanket_counterexample",
+    "argv": [
+      "rustc",
+      "--edition=2021",
+      "rust/cases/imported_blanket_counterexample.rs",
+      "--extern",
+      "naive_upstream=<build>/libnaive_upstream.rlib",
+      "--extern",
+      "witness_api=<build>/libwitness_api.rlib",
+      "-o",
+      "<build>/imported_blanket_counterexample"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "imported_blanket_counterexample",
+    "argv": [
+      "<build>/imported_blanket_counterexample"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "compile-conditional_witness",
+    "argv": [
+      "rustc",
+      "--edition=2021",
+      "rust/cases/conditional_witness.rs",
+      "--extern",
+      "naive_upstream=<build>/libnaive_upstream.rlib",
+      "--extern",
+      "witness_api=<build>/libwitness_api.rlib",
+      "-o",
+      "<build>/conditional_witness"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "conditional_witness",
+    "argv": [
+      "<build>/conditional_witness"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "compile-hidden_parameter_assumption",
+    "argv": [
+      "rustc",
+      "--edition=2021",
+      "rust/cases/hidden_parameter_assumption.rs",
+      "--extern",
+      "naive_upstream=<build>/libnaive_upstream.rlib",
+      "--extern",
+      "witness_api=<build>/libwitness_api.rlib",
+      "-o",
+      "<build>/hidden_parameter_assumption"
+    ],
+    "exit": 1,
+    "expected": 1,
+    "diagnostic": "E0277",
+    "passed": true
+  },
+  {
+    "label": "compile-box_bound_is_not_invertible",
+    "argv": [
+      "rustc",
+      "--edition=2021",
+      "rust/cases/box_bound_is_not_invertible.rs",
+      "--extern",
+      "naive_upstream=<build>/libnaive_upstream.rlib",
+      "--extern",
+      "witness_api=<build>/libwitness_api.rlib",
+      "-o",
+      "<build>/box_bound_is_not_invertible"
+    ],
+    "exit": 1,
+    "expected": 1,
+    "diagnostic": "E0277",
+    "passed": true
+  },
+  {
+    "label": "compile-float_witness_unavailable",
+    "argv": [
+      "rustc",
+      "--edition=2021",
+      "rust/cases/float_witness_unavailable.rs",
+      "--extern",
+      "naive_upstream=<build>/libnaive_upstream.rlib",
+      "--extern",
+      "witness_api=<build>/libwitness_api.rlib",
+      "-o",
+      "<build>/float_witness_unavailable"
+    ],
+    "exit": 1,
+    "expected": 1,
+    "diagnostic": "E0277",
+    "passed": true
+  },
+  {
+    "label": "compile-nonfundamental_orphan",
+    "argv": [
+      "rustc",
+      "--edition=2021",
+      "rust/cases/nonfundamental_orphan.rs",
+      "--extern",
+      "naive_upstream=<build>/libnaive_upstream.rlib",
+      "--extern",
+      "witness_api=<build>/libwitness_api.rlib",
+      "-o",
+      "<build>/nonfundamental_orphan"
+    ],
+    "exit": 1,
+    "expected": 1,
+    "diagnostic": "E0117",
+    "passed": true
+  },
+  {
+    "label": "compile-cyclic_evidence",
+    "argv": [
+      "rustc",
+      "--edition=2021",
+      "rust/cases/cyclic_evidence.rs",
+      "--extern",
+      "naive_upstream=<build>/libnaive_upstream.rlib",
+      "--extern",
+      "witness_api=<build>/libwitness_api.rlib",
+      "-o",
+      "<build>/cyclic_evidence"
+    ],
+    "exit": 1,
+    "expected": 1,
+    "diagnostic": "E0275",
+    "passed": true
+  },
+  {
+    "label": "compile-public_witness_is_forgeable",
+    "argv": [
+      "rustc",
+      "--edition=2021",
+      "rust/cases/public_witness_is_forgeable.rs",
+      "--extern",
+      "naive_upstream=<build>/libnaive_upstream.rlib",
+      "--extern",
+      "witness_api=<build>/libwitness_api.rlib",
+      "-o",
+      "<build>/public_witness_is_forgeable"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "public_witness_is_forgeable",
+    "argv": [
+      "<build>/public_witness_is_forgeable"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "registration-model",
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-m",
+      "unittest",
+      "-v",
+      "test_model"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "diagnostic": null,
+    "passed": true
+  }
+]

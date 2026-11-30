@@ -1,0 +1,15 @@
+
+running 11 tests
+test bad_native_eq_changes_rc_and_arc_dispatch ... ok
+test downstream_box_eq_is_legal ... ok
+test downstream_mutable_reference_eq_is_legal ... ok
+test downstream_pin_box_eq_is_legal ... ok
+test downstream_reference_eq_is_legal ... ok
+test float_nan_has_no_reflexivity_shortcut ... ok
+test downstream_nested_box_eq_is_legal ... ok
+test generic_nominal_wrapper_delegates ... ok
+test native_eq_needs_no_logical_certificate_to_compile ... ok
+test one_instantiation_can_break_a_generic_family ... ok
+test ordinary_derive_is_a_positive_runtime_control ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

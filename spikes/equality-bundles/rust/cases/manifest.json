@@ -1,0 +1,10 @@
+{
+  "imported_blanket_counterexample": null,
+  "conditional_witness": null,
+  "hidden_parameter_assumption": "E0277",
+  "box_bound_is_not_invertible": "E0277",
+  "float_witness_unavailable": "E0277",
+  "nonfundamental_orphan": "E0117",
+  "cyclic_evidence": "E0275",
+  "public_witness_is_forgeable": null
+}

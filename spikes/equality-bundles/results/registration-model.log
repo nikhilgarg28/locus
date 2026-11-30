@@ -1,0 +1,21 @@
+test_all_finite_relations_against_independent_shortcut_oracle (test_model.RegistrationTests.test_all_finite_relations_against_independent_shortcut_oracle) ... ok
+test_bad_vs_float (test_model.RegistrationTests.test_bad_vs_float) ... ok
+test_certificate_cannot_add_its_own_assumptions (test_model.RegistrationTests.test_certificate_cannot_add_its_own_assumptions) ... ok
+test_derive_is_not_its_own_certificate (test_model.RegistrationTests.test_derive_is_not_its_own_certificate) ... ok
+test_exact_certificate_identity_and_relation (test_model.RegistrationTests.test_exact_certificate_identity_and_relation) ... ok
+test_foreign_certificates_have_no_bypass (test_model.RegistrationTests.test_foreign_certificates_have_no_bypass) ... ok
+test_fundamental_paths_are_all_obligations (test_model.RegistrationTests.test_fundamental_paths_are_all_obligations) ... ok
+test_generic_wrapper_requires_recorded_prerequisites (test_model.RegistrationTests.test_generic_wrapper_requires_recorded_prerequisites) ... ok
+test_import_invalidated_by_downstream_eq (test_model.RegistrationTests.test_import_invalidated_by_downstream_eq) ... ok
+test_import_invalidated_by_toolchain_or_prerequisite_change (test_model.RegistrationTests.test_import_invalidated_by_toolchain_or_prerequisite_change) ... ok
+test_missing_metadata_fails_closed (test_model.RegistrationTests.test_missing_metadata_fails_closed) ... ok
+test_native_only_is_not_a_rejected_rust_program (test_model.RegistrationTests.test_native_only_is_not_a_rejected_rust_program) ... ok
+test_no_self_justifying_dependency_cycle (test_model.RegistrationTests.test_no_self_justifying_dependency_cycle) ... ok
+test_nonfundamental_constructor_stops_root_search (test_model.RegistrationTests.test_nonfundamental_constructor_stops_root_search) ... ok
+test_specialized_eq_withholds_family_not_specific_other_instance (test_model.RegistrationTests.test_specialized_eq_withholds_family_not_specific_other_instance) ... ok
+test_symbolic_overlap_against_ground_enumeration (test_model.RegistrationTests.test_symbolic_overlap_against_ground_enumeration) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.002s
+
+OK
