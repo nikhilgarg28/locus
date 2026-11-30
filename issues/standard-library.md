@@ -564,3 +564,14 @@ goals, checking contexts, distinct failure classes and editor/CLI inspection.
 I18c is one acceptance case within that work. Source syntax, evaluation and
 counterexample interfaces remain proposals, with no automatic proof or new
 trusted capability introduced.
+
+### 2026-11-29, I18c first-version diagnostics settled; I19 next
+
+The owner accepted the first diagnostic milestone: proof-state/provenance,
+captured versions and contexts, failure classification, shared editor/CLI
+inspection and successful-proof dependencies. [Proof debugging](proof-debugging.md)
+keeps concrete interfaces and implementation open; advanced assistance remains
+later work. I18's contract/proof work stays tracked separately. No further
+diagnostic policy spike is needed. The next numbered discussion is I19's
+capacity/resource and failure contracts, preserving the destruction/dismantling
+decisions already made during permission-core work.

@@ -72,7 +72,8 @@ I18c is tracked in [proof debugging](proof-debugging.md#helper-contract-diagnost
 Keep that tooling question distinct from supplying the missing library facts.
 Exact signatures, checked library bodies or justified native adapters, and
 mechanical client proofs remain open here. The previous Rust mirrors do not
-establish Locus contract acceptance. The diagnostic surface is still a proposal.
+establish Locus contract acceptance. I18c's first-version reporting scope is
+settled; its concrete interfaces and implementation remain open.
 
 ## Log
 
@@ -89,3 +90,10 @@ Record the direction while retaining exact contracts and proof validation.
 Track helper-contract diagnostics separately without treating this agreement
 as adoption of a diagnostic syntax or implementation. No normative rule,
 decided example or active trust entry changes.
+
+### 2026-11-29, I18c first-version direction settled
+
+The owner accepted the broader diagnostic direction. Keep its implementation
+in proof-debugging and retain the movement/helper contract obligations here.
+The design discussion can move on without treating Rust tests as checked Locus
+proofs or scheduling another policy spike.

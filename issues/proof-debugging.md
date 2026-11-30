@@ -4,7 +4,36 @@
 - **Status:** open
 - **Blocks:** Writing proofs in a loop with the checker, by hand or by an AI: without it, a failed `_` says only that it failed
 
-## Question
+## Adopted first version; implementation remains open
+
+The owner accepted the first-version direction after the broader exploration.
+I18c's policy discussion is settled. This issue remains open for the concrete
+query/report interfaces, implementation and validation; no further policy spike
+is needed before continuing the standard-library discussion.
+
+The first usable implementation must provide:
+
+- source and typed goals, available evidence and its provenance;
+- captured versions, relevant loan identities and selected checking/contract
+  contexts, with explanations of unavailable or historical evidence;
+- accurate failure classification, including separate loop/invariant
+  obligations, unsuccessful search, limits and blocked dependent checks;
+- concise automatic failure reports plus editor, terminal and structured
+  inspection backed by the same proof-state queries;
+- inspection of successful proofs' actual dependencies and trusted assumptions.
+
+Reports preserve privacy, modular checking, scope and erasure. They do not
+invent evidence, switch checking contexts or equate failed search with a false
+goal. Validate these capabilities alongside the first mechanically checked
+programs. Exact CLI/API/schema choices and any optional source convenience are
+implementation/interface work, not reasons to delay the initial reporting core.
+
+Richer lemma suggestions, expression evaluation, counterexample search and
+automatic checked proof repairs remain later capabilities under the boundaries
+below. No debug macro/function spelling, executable logical-data mode or
+unfinished-proof export is adopted by this decision.
+
+## Original question
 
 How a programmer, or an AI writing proofs, finds out what Locus knows at a point in a program and what it is asked to prove there; and whether any of it may be printed when the program runs. The owner raised it:
 
@@ -25,7 +54,7 @@ Writing any proof that `_` does not find at once. Lean's users work in a view th
 2. **A debugging build that evaluates logical code when the program runs,** so that a logical value can be printed beside runtime ones. It needs every logical function to be executable, a second meaning for erasure, and a build whose behavior is not the released one's.
 3. **Nothing in the language, and an editor view alone.** It serves a person at a keyboard, and not an AI working through the command line, a test log, or a review.
 
-## Proposal
+## Earlier interface proposal
 
 Option 1, with the editor view built on the same queries. The names are provisional.
 
@@ -68,8 +97,9 @@ The strongest argument against the proposal is that every form is one more name 
 ## Broader proof-diagnostics exploration
 
 The owner requires strong proof diagnostics generally, beyond I18c's helper
-contracts. The following is a proposed workflow, not an adopted syntax or an
-implemented checker. Inspection should expose the same elaborated proof state
+contracts. The following expands the adopted first-version scope and records
+optional later capabilities; it does not fix syntax or claim an implemented
+checker. Inspection should expose the same elaborated proof state
 through editor, terminal and structured machine-readable interfaces. Failed
 holes receive a useful default report without adding source annotations.
 
@@ -168,8 +198,8 @@ counterexample search and automatic proof repairs are subsequent capabilities.
 ## Helper-contract diagnostics (I18c)
 
 [I18's library-contract work](library-contract-completeness.md) supplies result
-and state relations that helpers currently omit. The diagnostic counterpart is
-still a proposal: show the failed goal, its captured versions, the selected
+and state relations that helpers currently omit. Its first-version diagnostic
+scope is adopted: show the failed goal, its captured versions, the selected
 callee contract/view and the evidence actually available at the caller. Where
 known, show that related evidence concerns an older version, went out of scope,
 or belongs to a stronger unavailable view.
@@ -226,3 +256,14 @@ contexts, failure classification, loop/invariant obligations, shared editor/CLI
 inspection, and carefully classified evaluation/counterexamples. Concrete
 interfaces, source spellings and implementation remain open; these recommendations
 are not new proof rules or evidence that diagnostics have been implemented.
+
+### 2026-11-29, first-version diagnostic direction settled
+
+> Good - is the issue settled or do we need to do more here?
+
+Record the accepted first-version scope: proof-state and origin inspection,
+captured versions and contexts, accurate failure classes, shared editor/CLI
+reporting and successful-proof dependencies. No more policy spike is required.
+Keep concrete interfaces, implementation and validation open, and advanced
+assistance as subsequent work. The broader historical interface alternatives
+are not all adopted and no proof rule or runtime behavior changes.
