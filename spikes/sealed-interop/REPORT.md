@@ -140,8 +140,10 @@ than the illustrated obligation; no exact diagnostic is claimed.
 
 ## Remaining work and recommendation
 
-I20's runtime/export-shape spike is complete. Keep the issue open for actual
-Locus export/import checking and proof recovery, linked to I21. The next useful
+I20's runtime/export-shape spike is complete. In the 30 November follow-up, the
+owner locked its policy and closed the design discussion. Actual Locus
+export/import checking and proof recovery remain open under
+[I21](../../issues/mechanical-locus-validation.md). The next useful
 validation is a real small end-to-end check, not another mirror of the same
 privacy behavior. It must cover:
 

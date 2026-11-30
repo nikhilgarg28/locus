@@ -1,11 +1,19 @@
 # Validate sealed proof-bearing values through ordinary Rust
 
 - **Kind:** design
-- **Status:** open
+- **Status:** closed
+- **Closed by:** the owner, recorded in PR #35
 - **Blocks:** I20 separate-compilation and native-container interop validation
 - **Rules:** `logic.boundary.logical-data`, `logic.boundary.plain-data`, `logic.unsafe.invariant`, `export.invariants-closed`
 
-## Existing policy, next validation discussion
+## Policy settled; mechanical checks carried to I21
+
+The owner accepted the spike and locked I20's existing sealed-value policy.
+No additional export mechanism or repeat Rust-only policy spike is required.
+The remaining acceptance work below is carried to
+[I21 mechanical validation](mechanical-locus-validation.md), not claimed complete
+by closing this discussion. No Locus compiler/exporter or proof kernel checked
+the workload.
 
 Sealed values retain their own certified invariants when ordinary Rust stores,
 moves or returns them through an eligible interface. This is already specified,
@@ -31,7 +39,7 @@ indicated by the Rust experiment; retain the policy and complete the real
 frontend/export/kernel checks under I21. Do not repeat privacy-only probes as
 a substitute for that validation.
 
-## Acceptance work
+## Acceptance work carried to I21
 
 Start with one sealed Small whose private numeric field is below 100, and an
 eligible public accessor carrying that result fact. Test separate crates:
@@ -87,3 +95,16 @@ historical or result relationships. Bad exports and a native derive show where
 Locus checking is needed beyond rustc; unsafe construction exercises the already
 recorded assumption. Keep actual proof recovery and export metadata validation
 open; this is not mechanically checked Locus interop.
+
+### 2026-11-30, owner locks I20 and moves to I21
+
+The owner said:
+
+> Good - let's consider it locked and go to the next issue
+
+Closed the I20 policy discussion after the separate-crate spike. Retain the
+current sealed boundary, conservative export restrictions, callback-contract
+distinction and unsafe-invariant assumption. Moved the actual Locus compiler,
+export/import and proof-recovery obligations to mechanical-locus-validation;
+the acceptance list above remains its concrete workload. Closure is not a claim
+that a Rust mirror verified Locus semantics. No decided litmus or trust changes.

@@ -605,3 +605,14 @@ The counterexamples reinforce existing export and unsafe-invariant requirements;
 no new language mechanism is proposed. Actual Locus proof recovery, export
 generation and boundary metadata remain open under I20/I21. Further runtime-only
 privacy experiments are not a substitute for the end-to-end checker validation.
+
+### 2026-11-30, owner locks I20; I21 next
+
+The owner accepted the sealed-value spike and said to consider I20 locked.
+[I20](sealed-rust-interop-validation.md) is closed at design level, retaining
+its existing boundary and export policy. Its uncompiled Locus workload and
+remaining compiler/export/proof obligations are carried explicitly into
+[I21 mechanical validation](mechanical-locus-validation.md). Next discuss the
+logical backend, runtime translation and lowering fidelity as distinct evidence
+requirements, and a small end-to-end validation milestone. No compiler build or
+new foundational/trust decision has been authorized by this sequencing request.
