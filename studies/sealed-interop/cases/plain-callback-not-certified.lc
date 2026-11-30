@@ -1,0 +1,5 @@
+// Intended proof failure: a native callback signature carries no meta guarantee.
+pub fn bad_result() -> (n: u32) # { bounded: @(n < 100) } {
+    let n = native_bridge::plain_result(|_| 500u32);
+    n # { bounded: _ }
+}

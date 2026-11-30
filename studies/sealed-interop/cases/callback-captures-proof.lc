@@ -1,0 +1,5 @@
+// Intended boundary rejection: capture contains exposed logical evidence.
+pub fn bad_capture(p: @True) {
+    native_bridge::invoke(move || { let saved = p; 7u32 });
+    // Erasing saved at runtime must not erase the boundary check beforehand.
+}

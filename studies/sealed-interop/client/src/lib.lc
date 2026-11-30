@@ -1,0 +1,81 @@
+// Future Locus consumer. Never unfold native_bridge's bodies to fill a proof.
+use sealed_provider::Small;
+use native_bridge as native;
+
+pub fn storage_round_trip(a: Small, b: Small) -> (n: u32) # {
+    bounded: @(n < 100),
+} {
+    let mut xs = std::vec::Vec::new();
+    xs.push(a);
+    xs.push(b);
+    match native::reverse_pop(xs) {
+        Some(x) => {
+            let n # { bounded: p } = x.value();
+            n # { bounded: p }
+        }
+        None => 0 # { bounded: _ },
+    }
+    // The Option discriminant needs a match: native supplies no nonempty fact.
+    // No contract says which original Small was selected.
+}
+
+pub fn after_native_replacement(mut x: Small, next: Small) -> (n: u32) # {
+    bounded: @(n < 100),
+} {
+    let before = model!(x);
+    let old = native::replace(&mut x, next);
+    // before remains historical; neither old nor x is related to it by a
+    // contract on native::replace. Both are nevertheless valid Small values.
+    let n # { bounded: p } = x.value();
+    n # { bounded: p }
+}
+
+pub fn cell_read(x: Small) -> (n: u32) # { bounded: @(n < 100) } {
+    let c = std::cell::Cell::new(x);
+    let y = c.get();
+    let n # { bounded: p } = y.value();
+    n # { bounded: p }
+}
+
+pub fn refcell_read(c: &std::cell::RefCell<Small>) -> (n: u32) # {
+    bounded: @(n < 100),
+} {
+    let guard = c.borrow();
+    // This is executable method lookup/Deref, not capture running user code.
+    let n # { bounded: p } = guard.value();
+    n # { bounded: p }
+    // Only normal return is promised; borrow may panic.
+}
+
+pub fn mutex_read(c: &std::sync::Mutex<Small>) -> (n: u32) # {
+    bounded: @(n < 100),
+} {
+    let guard = match c.lock() {
+        Ok(g) => g,
+        Err(e) => e.into_inner(),
+    };
+    let n # { bounded: p } = guard.value();
+    n # { bounded: p }
+    // Poison recovery gives a valid Small; poisoning is not its justification.
+}
+
+pub fn callback_with_sealed_capture(x: Small) -> (n: u32) # {
+    bounded: @(n < 100),
+} {
+    let y = native::invoke(move || x);
+    let n # { bounded: p } = y.value();
+    n # { bounded: p }
+    // OPEN: callback/capture boundary elaboration; the capture is sealed.
+}
+
+pub fn associated_result<S: native::Source<Item = Small>>(s: S) -> (n: u32) # {
+    bounded: @(n < 100),
+} {
+    match native::associated(s) {
+        Some(x) => {
+            let n # { bounded: p } = x.value();
+            n # { bounded: p }
+        }
+        None => 0 # { bounded: _ },
+    }
+}

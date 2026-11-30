@@ -1,0 +1,5 @@
+// Intended EXPORT rejection: hiding only bounded is insufficient.
+pub struct BrokenExport {
+    pub value: u32,
+    bounded: @(value < 100),
+}

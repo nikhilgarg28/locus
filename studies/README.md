@@ -17,9 +17,12 @@ are independent experiments, not implementations used by these Locus modules.
   conditional content contracts, shared-alias clients and explicit bridge gates.
 - [Locked resource study](locked-resources/README.md): a candidate grow-only
   buffer, external lower-bound fragments, mutex recovery and condition waits.
+- [Sealed Rust interop study](sealed-interop/README.md): a Locus provider,
+  ordinary Rust intermediary, Locus client and negative boundary workloads.
 
-Each directory has a Cargo manifest with a `.lc` library root, following the
-intended crate shape. The compiler and required library support do not exist yet;
+Each workload has Cargo manifests following the intended crate shape. Locus
+roots use `.lc`; the sealed-interop intermediary is ordinary `.rs` source.
+The compiler and required library support do not exist yet;
 ordinary Cargo/rustc cannot compile these sources. Complete the recorded OPEN
 obligations and replace interface-only declarations with checked implementations
 before claiming a runnable verified crate. `check_layout.py` checks only paths

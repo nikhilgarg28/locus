@@ -595,3 +595,13 @@ earlier explicit-derive requirement, not the model-default capture choice.
 Next is [I20 sealed-value interop validation](sealed-rust-interop-validation.md):
 the policy already exists; test its export, privacy, generic-boundary and proof
 recovery behavior without mistaking Rust mirrors for mechanical Locus checks.
+
+### 2026-11-30, I20 separate-crate spike completed
+
+The owner requested the proposed confirmation spike. [I20](sealed-rust-interop-validation.md)
+now links independently compiled Rust providers/clients, 19 runtime tests in two
+build modes, seven expected compiler rejections, and three future Locus crates.
+The counterexamples reinforce existing export and unsafe-invariant requirements;
+no new language mechanism is proposed. Actual Locus proof recovery, export
+generation and boundary metadata remain open under I20/I21. Further runtime-only
+privacy experiments are not a substitute for the end-to-end checker validation.

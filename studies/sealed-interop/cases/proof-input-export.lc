@@ -1,0 +1,5 @@
+// Intended EXPORT rejection: this must be pub(locus), not a native constructor.
+use sealed_provider::Small;
+pub fn unchecked_export(n: u32, p: @(n < 100)) -> Small {
+    Small::from_proven(n, p)
+}

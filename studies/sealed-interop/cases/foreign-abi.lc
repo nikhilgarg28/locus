@@ -1,0 +1,3 @@
+// Intended foreign-boundary rejection even though Small is sealed.
+use sealed_provider::Small;
+pub extern "C" fn foreign_entry(x: Small) -> u32 { x.value() }

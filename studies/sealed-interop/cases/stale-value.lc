@@ -1,0 +1,8 @@
+// Intended proof failure, not a decided/compiled litmus result.
+use sealed_provider::Small;
+pub fn stale(mut x: Small, next: Small) {
+    let before = model!(x);
+    native_bridge::replace(&mut x, next);
+    let same: @(x === before) = _;
+    // The sealed invariant survives; the old observation is not current.
+}

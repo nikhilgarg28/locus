@@ -1,0 +1,14 @@
+error[E0624]: associated function `from_proven` is private
+  --> rust/cases/proof_input_export.rs:2:32
+   |
+ 2 |     let _ = sealed_api::Small::from_proven(500);
+   |                                ^^^^^^^^^^^ private associated function
+   |
+  ::: rust/sealed_api.rs:43:5
+   |
+43 |     pub(crate) fn from_proven(value: u32) -> Self {
+   |     --------------------------------------------- private associated function defined here
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0624`.

@@ -1,0 +1,369 @@
+[
+  {
+    "label": "toolchain",
+    "argv": [
+      "rustc",
+      "-vV"
+    ],
+    "exit": 0,
+    "expected_diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "compile-sealed_api-debug",
+    "argv": [
+      "rustc",
+      "--edition=2024",
+      "-L",
+      "dependency=<build>/debug",
+      "--crate-type=rlib",
+      "--crate-name",
+      "sealed_api",
+      "rust/sealed_api.rs",
+      "-o",
+      "<build>/debug/libsealed_api.rlib"
+    ],
+    "exit": 0,
+    "expected_diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "compile-native_client-debug",
+    "argv": [
+      "rustc",
+      "--edition=2024",
+      "-L",
+      "dependency=<build>/debug",
+      "--crate-type=rlib",
+      "--crate-name",
+      "native_client",
+      "rust/native_client.rs",
+      "--extern",
+      "sealed_api=<build>/debug/libsealed_api.rlib",
+      "-o",
+      "<build>/debug/libnative_client.rlib"
+    ],
+    "exit": 0,
+    "expected_diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "compile-bad_exports-debug",
+    "argv": [
+      "rustc",
+      "--edition=2024",
+      "-L",
+      "dependency=<build>/debug",
+      "--crate-type=rlib",
+      "--crate-name",
+      "bad_exports",
+      "rust/bad_exports.rs",
+      "--extern",
+      "sealed_api=<build>/debug/libsealed_api.rlib",
+      "--extern",
+      "native_client=<build>/debug/libnative_client.rlib",
+      "-o",
+      "<build>/debug/libbad_exports.rlib"
+    ],
+    "exit": 0,
+    "expected_diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "compile-tests-debug",
+    "argv": [
+      "rustc",
+      "--edition=2024",
+      "-L",
+      "dependency=<build>/debug",
+      "--test",
+      "rust/validation.rs",
+      "--extern",
+      "sealed_api=<build>/debug/libsealed_api.rlib",
+      "--extern",
+      "native_client=<build>/debug/libnative_client.rlib",
+      "--extern",
+      "bad_exports=<build>/debug/libbad_exports.rlib",
+      "-o",
+      "<build>/debug/validation"
+    ],
+    "exit": 0,
+    "expected_diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "tests-debug",
+    "argv": [
+      "<build>/debug/validation",
+      "--test-threads=1"
+    ],
+    "exit": 0,
+    "expected_diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "reject-read_private",
+    "argv": [
+      "rustc",
+      "--edition=2024",
+      "-L",
+      "dependency=<build>/debug",
+      "rust/cases/read_private.rs",
+      "--extern",
+      "sealed_api=<build>/debug/libsealed_api.rlib",
+      "--extern",
+      "native_client=<build>/debug/libnative_client.rlib",
+      "--extern",
+      "bad_exports=<build>/debug/libbad_exports.rlib",
+      "-o",
+      "<build>/debug/read_private"
+    ],
+    "exit": 1,
+    "expected_diagnostic": "E0616",
+    "passed": true
+  },
+  {
+    "label": "reject-write_private",
+    "argv": [
+      "rustc",
+      "--edition=2024",
+      "-L",
+      "dependency=<build>/debug",
+      "rust/cases/write_private.rs",
+      "--extern",
+      "sealed_api=<build>/debug/libsealed_api.rlib",
+      "--extern",
+      "native_client=<build>/debug/libnative_client.rlib",
+      "--extern",
+      "bad_exports=<build>/debug/libbad_exports.rlib",
+      "-o",
+      "<build>/debug/write_private"
+    ],
+    "exit": 1,
+    "expected_diagnostic": "E0616",
+    "passed": true
+  },
+  {
+    "label": "reject-construct_private",
+    "argv": [
+      "rustc",
+      "--edition=2024",
+      "-L",
+      "dependency=<build>/debug",
+      "rust/cases/construct_private.rs",
+      "--extern",
+      "sealed_api=<build>/debug/libsealed_api.rlib",
+      "--extern",
+      "native_client=<build>/debug/libnative_client.rlib",
+      "--extern",
+      "bad_exports=<build>/debug/libbad_exports.rlib",
+      "-o",
+      "<build>/debug/construct_private"
+    ],
+    "exit": 1,
+    "expected_diagnostic": "E0451",
+    "passed": true
+  },
+  {
+    "label": "reject-proof_input_export",
+    "argv": [
+      "rustc",
+      "--edition=2024",
+      "-L",
+      "dependency=<build>/debug",
+      "rust/cases/proof_input_export.rs",
+      "--extern",
+      "sealed_api=<build>/debug/libsealed_api.rlib",
+      "--extern",
+      "native_client=<build>/debug/libnative_client.rlib",
+      "--extern",
+      "bad_exports=<build>/debug/libbad_exports.rlib",
+      "-o",
+      "<build>/debug/proof_input_export"
+    ],
+    "exit": 1,
+    "expected_diagnostic": "E0624",
+    "passed": true
+  },
+  {
+    "label": "reject-mutate_parent_relation",
+    "argv": [
+      "rustc",
+      "--edition=2024",
+      "-L",
+      "dependency=<build>/debug",
+      "rust/cases/mutate_parent_relation.rs",
+      "--extern",
+      "sealed_api=<build>/debug/libsealed_api.rlib",
+      "--extern",
+      "native_client=<build>/debug/libnative_client.rlib",
+      "--extern",
+      "bad_exports=<build>/debug/libbad_exports.rlib",
+      "-o",
+      "<build>/debug/mutate_parent_relation"
+    ],
+    "exit": 1,
+    "expected_diagnostic": "E0616",
+    "passed": true
+  },
+  {
+    "label": "reject-field_pattern",
+    "argv": [
+      "rustc",
+      "--edition=2024",
+      "-L",
+      "dependency=<build>/debug",
+      "rust/cases/field_pattern.rs",
+      "--extern",
+      "sealed_api=<build>/debug/libsealed_api.rlib",
+      "--extern",
+      "native_client=<build>/debug/libnative_client.rlib",
+      "--extern",
+      "bad_exports=<build>/debug/libbad_exports.rlib",
+      "-o",
+      "<build>/debug/field_pattern"
+    ],
+    "exit": 1,
+    "expected_diagnostic": "E0451",
+    "passed": true
+  },
+  {
+    "label": "reject-noncopy_cell",
+    "argv": [
+      "rustc",
+      "--edition=2024",
+      "-L",
+      "dependency=<build>/debug",
+      "rust/cases/noncopy_cell.rs",
+      "--extern",
+      "sealed_api=<build>/debug/libsealed_api.rlib",
+      "--extern",
+      "native_client=<build>/debug/libnative_client.rlib",
+      "--extern",
+      "bad_exports=<build>/debug/libbad_exports.rlib",
+      "-o",
+      "<build>/debug/noncopy_cell"
+    ],
+    "exit": 1,
+    "expected_diagnostic": "E0277",
+    "passed": true
+  },
+  {
+    "label": "compile-sealed_api-release",
+    "argv": [
+      "rustc",
+      "--edition=2024",
+      "-O",
+      "-L",
+      "dependency=<build>/release",
+      "--crate-type=rlib",
+      "--crate-name",
+      "sealed_api",
+      "rust/sealed_api.rs",
+      "-o",
+      "<build>/release/libsealed_api.rlib"
+    ],
+    "exit": 0,
+    "expected_diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "compile-native_client-release",
+    "argv": [
+      "rustc",
+      "--edition=2024",
+      "-O",
+      "-L",
+      "dependency=<build>/release",
+      "--crate-type=rlib",
+      "--crate-name",
+      "native_client",
+      "rust/native_client.rs",
+      "--extern",
+      "sealed_api=<build>/release/libsealed_api.rlib",
+      "-o",
+      "<build>/release/libnative_client.rlib"
+    ],
+    "exit": 0,
+    "expected_diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "compile-bad_exports-release",
+    "argv": [
+      "rustc",
+      "--edition=2024",
+      "-O",
+      "-L",
+      "dependency=<build>/release",
+      "--crate-type=rlib",
+      "--crate-name",
+      "bad_exports",
+      "rust/bad_exports.rs",
+      "--extern",
+      "sealed_api=<build>/release/libsealed_api.rlib",
+      "--extern",
+      "native_client=<build>/release/libnative_client.rlib",
+      "-o",
+      "<build>/release/libbad_exports.rlib"
+    ],
+    "exit": 0,
+    "expected_diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "compile-tests-release",
+    "argv": [
+      "rustc",
+      "--edition=2024",
+      "-O",
+      "-L",
+      "dependency=<build>/release",
+      "--test",
+      "rust/validation.rs",
+      "--extern",
+      "sealed_api=<build>/release/libsealed_api.rlib",
+      "--extern",
+      "native_client=<build>/release/libnative_client.rlib",
+      "--extern",
+      "bad_exports=<build>/release/libbad_exports.rlib",
+      "-o",
+      "<build>/release/validation"
+    ],
+    "exit": 0,
+    "expected_diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "tests-release",
+    "argv": [
+      "<build>/release/validation",
+      "--test-threads=1"
+    ],
+    "exit": 0,
+    "expected_diagnostic": null,
+    "passed": true
+  },
+  {
+    "label": "format",
+    "argv": [
+      "rustfmt",
+      "--edition=2024",
+      "--check",
+      "rust/bad_exports.rs",
+      "rust/cases/construct_private.rs",
+      "rust/cases/field_pattern.rs",
+      "rust/cases/mutate_parent_relation.rs",
+      "rust/cases/noncopy_cell.rs",
+      "rust/cases/proof_input_export.rs",
+      "rust/cases/read_private.rs",
+      "rust/cases/write_private.rs",
+      "rust/native_client.rs",
+      "rust/sealed_api.rs",
+      "rust/validation.rs"
+    ],
+    "exit": 0,
+    "expected_diagnostic": null,
+    "passed": true
+  }
+]

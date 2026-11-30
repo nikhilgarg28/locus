@@ -1,0 +1,9 @@
+{
+  "read_private": "E0616",
+  "write_private": "E0616",
+  "construct_private": "E0451",
+  "proof_input_export": "E0624",
+  "mutate_parent_relation": "E0616",
+  "field_pattern": "E0451",
+  "noncopy_cell": "E0277"
+}

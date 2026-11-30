@@ -15,7 +15,23 @@ still returning a valid sealed value. Follow the conservative export rules in
 the meta-result/refinement design; required proof inputs are not silently erased
 to expose an otherwise invalid native interface.
 
-## Proposed acceptance work
+## Completed Rust spike; Locus validation remains
+
+The owner authorized the separate-crate experiment. The
+[report](../spikes/sealed-interop/REPORT.md) records 19 Rust runtime tests in
+debug and optimized builds and seven compiler rejections. Three independently
+compiled libraries and a downstream test crate exercise exports, storage,
+callbacks, associated types, guards, replacement and a thread handoff. Six
+counterexample tests demonstrate insufficient export shapes and the existing
+unsafe-invariant boundary. No Locus proof or export generation was checked.
+
+The [future three-crate workload](../studies/sealed-interop/README.md) retains
+the intended Locus clients and negative cases. No new semantic mechanism is
+indicated by the Rust experiment; retain the policy and complete the real
+frontend/export/kernel checks under I21. Do not repeat privacy-only probes as
+a substitute for that validation.
+
+## Acceptance work
 
 Start with one sealed Small whose private numeric field is below 100, and an
 eligible public accessor carrying that result fact. Test separate crates:
@@ -45,8 +61,8 @@ and separate compilation. It cannot establish Locus proof erasure, boundary
 analysis or proof recovery. Those require the real lowering/checker and remain
 I21 work. Existing stdlib/interior-state spikes supply examples to consolidate;
 another runtime-only success is not proof that I20 is mechanically complete.
-The workload/scheduling above is a proposal for the next discussion, not a new
-owner-adopted semantic rule or an authorized compiler implementation.
+The owner authorized the Rust spike and matching workloads, not a new compiler
+implementation or change to the existing export rules.
 
 ## Log
 
@@ -57,3 +73,17 @@ generation with explicit derive/impl precedence. Preserved I20's original scope
 from the standard-library ledger: validate already-specified sealed-value Rust
 interop, native iterators/containers, closure boundaries and guard reads. No
 new export permission or active trust entry is proposed.
+
+### 2026-11-30, owner requests the separate-crate spike
+
+The owner said:
+
+> So you want to do a spike here just to confirm? If so, go for it
+
+Completed the independent Rust export mirror, downstream compiler probes and
+future Locus workload. Results support the existing boundary: validity follows
+sealed types, while uncontracted mutation/callback intermediaries do not supply
+historical or result relationships. Bad exports and a native derive show where
+Locus checking is needed beyond rustc; unsafe construction exercises the already
+recorded assumption. Keep actual proof recovery and export metadata validation
+open; this is not mechanically checked Locus interop.

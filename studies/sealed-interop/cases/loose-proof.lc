@@ -1,0 +1,5 @@
+// Intended boundary rejection: exposed logical data by value, not a shared loan.
+pub fn loose(n: u32, p: @(n < 100)) {
+    let pair = (n, p);
+    let _ = native_bridge::identity(pair);
+}
