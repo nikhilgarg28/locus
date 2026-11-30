@@ -5,6 +5,8 @@ develops RFC 0009 section 6. It records the converged sequence from the owner
 discussion and supplied reviews, not completed Locus verification or a new
 active trust entry. The decision and validation record is
 [resource-loan-composition](../issues/resource-loan-composition.md).
+The owner subsequently adopted the iterator framing/cleanup policy below;
+its implementation and exact certificate validation remain open.
 
 ## One acquisition, several child loans
 
@@ -122,9 +124,74 @@ a carrier destructor that mutates the remainder; and enumerate. Include a
 negative attempt to derive a final value before the matching access ends, and
 an attempt to store unresolved final observations as ordinary ghost data.
 
-The exact access-end and certificate rule is
-[iterator-loan-resolution](../issues/iterator-loan-resolution.md). It remains a
-gate, not a consequence of the word liveness or a user-forgeable Resolve law.
+The access-end policy is recorded in the closed
+[iterator-loan-resolution decision](../issues/iterator-loan-resolution.md).
+Exact translation and certificate validation remain in
+[resource-loan-composition](../issues/resource-loan-composition.md), not a
+consequence of the word liveness or a user-forgeable Resolve law.
+
+## Adopted framing and cleanup policy
+
+**Owner decision, 29 November 2026.** Start with concrete slice IterMut and
+supported library adapters. Require no new iterator-specific frame rule:
+retain the content facts justified by applicable operation contracts and
+ordinary framing at established endpoints. A possible mutation without a
+sufficient effect contract loses affected current-content facts; it does not
+automatically lose facts about separated regions. A contract giving only
+nonnegative elements does not give their exact values. Persistent content
+observations still require the chosen StableSnapshot bound.
+
+Rustc supplies ownership, borrow and relevant drop-use facts. Locus translates
+them into logical loan identities and endpoints, including moves, transferred
+remainders, aliases, nested reborrows and cleanup paths. Framing establishes
+that an operation did not change a region; resolution additionally establishes
+that the relevant access has ended. Neither inert cleanup nor a lifetime name
+alone establishes the latter. No pending final value becomes ordinary data.
+
+For cleanup, use rustc's established type property under the declared generic
+bounds: if dropping the value is known to do nothing, it contributes no runtime
+mutation. This is the one-way fact underlying a false needs_drop result, not an
+arbitrary Boolean or user marker. A conservative true/may-drop result is not
+evidence of mutation; use applicable cleanup contracts or forget affected facts.
+Unknown generic parameters do not force may-drop when inertness follows from
+structure: a holder containing only slice IterMut<'a,T> does not drop a T.
+Facts are not added by later monomorphization.
+
+Account for all cleanup that may reach the region, including field destructors
+when the outer type has no custom Drop. Inertness does not preserve ownership
+of a consumed Perm, restore facts previously lost, or terminate yielded/aliased
+access. Forget runs no wrapper or field destructors but has only that framing
+effect on knowledge already available. A yielded reference is independently
+framed only if the operation cannot reach it; a wrapper can own both it and the
+remaining iterator and mutate both during cleanup.
+
+| Case | Content knowledge retained |
+|---|---|
+| Direct slice IterMut drop/forget | Previously known remainder contents survive the inert operation; yielded loans keep their endpoints. |
+| Transparent wrapper cleanup | Preserve facts if every cleanup operation reaching the region is inert or has a sufficient contract. |
+| Specified operation or destructor | Retain its applicable contract and frame consequences, not automatically exact contents. |
+| Unspecified possible mutation | Forget affected current contents; frame other regions only with established separation. |
+| into_slice | Transfer remaining access to the returned slice; do not resolve it prematurely. |
+| Skip<slice::IterMut> | Skipped elements remain unchanged under this concrete iterator's advancement contracts. |
+| Generic adapters | Compose actual underlying operations, overrides and relevant cleanup; mutating-before-yield means skipped elements can change. |
+
+Length, allocation and initializedness facts are retained only within the
+established access boundary of a slice borrowing a live parent. This is not a
+claim that an owning iterator preserves an allocation it destroys. On unwind,
+normal-return certificates are unavailable and cleanup effects still count;
+retain only independently justified base, validity and frame facts. A destroyed
+owner supplies no live allocation. No new exceptional contract is inferred.
+
+The adapter library must cover actual delegation such as next/nth/advancement
+overrides, not an assumed implementation by repeated next. A future general
+carrier protocol can use these same framing principles with its own checked
+contracts; no arbitrary Iterator implementation is certified by this decision.
+
+Additional acceptance targets are a mutating field destructor inside a wrapper
+without custom Drop; one wrapper mutating both remaining and yielded access;
+skip over a mutating iterator; a generic inert IterMut holder; consumed no-drop
+permissions losing authority; and weak contracts preserving only their stated
+relations. These are required tests, not newly run experiments.
 
 ## Adapters and full traversal proofs
 

@@ -345,8 +345,17 @@ abandon remaining access while yielded loans persist; it does not justify a
 blanket resolution rule for arbitrary shared containers. Lifetime parameters
 are access constraints, not runtime cleanup events.
 
-The exact [iterator resolution rule](../../issues/iterator-loan-resolution.md)
-and its proof-only certificates remain open. Each supported adapter needs a
+The owner adopted the [iterator framing/cleanup policy](../../issues/iterator-loan-resolution.md):
+retain what applicable contracts and framing justify, using rustc's borrow and
+drop-use facts. Compiler-established inert cleanup under declared bounds adds
+no runtime mutation, but does not preserve consumed authority or itself end
+other access. Unknown cleanup loses affected content facts; field destructors
+count even without a custom outer Drop. Base facts are scoped to a borrowed
+slice's live parent, and normal-return contracts do not justify unwind facts.
+The [canonical record](../grouped-mutable-loans.md#adopted-framing-and-cleanup-policy)
+states the generic, adapter and separation qualifications. Exact translation
+and proof-only certificates remain in
+[loan-composition work](../../issues/resource-loan-composition.md). Each supported adapter needs a
 traversal contract; enumerate is the initial target, zip of disjoint slices with
 unequal lengths joins full loop verification. Delivered pairs need not equal
 each child's consumption history. Unknown adapters receive no automatic
@@ -518,8 +527,11 @@ constraints that the physical bridge must respect.
   correspondence and expanded positivity; the global lookup candidate is refuted.
 - [Multiple loans](../../issues/resource-loan-composition.md): joint final states
   for fixed groups, recursive split endpoints and invariant preservation.
-- [Iterator resolution](../../issues/iterator-loan-resolution.md): remaining
-  access, yielded descendants, implicit cleanup, traversal and adapter contracts.
+- [Iterator resolution policy](../../issues/iterator-loan-resolution.md) is settled;
+  [loan composition](../../issues/resource-loan-composition.md) retains exact
+  endpoints, yielded descendants, cleanup translation and adapter certificates.
+- [Interior-state capabilities](../../issues/interior-state-capabilities.md):
+  authenticated last-write observations through shared cell handles (I14).
 - [Owner dismantling](../../issues/resource-owner-dismantling.md): consuming owners,
   Drop, pinning and terminal-state invariants.
 - [Permissioned pointers](../../issues/permissioned-pointers.md) retains the wider

@@ -1,8 +1,10 @@
 //~ question: Does iterator resolution account for a carrier destructor that mutates remaining elements?
-//~ issue: iterator-loan-resolution
+//~ issue: resource-loan-composition
 //~ rfc: 0009
 
 // Boundary program, not a claim that Locus has verified a destructor contract.
+// Framing/cleanup policy is settled; exact loan certificates and the source
+// contract for this boundary remain open under resource-loan-composition.
 struct WriteRemaining<'a> {
     rest: std::slice::IterMut<'a, u32>,
 }

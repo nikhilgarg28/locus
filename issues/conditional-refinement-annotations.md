@@ -92,7 +92,8 @@ regions and entry values. State wrapping arithmetic or prove range conditions.
 Include early exit and unequal lengths for zip: each underlying iterator's
 consumed items need not coincide with the pairs delivered by zip. Do not replace
 the real loop with a trusted whole-traversal helper. The
-[remaining-access resolution rule](iterator-loan-resolution.md) is a separate
+[remaining-access resolution policy](iterator-loan-resolution.md) is settled,
+but its [certificate implementation](resource-loan-composition.md) is a separate
 dependency; loop annotations alone cannot manufacture it.
 
 Include positive cases for named conditional proof and witness bindings,

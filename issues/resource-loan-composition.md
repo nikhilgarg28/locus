@@ -7,7 +7,7 @@
 
 ## Question
 
-**Current owner discussion, after adopting scoped edit!.** An edit! region
+**Remaining contract and elaboration work, after adopting scoped edit!.** An edit! region
 finishes its field loans before restoring the owner. This question is different:
 returning several loans for the caller to use after acquisition has returned.
 
@@ -37,10 +37,18 @@ persistent typed-content contracts require their observation bound.
 4. Independent permission splitting and independently recoverable regions.
 
 Exact group elaboration and contracts remain open here. The iterator's access-end
-rule is separately [iterator-loan-resolution](iterator-loan-resolution.md).
+policy is now settled in [iterator-loan-resolution](iterator-loan-resolution.md).
 Resolution must include implicit Drop and unwind uses, not just the last
 explicit use of a source variable. Nothing here introduces runtime cleanup at
 loan end, assumes a destructor runs after forget, or activates a trusted bridge.
+
+This issue also retains the policy's implementation/validation gates: translating
+rustc's facts into logical endpoints through carriers and cleanup; concrete
+IterMut/adapter contract registration; compiler-established inert cleanup under
+generic bounds; and the distinction between no runtime mutation and loss of
+ownership of a consumed permission. Verify the complete acceptance checklist
+in the closed policy record. The carrier-destructor open fixture links here
+until its source contract, certificate generation and expectation are specified.
 
 The alternatives are to keep single-element access for the first implementation,
 or design a more general protocol for multiple independent acquisitions. The
@@ -88,3 +96,11 @@ Record that direction with the access-end qualification: container destructors
 and transferred access prevent treating the last explicit use as resolution.
 Keep exact rules and Locus acceptance open. The lifetime annotation alone does
 not prove when resolution evidence becomes available.
+
+### 2026-11-29, iterator policy closed; exact contracts retained
+
+The owner adopted contract/frame-based preservation and the qualified inert-
+cleanup criterion, requesting publication and the next issue. The policy record
+closes; this existing issue keeps exact loan/certificate elaboration and the
+uncompiled iterator acceptance cases. No general user-defined iterator protocol,
+new trust, or premature final/current equation is introduced.
