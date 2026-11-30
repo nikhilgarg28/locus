@@ -1,0 +1,1 @@
+{"in_place_transition_assertions": 667, "cleanup_traces": 364, "outcomes": {"normal": 6, "unwind": 15, "abort": 82, "diverge": 261}, "scope": "finite model, not mechanized Locus semantics"}

@@ -1,0 +1,107 @@
+drop:0
+drop:1
+
+thread 'main' (4892) panicked at src/bin/panic_probe.rs:19:13:
+bomb:0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'main' (4892) panicked at src/bin/panic_probe.rs:19:13:
+bomb:1
+stack backtrace:
+   0:     0x5604ea624dd1 - std[c60ef17cbf7de79f]::backtrace_rs::backtrace::libunwind::trace
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/../../backtrace/src/backtrace/libunwind.rs:117:9
+   1:     0x5604ea624dd1 - std[c60ef17cbf7de79f]::backtrace_rs::backtrace::trace_unsynchronized::<std[c60ef17cbf7de79f]::sys::backtrace::_print_fmt::{closure#1}>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/../../backtrace/src/backtrace/mod.rs:66:14
+   2:     0x5604ea624dd1 - std[c60ef17cbf7de79f]::sys::backtrace::_print_fmt
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/sys/backtrace.rs:74:9
+   3:     0x5604ea624dd1 - <<std[c60ef17cbf7de79f]::sys::backtrace::BacktraceLock>::print::DisplayBacktrace as core[62e902411887be45]::fmt::Display>::fmt
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/sys/backtrace.rs:44:26
+   4:     0x5604ea6359ba - <core[62e902411887be45]::fmt::rt::Argument>::fmt
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/fmt/rt.rs:152:76
+   5:     0x5604ea6359ba - core[62e902411887be45]::fmt::write
+   6:     0x5604ea6285dc - core[62e902411887be45]::io::write::default_write_fmt::<std[c60ef17cbf7de79f]::sys::stdio::unix::Stderr>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/io/write.rs:402:11
+   7:     0x5604ea6285dc - <std[c60ef17cbf7de79f]::sys::stdio::unix::Stderr as core[62e902411887be45]::io::write::Write>::write_fmt
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/io/write.rs:335:13
+   8:     0x5604ea60eb26 - <std[c60ef17cbf7de79f]::sys::backtrace::BacktraceLock>::print
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/sys/backtrace.rs:47:9
+   9:     0x5604ea60eb26 - std[c60ef17cbf7de79f]::panicking::default_hook::{closure#0}
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/panicking.rs:289:27
+  10:     0x5604ea6214d1 - std[c60ef17cbf7de79f]::panicking::default_hook
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/panicking.rs:316:9
+  11:     0x5604ea62168b - std[c60ef17cbf7de79f]::panicking::panic_with_hook
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/panicking.rs:811:13
+  12:     0x5604ea60ebd2 - std[c60ef17cbf7de79f]::panicking::panic_handler::{closure#0}
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/panicking.rs:685:13
+  13:     0x5604ea607d59 - std[c60ef17cbf7de79f]::sys::backtrace::__rust_end_short_backtrace::<std[c60ef17cbf7de79f]::panicking::panic_handler::{closure#0}, !>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/sys/backtrace.rs:182:18
+  14:     0x5604ea60f39d - __rustc[45371133cddedda4]::rust_begin_unwind
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/panicking.rs:676:5
+  15:     0x5604ea6360ec - core[62e902411887be45]::panicking::panic_fmt
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/panicking.rs:80:14
+  16:     0x5604ea5fd58a - <panic_probe[e11f2dcd85b9bd83]::Bomb as core[62e902411887be45]::ops::drop::Drop>::drop
+                               at /workspace/locus-destructor-spike/spikes/destructor-cleanup/src/bin/panic_probe.rs:19:13
+  17:     0x5604ea5fd21a - core[62e902411887be45]::ptr::drop_glue::<panic_probe[e11f2dcd85b9bd83]::Bomb>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ptr/mod.rs:848:1
+  18:     0x5604ea5fd351 - core[62e902411887be45]::ptr::drop_glue::<[panic_probe[e11f2dcd85b9bd83]::Bomb]>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ptr/mod.rs:848:1
+  19:     0x5604ea5fb591 - core[62e902411887be45]::ptr::drop_in_place::<[panic_probe[e11f2dcd85b9bd83]::Bomb]>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ptr/mod.rs:843:14
+  20:     0x5604ea5fb591 - destructor_cleanup_spike[ec81df6fb2bdcbed]::memory::drop_prefix_at::<panic_probe[e11f2dcd85b9bd83]::Bomb>
+                               at /workspace/locus-destructor-spike/spikes/destructor-cleanup/src/memory.rs:102:9
+  21:     0x5604ea5fb5e6 - destructor_cleanup_spike[ec81df6fb2bdcbed]::memory::destroy_in_place::<panic_probe[e11f2dcd85b9bd83]::Bomb>
+                               at /workspace/locus-destructor-spike/spikes/destructor-cleanup/src/memory.rs:90:9
+  22:     0x5604ea5fd685 - <destructor_cleanup_spike[ec81df6fb2bdcbed]::memory::Buffer<panic_probe[e11f2dcd85b9bd83]::Bomb> as core[62e902411887be45]::ops::drop::Drop>::drop
+                               at /workspace/locus-destructor-spike/spikes/destructor-cleanup/src/memory.rs:222:13
+  23:     0x5604ea5fd1aa - core[62e902411887be45]::ptr::drop_glue::<destructor_cleanup_spike[ec81df6fb2bdcbed]::memory::Buffer<panic_probe[e11f2dcd85b9bd83]::Bomb>>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ptr/mod.rs:848:1
+  24:     0x5604ea5fd936 - core[62e902411887be45]::mem::drop::<destructor_cleanup_spike[ec81df6fb2bdcbed]::memory::Buffer<panic_probe[e11f2dcd85b9bd83]::Bomb>>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/mem/mod.rs:1051:1
+  25:     0x5604ea5fc5f5 - panic_probe[e11f2dcd85b9bd83]::main::{closure#0}
+                               at /workspace/locus-destructor-spike/spikes/destructor-cleanup/src/bin/panic_probe.rs:45:75
+  26:     0x5604ea5fd928 - <core[62e902411887be45]::panic::unwind_safe::AssertUnwindSafe<panic_probe[e11f2dcd85b9bd83]::main::{closure#0}> as core[62e902411887be45]::ops::function::FnOnce<()>>::call_once
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/panic/unwind_safe.rs:275:9
+  27:     0x5604ea5fc2da - std[c60ef17cbf7de79f]::panicking::catch_unwind::do_call::<core[62e902411887be45]::panic::unwind_safe::AssertUnwindSafe<panic_probe[e11f2dcd85b9bd83]::main::{closure#0}>, ()>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/panicking.rs:573:43
+  28:     0x5604ea5fc5ab - __rust_try
+  29:     0x5604ea5fc554 - std[c60ef17cbf7de79f]::panicking::catch_unwind::<(), core[62e902411887be45]::panic::unwind_safe::AssertUnwindSafe<panic_probe[e11f2dcd85b9bd83]::main::{closure#0}>>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/panicking.rs:541:19
+  30:     0x5604ea5fc554 - std[c60ef17cbf7de79f]::panic::catch_unwind::<core[62e902411887be45]::panic::unwind_safe::AssertUnwindSafe<panic_probe[e11f2dcd85b9bd83]::main::{closure#0}>, ()>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/panic.rs:359:14
+  31:     0x5604ea5facb6 - panic_probe[e11f2dcd85b9bd83]::main
+                               at /workspace/locus-destructor-spike/spikes/destructor-cleanup/src/bin/panic_probe.rs:45:18
+  32:     0x5604ea5fd82b - <fn() as core[62e902411887be45]::ops::function::FnOnce<()>>::call_once
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ops/function.rs:250:5
+  33:     0x5604ea5fa95e - std[c60ef17cbf7de79f]::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/sys/backtrace.rs:166:18
+  34:     0x5604ea5fb2a1 - std[c60ef17cbf7de79f]::rt::lang_start::<()>::{closure#0}
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/rt.rs:206:18
+  35:     0x5604ea620a58 - <&dyn core[62e902411887be45]::ops::function::Fn<(), Output = i32> + core[62e902411887be45]::panic::unwind_safe::RefUnwindSafe + core[62e902411887be45]::marker::Sync as core[62e902411887be45]::ops::function::FnOnce<()>>::call_once
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ops/function.rs:287:21
+  36:     0x5604ea620a58 - std[c60ef17cbf7de79f]::panicking::catch_unwind::do_call::<&dyn core[62e902411887be45]::ops::function::Fn<(), Output = i32> + core[62e902411887be45]::panic::unwind_safe::RefUnwindSafe + core[62e902411887be45]::marker::Sync, i32>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/panicking.rs:573:43
+  37:     0x5604ea620a58 - std[c60ef17cbf7de79f]::panicking::catch_unwind::<i32, &dyn core[62e902411887be45]::ops::function::Fn<(), Output = i32> + core[62e902411887be45]::panic::unwind_safe::RefUnwindSafe + core[62e902411887be45]::marker::Sync>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/panicking.rs:541:19
+  38:     0x5604ea620a58 - std[c60ef17cbf7de79f]::panic::catch_unwind::<&dyn core[62e902411887be45]::ops::function::Fn<(), Output = i32> + core[62e902411887be45]::panic::unwind_safe::RefUnwindSafe + core[62e902411887be45]::marker::Sync, i32>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/panic.rs:359:14
+  39:     0x5604ea620a58 - std[c60ef17cbf7de79f]::rt::lang_start_internal::{closure#0}
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/rt.rs:175:24
+  40:     0x5604ea620a58 - std[c60ef17cbf7de79f]::panicking::catch_unwind::do_call::<std[c60ef17cbf7de79f]::rt::lang_start_internal::{closure#0}, isize>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/panicking.rs:573:43
+  41:     0x5604ea620a58 - std[c60ef17cbf7de79f]::panicking::catch_unwind::<isize, std[c60ef17cbf7de79f]::rt::lang_start_internal::{closure#0}>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/panicking.rs:541:19
+  42:     0x5604ea620a58 - std[c60ef17cbf7de79f]::panic::catch_unwind::<std[c60ef17cbf7de79f]::rt::lang_start_internal::{closure#0}, isize>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/panic.rs:359:14
+  43:     0x5604ea620a58 - std[c60ef17cbf7de79f]::rt::lang_start_internal
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/rt.rs:171:5
+  44:     0x5604ea5fb287 - std[c60ef17cbf7de79f]::rt::lang_start::<()>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std/src/rt.rs:205:5
+  45:     0x5604ea5fb19e - main
+  46:     0x7feee0026ca8 - <unknown>
+  47:     0x7feee0026d65 - __libc_start_main
+  48:     0x5604ea5fa711 - _start
+  49:                0x0 - <unknown>
+
+thread 'main' (4892) panicked at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/panicking.rs:233:5:
+panic in a destructor during cleanup
+thread caused non-unwinding panic. aborting.

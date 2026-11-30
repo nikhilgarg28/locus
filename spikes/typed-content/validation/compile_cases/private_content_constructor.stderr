@@ -1,0 +1,13 @@
+error[E0624]: associated function `new` is private
+ --> <spike>/validation/compile_cases/private_content_constructor.rs:2:61
+  |
+2 | use spike::ContentToken;fn bad(){let _=ContentToken::<u32>::new();}
+  |                                                             ^^^ private associated function
+  |
+ --> src/lib.rs:30:4
+  |
+  = note: private associated function defined here
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0624`.

@@ -1,0 +1,16 @@
+error[E0308]: mismatched types
+ --> <spike>/validation/compile_cases/wrong_carrier_value.rs:2:114
+  |
+2 | use spike::{ContentToken,read_stub,write_stub};fn bad(a:&ContentToken<u8>,b:&mut ContentToken<u32>){write_stub(b,read_stub(a));}
+  |                                                                                                     ----------   ^^^^^^^^^^^^ expected `Ghost<Vec<Option<u32>>>`, found `Ghost<Vec<Option<u8>>>`
+  |                                                                                                     |
+  |                                                                                                     arguments to this function are incorrect
+  |
+  = note: expected struct `Ghost<Vec<Option<u32>>>`
+             found struct `Ghost<Vec<Option<u8>>>`
+note: function defined here
+ --> src/lib.rs:63:7
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0308`.

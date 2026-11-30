@@ -1,0 +1,37 @@
+use locus::logic::Seq;
+use locus::permissions::{Loc, Perm, Resource};
+
+#[derive(Logical)]
+pub enum Init { Uninit, Init }
+#[derive(Logical)]
+pub enum Slot<S:Logical> { Uninit, Init(S) }
+// Ordinary typed data. No name/version can be looked up in a global function.
+pub type Contents<S:Logical> = Seq<Slot<S>>;
+
+// INCOMPLETE LAYOUT ONLY: this ordinary struct does NOT authenticate content.
+// Its defining crate can construct arbitrary cells even with private fields.
+// The final API must add the protected bridge/correspondence mechanism before
+// any contract may treat this layout as a certificate of current memory.
+pub struct ContentToken<T> {
+    pub(crate) instance: Loc,
+    pub(crate) cells: Contents<Snap<T>>,
+}
+// CONDITIONAL-STORAGE GATE: cells is well formed when T:Snapshot; the proposed
+// persistent CURRENT-content certificate additionally requires StableSnapshot.
+// Runtime lowering writes a nominal, bound-free DeferredContents<T> marker;
+// logical capture under the bound normalizes it to Contents<Snap<T>>.
+// This is not a user-defined snapshot or a third semantic equality.
+// See cases/forge_current_content.open.lc for the missing construction gate.
+// The token is runtime, non-Copy/non-Clone, and zero-sized after erasure.
+// No Snapshot of the WHOLE token is needed to capture its instance field.
+
+// Candidate designated descriptors, no pointee observation in their capture.
+pub use locus::memory::candidate::{Allocation, Shape};
+pub logic fn initialized(p:Snap<Perm<Shape>>,i:Nat) -> Prop;
+pub logic fn vacant(p:Snap<Perm<Shape>>,i:Nat) -> Prop;
+pub logic fn prefix(p:Snap<Perm<Shape>>,len:Nat) -> Prop;
+pub logic fn whole<T>(a:Snap<Allocation<T>>,p:Snap<Perm<Shape>>) -> Prop;
+pub logic fn initialization(p:Snap<Perm<Shape>>) -> Seq<Init>;
+pub logic fn erases_to<S:Logical>(c:Contents<S>,shape:Seq<Init>) -> Prop;
+// erases_to just maps Uninit->Uninit and Init(value)->Init. It does NOT establish
+// that typed data describes the real bytes or belongs to this allocation.

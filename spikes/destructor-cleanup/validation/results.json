@@ -1,0 +1,78 @@
+{
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "checks": [
+    {
+      "name": "format",
+      "exit_code": 0,
+      "command": [
+        "cargo",
+        "fmt",
+        "--manifest-path",
+        "<spike>/Cargo.toml",
+        "--",
+        "--check"
+      ]
+    },
+    {
+      "name": "rust-debug",
+      "exit_code": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "<spike>/Cargo.toml"
+      ]
+    },
+    {
+      "name": "rust-release",
+      "exit_code": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--manifest-path",
+        "<spike>/Cargo.toml"
+      ]
+    },
+    {
+      "name": "compile",
+      "exit_code": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "<spike>/validation/compile_cases.py"
+      ]
+    },
+    {
+      "name": "subprocess",
+      "exit_code": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "<spike>/validation/subprocess_cases.py"
+      ]
+    },
+    {
+      "name": "resource-model",
+      "exit_code": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "<spike>/validation/resource_model.py"
+      ]
+    },
+    {
+      "name": "content-model",
+      "exit_code": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "<spike>/validation/content_model.py"
+      ]
+    },
+    {
+      "name": "phase-model",
+      "exit_code": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "<spike>/validation/phase_model.py"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+error[E0515]: cannot return value referencing local variable `x`
+ --> <spike>/validation/compile_cases/owned_borrow_cannot_escape.rs:2:56
+  |
+2 | use spike::Owned;fn bad()->Owned<&'static u32>{let x=7;Owned::new(&x).unwrap()}
+  |                                                        ^^^^^^^^^^^--^^^^^^^^^^
+  |                                                        |          |
+  |                                                        |          `x` is borrowed here
+  |                                                        returns a value referencing data owned by the current function
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0515`.

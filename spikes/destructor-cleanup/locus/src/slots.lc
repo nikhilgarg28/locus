@@ -1,0 +1,53 @@
+use super::core::*;
+use locus::logic::Maybe;
+
+#[derive(Logical)]
+pub enum Slots {
+    Piece { exact: Maybe<Nat>, lower: Nat },
+    Conflict,
+}
+pub logic fn exactly(n: Nat) -> Slots { Slots::Piece {exact:Maybe::Some(n),lower:0} }
+pub logic fn at_least(n: Nat) -> Slots { Slots::Piece {exact:Maybe::None,lower:n} }
+pub logic fn max(a: Nat,b: Nat) -> Nat { if a < b {b} else {a} }
+
+impl Resource for Slots {
+    logic fn empty() -> Self { at_least(0) }
+    logic fn join(a: Self,b: Self) -> Self {
+        match (a,b) {
+            (Self::Conflict,_) | (_,Self::Conflict) => Self::Conflict,
+            (Self::Piece{exact:Maybe::Some(_),..},Self::Piece{exact:Maybe::Some(_),..}) => Self::Conflict,
+            (Self::Piece{exact:Maybe::Some(n),lower:x},Self::Piece{exact:Maybe::None,lower:y}) =>
+                Self::Piece{exact:Maybe::Some(n),lower:max(x,y)},
+            (Self::Piece{exact:Maybe::None,lower:x},Self::Piece{exact:e,lower:y}) =>
+                Self::Piece{exact:e,lower:max(x,y)},
+        }
+    }
+    logic fn valid(a: Self) -> Prop {
+        match a {
+            Self::Conflict => False,
+            Self::Piece{exact:Maybe::None,..} => True,
+            Self::Piece{exact:Maybe::Some(n),lower:k} => k <= n,
+        }
+    }
+    // These are ordinary proof obligations over ALL logical Slots values.
+    // The Python finite model validates a bounded analogue, not these theorems.
+    logic fn unit(a:Self) -> @(Self::join(a,Self::empty()) === a) { _ }
+    logic fn comm(a:Self,b:Self) -> @(Self::join(a,b) === Self::join(b,a)) { _ }
+    logic fn assoc(a:Self,b:Self,c:Self)
+        -> @(Self::join(Self::join(a,b),c) === Self::join(a,Self::join(b,c))) { _ }
+    logic fn valid_empty() -> @Self::valid(Self::empty()) { _ }
+    logic fn valid_part(a:Self,b:Self,p:@Self::valid(Self::join(a,b))) -> @Self::valid(a) { _ }
+}
+
+pub logic fn grow(n:Nat) -> @permits_update(exactly(n),Slots::join(exactly(n+1),at_least(n+1))) { _ }
+pub logic fn lower_dup(n:Nat) -> @(Slots::join(at_least(n),at_least(n)) === at_least(n)) { _ }
+pub logic fn lower_in_range(n:Nat,i:Nat,
+    p:@Slots::valid(Slots::join(exactly(n),at_least(i+1)))) -> @(i < n) { _ }
+
+pub logic fn lower_from_shared(n:Nat,i:Nat,
+    p:@(Slots::valid(Slots::join(exactly(n),at_least(i+1)))
+        || exactly(n) === at_least(i+1))) -> @(i < n) {
+    // Proof obligation: Some(n) !== None eliminates the second disjunct;
+    // apply lower_in_range to the first. Not a checked proof-search result.
+    _
+}

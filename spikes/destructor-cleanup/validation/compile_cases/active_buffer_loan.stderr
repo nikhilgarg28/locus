@@ -1,0 +1,12 @@
+error[E0505]: cannot move out of `b` because it is borrowed
+ --> <spike>/validation/compile_cases/active_buffer_loan.rs:2:112
+  |
+2 | use spike::Buffer; fn bad(){let mut b=Buffer::with_capacity(2).unwrap();b.push(7u32).unwrap();let r=&b[0];drop(b);println!("{}",r);}
+  |                                 -----                                                                -         ^                - borrow later used here
+  |                                 |                                                                    |         |
+  |                                 |                                                                    |         move out of `b` occurs here
+  |                                 binding `b` declared here                                            borrow of `b` occurs here
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0505`.

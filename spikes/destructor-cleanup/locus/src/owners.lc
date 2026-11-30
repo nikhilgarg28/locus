@@ -1,0 +1,60 @@
+use super::core::*;
+use super::memory::*;
+use super::content::*;
+use locus::logic::Seq;
+
+pub struct NativeVec<T> {
+    allocation: Allocation<T>,
+    permission: Perm<Heap>,
+    len: usize,
+    owns: @whole(snap!(allocation),snap!(permission)),
+    initialized: @prefix(snap!(permission),len),
+}
+// All proof fields are now base shape/authority facts, not conditional Snap<T>
+// storage. Allocation<T>'s capture observes pointer/metadata, never its pointee.
+// This requires the designated bound-free descriptor capture recipe, not a user
+// implementation of Snapshot. Complete lowering/physical semantics remain gates.
+impl<T> Drop for NativeVec<T> {
+    fn drop(&mut self) {
+        let owns=self.owns;
+        let initialized=self.initialized;
+        let len=self.len;
+        destroy_in_place(&self.allocation,&mut self.permission,len,owns,initialized);
+        // Terminal phase: no whole-owner observation after &mut permission.
+    }
+}
+
+// Candidate observer only: its generic content provider is refuted by the
+// higher-order diagonal. Do not designate this for every StableSnapshot T.
+impl<T:StableSnapshot> NativeVec<T> {
+    pub fn observe(&self) # {
+        items:Seq<Snap<T>>,
+        length:@(items.len() === model!(self.len)),
+    } {
+        let n=self.len;
+        certify_contents(&self.allocation,&self.permission,n,self.owns,self.initialized);
+        // This entire method has the bound. Naming its evidence is not a
+        // refinement-only local annotation in an unbounded native body.
+        let items=logic! { elements::<T>(snap!(self.permission),n,self.initialized,_) };
+        () # { items, length:_ }
+    }
+}
+// No second contents field and no conditional proof field are required for this
+// observer. A public total Model and a same-body generic Vec loop with conditional
+// content invariants are not claimed implemented by this focused example.
+
+pub struct NativeOwned<T> {
+    allocation: SingleAllocation<T>,
+    permission: Perm<Heap>,
+    owns: @whole_one(snap!(allocation),snap!(permission)),
+    initialized: @prefix(snap!(permission),1),
+}
+impl<T> Drop for NativeOwned<T> {
+    fn drop(&mut self) {
+        let owns=self.owns;
+        let initialized=self.initialized;
+        destroy_one_in_place(&self.allocation,&mut self.permission,owns,initialized);
+    }
+}
+// SingleAllocation retains T's ownership/lifetimes but no runtime capacity word.
+// Sized T/default allocator only. DST metadata and custom allocators are separate.

@@ -17,6 +17,11 @@ that history. Implementation remains in
 [invariant-preserving-loans-implementation](invariant-preserving-loans-implementation.md),
 and extensions are [later](invariant-loan-extensions.md).
 
+The later [scoped edit! decision](invariant-repair-regions.md), RFC 0002 decision
+130, intentionally extends that architecture with a composite acquisition and
+explicit body. This issue keeps its I01 decision and historical alternatives;
+the new construct's source/migration work is [edit-elaboration](edit-elaboration.md).
+
 ## Question
 
 RFC 0002 forbids mutably borrowing a field that a proof field reads (`contracts.invariants.no-mutable-borrow`). So this is rejected, though it keeps the invariant:
@@ -169,3 +174,15 @@ The owner asked for the design, spike code and future Locus workload to be commi
 and opened as a PR. RFC 0002 decision 125 records the chosen named acquisition;
 its implementation gates stay open, and pledges, unwind contracts and primitive
 no-unwind guarantees are later. This closes the decision, not the implementation.
+
+### 2026-11-29, separate scoped editing decision
+
+After reviewing edit! and its relationship to decisions 51, 67 and 125, the
+owner said:
+
+> Great - let's consider it adopted, push it in PR in background and open the next issue
+
+RFC 0002 decision 130 and invariant-repair-regions record the explicit
+composite extension and uniform unwind policy. This does not rewrite or reopen
+the historical I01 decision; source elaboration and validation have their own
+open issue.

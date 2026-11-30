@@ -1,0 +1,35 @@
+use super::{storage::*,bridge::*};
+use locus::permissions::{Perm,location};
+pub struct NativeOwner<T> {
+    allocation:Allocation<T>,
+    shape:Perm<Shape>,
+    content:ContentToken<T>,
+    len:usize,
+    owns:@whole(snap!(allocation),snap!(shape)),
+    initialized:@prefix(snap!(shape),len),
+    binding:@(snap!(content.instance) === location(snap!(shape))),
+}
+impl<T> Drop for NativeOwner<T> {
+    fn drop(&mut self) {
+        let owns=self.owns;let live=self.initialized;let len=self.len;
+        destroy_in_place(&self.allocation,&mut self.shape,len,owns,live);
+        // Whole-owner observations are now forbidden by the candidate terminal
+        // rule. The content token is discarded as a field; its frozen logical
+        // values need no runtime destructor. No generic content capture occurs.
+    }
+}
+impl<T:StableSnapshot> NativeOwner<T> {
+    pub fn observe(&self) # {
+        cells:Contents<Snap<T>>,
+        shape:@erases_to(cells,initialization(snap!(self.shape))),
+    } {
+        let saved=snap!(self.content);
+        () # {cells:saved.cells,shape:_}
+        // The hole still owes a derivable conditional correspondence invariant.
+        // Merely adding the field does not establish it. Its storage/source
+        // annotation is the existing conditional-invariant gate, not new trust.
+    }
+}
+// Generic push/loops need conditional internal proof/ghost annotations, outside
+// the first milestone's meta-only allowance. They are deliberately not claimed
+// solved by a Rust carrier or by this single observer.

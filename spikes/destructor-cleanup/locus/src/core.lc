@@ -1,0 +1,35 @@
+pub use locus::permissions::{Perm, Resource, Loc, held, location, permits_update};
+
+// The executed body of each designated primitive is a ZST operation only.
+// No-unwind applies to the primitive body, not argument evaluation or arbitrary
+// user implementations. These declarations are candidate core extensions.
+pub fn update_in_place<R: Resource>(p: &mut Perm<R>, next: R,
+    allowed: @permits_update(held(snap!(p)),next)) # {
+    instance: @(location(snap!(final!(p))) === location(snap!(p))),
+    piece: @(held(snap!(final!(p))) === next),
+};
+pub fn split_off<R: Resource>(p: &mut Perm<R>, keep: R, give: R,
+    parts: @(held(snap!(p)) === R::join(keep,give))) -> (q: Perm<R>) # {
+    instance: @(location(snap!(final!(p))) === location(snap!(p))
+             && location(snap!(q)) === location(snap!(p))),
+    pieces: @(held(snap!(final!(p))) === keep && held(snap!(q)) === give),
+};
+pub fn join_into<R: Resource>(p: &mut Perm<R>, q: Perm<R>,
+    same: @(location(snap!(p)) === location(snap!(q)))) # {
+    instance: @(location(snap!(final!(p))) === location(snap!(p))),
+    piece: @(held(snap!(final!(p))) === R::join(held(snap!(p)),held(snap!(q)))),
+};
+
+logic fn may_abandon<R: Resource>(old: R) -> @permits_update(old,R::empty()) {
+    // For every frame: commute old/frame, use valid_part, then the unit law.
+    // This is a library theorem, not a fourth independent primitive assumption.
+    _
+}
+pub fn abandon_in_place<R: Resource>(p: &mut Perm<R>) # {
+    instance: @(location(snap!(final!(p))) === location(snap!(p))),
+    empty: @(held(snap!(final!(p))) === R::empty()),
+} {
+    let old = logic! { held(snap!(p)) };
+    update_in_place(p,logic! { R::empty() },may_abandon(old));
+    () # { instance: _, empty: _ }
+}

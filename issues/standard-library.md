@@ -446,3 +446,35 @@ to checked Locus code. I09 is next: affine runtime permissions, construction and
 sealing, provenance, initialization, zero-sized types, framing, destruction and
 deallocation, and an explicit trust RFC for the memory core. No other ledger
 item is closed by this capture decision.
+
+### 2026-11-29, I10/I25 context-selection policy settled
+
+The owner asked to close the reviewed annotation-selection decision and move
+on. The [closed policy issue](conditional-refinement-annotation-selection.md)
+records call-result context inheritance, inference from resolved dependencies,
+native default, explicit bounds-based selection and fixed-context mutable
+proof variables. No proof-search fallback or invented context is allowed.
+
+The [implementation workload](conditional-refinement-annotations.md) remains
+open: named evidence, concrete Vec::IntoIter extension, iterative linked-list
+hashing, and generic extend once iterator specifications exist. Exact source
+elaboration retains its own linked gate. I10/I25 as broader implementation
+groups are not declared complete, and no other discussion ID closes here.
+The next design discussion is I09's
+[iterator access-end and resolution rule](iterator-loan-resolution.md),
+distinguishing an iterator's remaining access from outstanding yielded loans.
+
+### 2026-11-29, I09 iterator policy settled; I14 next
+
+The owner adopted the reviewed iterator framing/cleanup policy and requested
+closing it and publication. [Iterator resolution](iterator-loan-resolution.md)
+is closed for policy: preserve facts justified by contracts and framing, use
+rustc's established borrow/drop information, and distinguish inert cleanup from
+resolution and authority consumption. Keep exact translation, library proofs
+and uncompiled workloads in [loan composition](resource-loan-composition.md).
+
+The next owner discussion is
+[I14 interior-state capabilities](interior-state-capabilities.md): last-write
+facts for Cell-style shared handles, beyond the already-supported invariant of
+each returned value. No RefCell, Mutex, Rc/Arc or general iterator protocol is
+declared complete by this decision.

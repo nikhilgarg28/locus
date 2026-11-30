@@ -1,0 +1,12 @@
+// Required rejection, NOT established by the candidate layout. Unlike the pure
+// logic case, this is a runtime fn returning a runtime non-Copy token.
+use crate::storage::*;
+use locus::permissions::Loc;
+fn forge<T:StableSnapshot>(id:Loc,cells:Contents<Snap<T>>) -> ContentToken<T> {
+    ContentToken {instance:id,cells}
+}
+// The struct in storage.lc currently permits this in its defining crate.
+// Even matching a real instance and its initialization pattern doesn't prove
+// agreement with bytes. Before the bridge schemas can become callable, creation
+// and mutation need authenticated transitions or a checked correspondence
+// invariant that this construction cannot satisfy. Privacy alone is insufficient.

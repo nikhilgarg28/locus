@@ -1,0 +1,11 @@
+error[E0515]: cannot return value referencing local variable `x`
+ --> <spike>/validation/compile_cases/borrowed_element_escape.rs:2:123
+  |
+2 | use spike::Buffer; fn bad()->Buffer<&'static u32>{let x=7;let mut b=Buffer::with_capacity(1).unwrap();b.push(&x).unwrap();b}
+  |                                                                                                              --           ^ returns a value referencing data owned by the current function
+  |                                                                                                              |
+  |                                                                                                              `x` is borrowed here
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0515`.

@@ -1,0 +1,74 @@
+// STATUS: the GENERIC global-lookup/recording combination below is REFUTED by
+// content-cases/higher_order_diagonal.lc. Kept as the candidate under test, not a
+// proposed trusted generic implementation. Only the u32/first-order diagnostic
+// workload has positive evidence. StableSnapshot is not a sufficient restriction.
+// A production interface needs an explicit typed observation/state or another
+// stratification; fixing spellings/adding readiness alone does not repair it.
+use super::core::*;
+use super::memory::*;
+use locus::logic::{Maybe, Seq};
+
+// A proposed immutable, opaque historical interpretation, NOT a mutable lookup
+// table in the running program. Unknown correspondence yields no equation. There
+// is NO axiom that every not-yet-issued version maps to None (then Some later).
+// Some(s) may be exposed only with a matching recorded type/value and validity.
+pub logic fn stored<T:StableSnapshot>(v:Version) -> Maybe<Snap<T>>;
+pub logic fn ready<T:StableSnapshot>(p:Snap<Perm<Heap>>,n:Nat) -> Prop;
+// ready: every initialized prefix stamp has Some(s) with T::valid(s).
+// It is NOT a consequence of arbitrary hypothetical Init(v) syntax alone.
+
+pub logic fn decode<T:StableSnapshot>(v:Version,
+    present:@exists s:Snap<T>. stored::<T>(v) === Maybe::Some(s)) -> Snap<T> {
+    match stored::<T>(v) {
+        Maybe::Some(s) => s,
+        Maybe::None => unreachable(_),
+    }
+}
+// The None branch uses a contradiction; no arbitrary Snap<T> default is needed.
+// Branch evidence and proof hole must actually elaborate in the Locus compiler.
+
+pub logic fn elements<T:StableSnapshot>(p:Snap<Perm<Heap>>,n:Nat,
+    shape:@prefix(p,n),contents:@ready::<T>(p,n)) -> Seq<Snap<T>>;
+// Defined by recursion over cells(p).take(n), decode each Init(v) using contents.
+// This placeholder owes Seq recursion/length lemmas. No stored contents cache.
+
+pub trait ContentOps<T:StableSnapshot> refines MemoryOps<T> {
+    fn write(a:&Allocation<T>,p:&mut Perm<Heap>,i:usize,x:T,
+        owns:@whole(snap!(a),snap!(p)),empty:@vacant(snap!(p),i)) # {
+        // Inherited unconditional v/wrote/owns/instance entries are retained.
+        recorded:@(stored::<T>(v) === Maybe::Some(snap!(x))),
+        valid:@T::valid(snap!(x)),
+    };
+    fn take(a:&Allocation<T>,p:&mut Perm<Heap>,i:usize,
+        owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),i)) -> (x:T) # {
+        read:@(stored::<T>(version(snap!(p),i,live)) === Maybe::Some(snap!(x))),
+    };
+    fn borrow<'a>(a:&'a Allocation<T>,p:&'a Perm<Heap>,i:usize,
+        owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),i)) -> (r:&'a T) # {
+        read:@(stored::<T>(version(snap!(p),i,live)) === Maybe::Some(snap!(r))),
+    };
+    fn borrow_mut<'a>(a:&'a Allocation<T>,p:&'a mut Perm<Heap>,i:usize,
+        owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),i)) -> (r:&'a mut T) # {
+        restored:@(stored::<T>(version(snap!(final!(p)),i,_))
+                   === Maybe::Some(snap!(final!(r)))),
+    };
+}
+// Registered certificate on the SAME MemoryBridge implementation, not another
+// runtime dispatch. Inherited resource obligations remain unconditional.
+// Crucially borrow_mut returns NO ordinary v_after witness. The occurrence of
+// its replacement stamp depends on final!(p), so contracts.final.pending applies
+// transitively through version(), stored(), inferred terms, aliases and helpers.
+// Parent current-content access is suspended while its original loan/reborrows
+// live; old stamps describe history only. Loan completion on unwind must perform
+// the same logical restoration before the owner can be observed/dropped.
+
+pub fn certify_contents<T:StableSnapshot>(a:&Allocation<T>,p:&Perm<Heap>,n:usize,
+    owns:@whole(snap!(a),snap!(p)),shape:@prefix(snap!(p),n)) # {
+    contents:@ready::<T>(snap!(p),n),
+};
+// Candidate read-only physical-bridge certificate, derived from the protected
+// correspondence invariant (not generic Resource::valid). Needs no memory walk:
+// both its runtime body and proof erase. It can certify an already-existing owner
+// created through the base interface. Proving/designating this is still a gate.
+// A pure Model function cannot call this runtime operation: a total public Model
+// for all hypothetical owner snapshots is a separate validity/observer question.

@@ -1,0 +1,9 @@
+// Candidate reject: generic resource updates do not perform physical writes.
+use crate::{core::*,memory::*};
+fn forge(p:&mut Perm<Heap>,other:Version) {
+    let next=logic!{ Heap::replace_slot(held(snap!(p)),0,Slot::Init(other)) };
+    update_in_place(p,next,_);
+    // Protected authority is a frame holding the real slot's current version.
+    // Cannot prove permits_update unless the replacement agrees with that frame.
+}
+// replace_slot is schematic notation for the proposed algebra, not implemented.

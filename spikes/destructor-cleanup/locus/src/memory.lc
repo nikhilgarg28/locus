@@ -1,0 +1,100 @@
+use super::core::*;
+use locus::logic::Seq;
+
+// CANDIDATE BRIDGE SCHEMA, not accepted declarations. Runtime-type parameters T
+// here range over all sized Rust types. The erased pointer/descriptor carries T
+// for ownership, provenance and drop checking; capture DOES NOT follow T.
+// Version/Heap and pointer capture recipes are designated bridge placeholders,
+// not user-defined Snapshot impls. Their complete resource algebra is still open.
+pub use locus::memory::candidate::{Version, Heap, Ptr, Allocation, SingleAllocation};
+// Allocation<T> stores Ptr<T> and runtime capacity. SingleAllocation<T> stores
+// only Ptr<T>, with capacity 1 implicit. Both capture without T:Snapshot.
+// Version has no user constructor or public pure fresh() function.
+
+#[derive(Logical)]
+pub enum Slot { Uninit, Init(Version) }
+
+pub logic fn cells(p:Snap<Perm<Heap>>) -> Seq<Slot>;
+pub logic fn whole<T>(a:Snap<Allocation<T>>,p:Snap<Perm<Heap>>) -> Prop;
+pub logic fn whole_one<T>(a:Snap<SingleAllocation<T>>,p:Snap<Perm<Heap>>) -> Prop;
+pub logic fn prefix(p:Snap<Perm<Heap>>,n:Nat) -> Prop;
+pub logic fn all_empty(p:Snap<Perm<Heap>>) -> Prop;
+pub logic fn initialized(p:Snap<Perm<Heap>>,i:Nat) -> Prop;
+pub logic fn vacant(p:Snap<Perm<Heap>>,i:Nat) -> Prop;
+pub logic fn version(p:Snap<Perm<Heap>>,i:Nat,live:@initialized(p,i)) -> Version;
+pub logic fn one_slot_changed(before:Snap<Perm<Heap>>,after:Snap<Perm<Heap>>,i:Nat) -> Prop;
+// one_slot_changed keeps the instance, authority, every unrelated slot/version,
+// and initialization at i; only i's version may be replaced. The bridge supplies
+// a genuinely fresh version on completion, including when the value is unchanged.
+// whole includes matching generation, provenance, layout, type binding and FULL
+// allocation authority. Equal byte layouts alone do not identify the stored type.
+
+pub fn destroy_in_place<T>(a:&Allocation<T>,p:&mut Perm<Heap>,len:usize,
+    owns:@whole(snap!(a),snap!(p)),initialized:@prefix(snap!(p),len)) # {
+    empty:@(held(snap!(final!(p))) === Heap::empty()),
+    instance:@(location(snap!(final!(p))) === location(snap!(p))),
+};
+// On normal return OR exiting unwind: finish destruction of every initialized
+// prefix element in place, then release allocation and retire binding. Abort or
+// divergence has no completed guarantee. No normal meta result arrives on panic.
+// This base signature needs neither T:Snapshot nor T:StableSnapshot.
+
+pub fn destroy_one_in_place<T>(a:&SingleAllocation<T>,p:&mut Perm<Heap>,
+    owns:@whole_one(snap!(a),snap!(p)),initialized:@prefix(snap!(p),1)) # {
+    empty:@(held(snap!(final!(p))) === Heap::empty()),
+    instance:@(location(snap!(final!(p))) === location(snap!(p))),
+};
+// Same physical bridge specialized to capacity/length 1, not a second arbitrary
+// trust assumption. Runtime spike builds a temporary non-owning descriptor.
+
+pub fn drop_prefix_at<T>(a:&Allocation<T>,p:&mut Perm<Heap>,len:usize,
+    owns:@whole(snap!(a),snap!(p)),initialized:@prefix(snap!(p),len)) # {
+    cleared:@all_empty(snap!(final!(p))),
+    owns:@whole(snap!(a),snap!(final!(p))),
+    instance:@(location(snap!(final!(p))) === location(snap!(p))),
+};
+pub fn drop_at<T>(a:&Allocation<T>,p:&mut Perm<Heap>,i:usize,
+    owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),i)) # {
+    removed:@(cells(snap!(final!(p))) === cells(snap!(p)).update(i,Slot::Uninit)),
+    owns:@whole(snap!(a),snap!(final!(p))),
+    instance:@(location(snap!(final!(p))) === location(snap!(p))),
+};
+pub fn free_in_place<T>(a:&Allocation<T>,p:&mut Perm<Heap>,
+    owns:@whole(snap!(a),snap!(p)),empty:@all_empty(snap!(p))) # {
+    empty:@(held(snap!(final!(p))) === Heap::empty()),
+    instance:@(location(snap!(final!(p))) === location(snap!(p))),
+};
+// Partial destruction's exceptional guarantees remain operational bridge facts.
+// Empty permissions never certify release: generic abandonment can empty one.
+
+// Same designated implementation receives additional content certificates in
+// content.lc. No observation bound/precondition is added to these base methods.
+pub struct MemoryBridge;
+pub trait MemoryOps<T> {
+    fn write(a:&Allocation<T>,p:&mut Perm<Heap>,i:usize,x:T,
+        owns:@whole(snap!(a),snap!(p)),empty:@vacant(snap!(p),i)) # {
+        v:Version,
+        wrote:@(cells(snap!(final!(p))) === cells(snap!(p)).update(i,Slot::Init(v))),
+        owns:@whole(snap!(a),snap!(final!(p))),
+        instance:@(location(snap!(final!(p))) === location(snap!(p))),
+    };
+    fn take(a:&Allocation<T>,p:&mut Perm<Heap>,i:usize,
+        owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),i)) -> T # {
+        removed:@(cells(snap!(final!(p))) === cells(snap!(p)).update(i,Slot::Uninit)),
+        owns:@whole(snap!(a),snap!(final!(p))),
+        instance:@(location(snap!(final!(p))) === location(snap!(p))),
+    };
+    fn borrow<'a>(a:&'a Allocation<T>,p:&'a Perm<Heap>,i:usize,
+        owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),i)) -> &'a T;
+    fn borrow_mut<'a>(a:&'a Allocation<T>,p:&'a mut Perm<Heap>,i:usize,
+        owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),i)) -> (r:&'a mut T) # {
+        kept:@one_slot_changed(snap!(p),snap!(final!(p)),i),
+        owns:@whole(snap!(a),snap!(final!(p))),
+    };
+}
+// DESIGNATED impl<T> MemoryOps<T> for MemoryBridge. Native validity checks all
+// these base preconditions without conditional content evidence. Memory writes
+// update a protected authoritative piece plus client piece, never just the client.
+// allocate<T> additionally returns whole authority with all slots Uninit, or
+// allocation failure with no authority; runtime overflow/error handling unchanged.
+// Its full Result/meta dependent signature is outside this focused extension.

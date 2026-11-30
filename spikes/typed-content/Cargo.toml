@@ -1,0 +1,8 @@
+[package]
+name = "typed-content-spike"
+version = "0.0.0"
+edition = "2024"
+publish = false
+[workspace]
+[dependencies]
+destructor-cleanup-spike = { path = "../destructor-cleanup" }

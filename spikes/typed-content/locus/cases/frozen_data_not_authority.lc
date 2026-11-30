@@ -1,0 +1,6 @@
+// Candidate reject: an arbitrary typed sequence cannot manufacture a live token.
+use crate::storage::*;
+logic fn forge<T:StableSnapshot>(s:Contents<Snap<T>>) -> ContentToken<T> {
+    _ // ContentToken is runtime authority/state with private construction,
+      // not logical data produced by copying a frozen observation.
+}

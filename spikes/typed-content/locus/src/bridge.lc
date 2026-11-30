@@ -1,0 +1,55 @@
+use super::storage::*;
+use locus::permissions::{Perm,location};
+// All declarations remain proposed physical-bridge SCHEMAS, not active trust.
+// These schemas REQUIRE an authenticated correspondence mechanism not yet
+// present in storage.lc's illustrative layout. Matching an instance is not
+// sufficient. Neither public callers nor the defining crate may manufacture
+// current content from an arbitrary Contents<S>. See the open forgery case.
+
+pub struct Bridge;
+pub trait BaseMemory<T> {
+    fn write(a:&Allocation<T>,p:&mut Perm<Shape>,c:&mut ContentToken<T>,i:usize,x:T,
+        owns:@whole(snap!(a),snap!(p)),empty:@vacant(snap!(p),i),
+        binding:@(snap!(c.instance) === location(snap!(p)))) # {
+        owns:@whole(snap!(a),snap!(final!(p))),
+        shape:@(initialization(snap!(final!(p))) === initialization(snap!(p)).update(i,Init::Init)),
+        instance:@(location(snap!(final!(p))) === location(snap!(p))),
+        binding:@(snap!(final!(c).instance) === location(snap!(p))),
+    };
+    fn borrow_mut<'a>(a:&'a Allocation<T>,p:&'a mut Perm<Shape>,c:&'a mut ContentToken<T>,i:usize,
+        owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),i),
+        binding:@(snap!(c.instance) === location(snap!(p)))) -> (r:&'a mut T) # {
+        owns:@whole(snap!(a),snap!(final!(p))),
+        shape:@(initialization(snap!(final!(p))) === initialization(snap!(p))),
+        instance:@(location(snap!(final!(p))) === location(snap!(p))),
+        binding:@(snap!(final!(c).instance) === location(snap!(p))),
+    };
+}
+// Partial FINAL field capture above is an elaboration test: observing the final
+// instance field must not demand Snapshot of the unobservable rest of c<T>.
+
+pub trait ObservedMemory<T:StableSnapshot> refines BaseMemory<T> {
+    fn write(a:&Allocation<T>,p:&mut Perm<Shape>,c:&mut ContentToken<T>,i:usize,x:T,
+        owns:@whole(snap!(a),snap!(p)),empty:@vacant(snap!(p),i),
+        binding:@(snap!(c.instance) === location(snap!(p)))) # {
+        contents:@(snap!(final!(c)).cells === snap!(c).cells.update(i,Slot::Init(snap!(x)))),
+    };
+    fn borrow_mut<'a>(a:&'a Allocation<T>,p:&'a mut Perm<Shape>,c:&'a mut ContentToken<T>,i:usize,
+        owns:@whole(snap!(a),snap!(p)),live:@initialized(snap!(p),i),
+        binding:@(snap!(c.instance) === location(snap!(p)))) -> (r:&'a mut T) # {
+        contents:@(snap!(final!(c)).cells === snap!(c).cells.update(i,Slot::Init(snap!(final!(r))))),
+    };
+}
+// The same native methods have conditional certificates. No conditional fact
+// discharges a native resource precondition. During a returned loan both p/c
+// are suspended; prior snapshots are historical only. Final typed state stays
+// inside proofs. Its completion is a logical bridge transition, never a guard's
+// destructor or a user assignment of pending data. Implementation remains open.
+
+pub fn destroy_in_place<T>(a:&Allocation<T>,p:&mut Perm<Shape>,len:usize,
+    owns:@whole(snap!(a),snap!(p)),live:@prefix(snap!(p),len)) # {
+    empty:@(initialization(snap!(final!(p))).all_uninit()),
+};
+// Actual bridge additionally consumes/retires whole authority and deallocates
+// after dropping the prefix, including on an exiting unwind. Shape alone is NOT
+// a deallocation receipt. No content token/snapshot bound is required to destroy.

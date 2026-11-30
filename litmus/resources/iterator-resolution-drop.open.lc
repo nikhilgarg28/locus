@@ -1,0 +1,27 @@
+//~ question: Does iterator resolution account for a carrier destructor that mutates remaining elements?
+//~ issue: resource-loan-composition
+//~ rfc: 0009
+
+// Boundary program, not a claim that Locus has verified a destructor contract.
+// Framing/cleanup policy is settled; exact loan certificates and the source
+// contract for this boundary remain open under resource-loan-composition.
+struct WriteRemaining<'a> {
+    rest: std::slice::IterMut<'a, u32>,
+}
+impl Drop for WriteRemaining<'_> {
+    fn drop(&mut self) {
+        for item in self.rest.by_ref() {
+            *item = 99;
+        }
+    }
+}
+fn observe() -> u32 {
+    let mut xs = [1, 2];
+    {
+        let carrier = WriteRemaining { rest: xs.iter_mut() };
+        let _remaining = carrier.rest.len(); // Last explicit source use.
+        // A resolution rule here must NOT conclude that remaining elements
+        // will stay [1, 2]. The implicit Drop below still has mutable access.
+    }
+    xs[0] // Rust returns 99, not 1.
+}

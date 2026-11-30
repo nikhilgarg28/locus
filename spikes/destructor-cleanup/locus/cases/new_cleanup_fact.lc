@@ -1,0 +1,15 @@
+// Candidate: accept
+// Independent fixture. Candidate outcome only: no Locus compiler exists.
+#[derive(Logical)]
+struct PairView { left:Nat, right:Nat }
+struct Pair { left:u32, right:u32, sum:@(left+right === 100) }
+impl Model for Pair {
+    type Model=PairView;
+    logic fn model(s:Snap<Self>)->PairView {
+        PairView{left:s.left.as_nat(),right:s.right.as_nat()}
+    }
+}
+impl Pair { fn observe(&self)->u32 { self.left } }
+impl Drop for Pair { fn drop(&mut self) {
+    self.left=0; let now:@(snap!(self.left).as_nat() === 0)=_;
+} }

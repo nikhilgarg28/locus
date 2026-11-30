@@ -1,0 +1,50 @@
+{
+  "command": [
+    "cargo",
+    "miri",
+    "test",
+    "--lib",
+    "--manifest-path",
+    "/workspace/locus-destructor-spike/spikes/typed-content/Cargo.toml"
+  ],
+  "environment": {
+    "RUSTUP_TOOLCHAIN": "nightly",
+    "MIRIFLAGS": "-Zmiri-disable-isolation",
+    "CARGO_TARGET_DIR": "/workspace/locus-destructor-spike/spikes/typed-content/target/miri",
+    "XDG_CACHE_HOME": "/workspace/locus-perm-resources/spikes/perm-resources/target/cache"
+  },
+  "versions": {
+    "rustc": "rustc 1.102.0-nightly (739adecd4 2026-11-24)\nbinary: rustc\ncommit-hash: 739adecd444342128b4ef32cbbd8352856cb1651\ncommit-date: 2026-11-24\nhost: x86_64-unknown-linux-gnu\nrelease: 1.102.0-nightly\nLLVM version: 23.1.6",
+    "cargo": "cargo 1.102.0-nightly (ae8f06eb4 2026-11-21)",
+    "miri": "miri 0.1.0 (739adecd44 2026-11-24)"
+  },
+  "exit_code": 0
+}
+
+
+running 8 tests
+test tests::actual_frozen_function_environment_survives_later_mutation ... ok
+test tests::alias_normalizes_to_same_observation ... ok
+test tests::closure_capture_is_destroyed_once_without_observation ... ok
+test tests::empty_type_buffer_drops ... ok
+test tests::foreign_value_has_no_observation_requirement ... ok
+test tests::observed_u32_uses_same_native_body ... ok
+test tests::snapshot_marker_outlives_borrowed_pointee ... ok
+test tests::storage_is_bound_free_and_zero_sized ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (spikes/typed-content/target/miri/miri/x86_64-unknown-linux-gnu/debug/build/typed-content-spike/f7a7ff460712a027/out/typed_content_spike-f7a7ff460712a027)
+warning: unnecessary trailing semicolon
+   --> src/lib.rs:177:22
+    |
+177 |         enum Empty {};
+    |                      ^ help: remove this semicolon
+    |
+    = note: `#[warn(redundant_semicolons)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted

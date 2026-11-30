@@ -1,0 +1,4 @@
+// Candidate reject: aliases do not hide the negative dependency.
+use crate::storage::Contents;
+type Hidden=Contents<Snap<Bad>>;
+struct Bad { f:logic fn(Hidden)->Nat }

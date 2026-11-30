@@ -1,0 +1,13 @@
+// Candidate: reject. No proof that initialized storage is empty.
+use crate::core::*;
+use crate::memory::*;
+struct Bad {
+    allocation:Allocation<u32>, permission:Perm<Heap>,
+    owns:@whole(snap!(allocation),snap!(permission)),
+    initialized:@prefix(snap!(permission),1),
+}
+impl Drop for Bad { fn drop(&mut self) {
+    let owns=self.owns;
+    free_in_place(&self.allocation,&mut self.permission,owns,_);
+    // The missing all_empty proof cannot follow from an initialized prefix of 1.
+} }

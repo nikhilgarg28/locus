@@ -1,0 +1,4 @@
+// Candidate reject by existing strict positivity of generated snapshots.
+use crate::storage::Contents;
+struct Bad { f:logic fn(Contents<Snap<Bad>>)->Nat }
+// Snap<Bad> occurs inside a function parameter after capture-family expansion.

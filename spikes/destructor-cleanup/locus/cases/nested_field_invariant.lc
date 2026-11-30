@@ -1,0 +1,7 @@
+// Candidate: reject. Parent suspension does not suspend the child's invariant.
+struct Child { x:u32, nonzero:@(x>0) }
+struct Parent { child:Child, marker:u32, p:@(marker === 1) }
+impl Drop for Parent { fn drop(&mut self) {
+    self.marker=0;
+    self.child.x=0; // reject: child.nonzero remains an obligation on Child
+} }

@@ -1,0 +1,14 @@
+// Candidate accept: additional content certificates on the same base bridge.
+use crate::{core::*,memory::*,content::*};
+fn round_trip(a:&Allocation<u32>,p:&mut Perm<Heap>,x:u32,
+    owns:@whole(snap!(a),snap!(p)),empty:@vacant(snap!(p),0)) -> (y:u32) # {
+    preserved:@(snap!(y) === snap!(x)),
+} {
+    <MemoryBridge as ContentOps<u32>>::write(a,p,0,x,owns,empty);
+    // v and the content equation need not be bound; proof search uses the facts.
+    let y=<MemoryBridge as ContentOps<u32>>::take(a,p,0,_,_);
+    y # {preserved:_}
+}
+// The base view MemoryOps<u32> executes exactly those write/take implementations,
+// but its caller cannot conclude preserved from shape alone. A generic native
+// body with conditionally checked meta results is not elaborated by this spike.

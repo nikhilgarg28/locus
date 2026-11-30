@@ -1,0 +1,12 @@
+error[E0502]: cannot borrow `*o` as immutable because it is also borrowed as mutable
+ --> <spike>/validation/compile_cases/capture_parent_during_loan.rs:2:78
+  |
+2 | use spike::Owner;fn bad(o:&mut Owner<u32>){let r=o.get_mut(0).unwrap();let _=o.frozen_marker();*r=9;}
+  |                                                  -                           ^                 ---- mutable borrow later used here
+  |                                                  |                           |
+  |                                                  |                           immutable borrow occurs here
+  |                                                  mutable borrow occurs here
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0502`.

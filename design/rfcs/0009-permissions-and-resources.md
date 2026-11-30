@@ -18,6 +18,16 @@ It does **not** settle general multi-loan restoration, dismantling `Drop` owners
 or external lock invariants. Those have explicit decision issues and open tests.
 No Locus compiler or kernel has checked the spike's programs.
 
+**Owner decision, 2026-11-29 (shape/content architecture).** After the destructor
+and stamped-content experiments, the owner chose a minimal base layer over
+allocation identity/layout, initialization and authority, without a Snapshot or
+Model bound on the element type. Content observations use explicit frozen typed
+state, conditionally available under the required observation evidence. Version
+stamps are not part of this base contract without a demonstrated framing need.
+This chooses the architecture; it does not claim a checked generic Drop body or
+activate a physical trust entry. The first target is sized T/default allocation;
+DSTs, custom allocators and full loan restoration remain separate gates.
+
 **Dependencies and scope.** This draft uses the model/snapshot decisions in
 [model-capture](../model-capture.md) and the meta-result channel of
 [meta-results-and-refinement](../meta-results-and-refinement.md), whose full
@@ -186,13 +196,12 @@ predicate must be preserved by the bridge's physical transitions and every
 public generic update allowed on client fragments. Mere preservation of
 `valid` is not a proof that bytes changed.
 
-For example, an authoritative memory piece fixes which slots contain which
-snapshots; client exclusive fragments permit access. A generic client update
-cannot change a slot's recorded value while the protected piece still records
-the old value: that frame makes the proposed update invalid. The bridge's
-`write` changes physical state and the relevant authoritative/client pieces
-together. An exclusive ghost-only state without that protected counterpart
-would admit arbitrary changes and is unsuitable as a memory bridge.
+For memory, protected authority fixes initialization/access state and, when
+content observations are supported, ties explicit typed content state to the
+physical values. A generic client update cannot invent a write or clear a live
+slot: it must remain valid against the protected frame. The physical operation
+updates bytes and corresponding authority/content state together. Mere resource
+validity or matching initialization is not a content-correspondence proof.
 
 The bridge must either account for hidden authority after abandonment or retire
 the binding so no physical operation can use it again. Dropping a token is not
@@ -203,26 +212,61 @@ affine: leaking resources is possible, eventual cleanup is not proved.
 allocation, represented by a safe runtime pointer wrapper and a permission.
 Copying the pointer grants no authority. Its logical allocation ID accounts for
 provenance/generation, layout, bounds and ZST cases; it is not its integer address.
-Slot contents are `Uninit | Init(Snap<T>)`. Memory interfaces need `Snapshot`, not
-`Model`, and never allow moving a `T` from a shared observation.
+The **base** slot description is `Uninit | Init`, with no per-write version
+stamp and no element snapshot. It is available for every native element type in
+the supported allocation interface. The exact scope is initially sized T and
+the default allocator. Copying initialization facts does not copy authority.
 
-| Primitive | Premise | Normal-return result |
+| Primitive | Base premise | Base normal-return result |
 |---|---|---|
-| `allocate<T>(cap)` | Supported layout; overflow handled | `Result` containing pointer, matching full permission, all slots uninitialized; failure grants no allocation authority |
-| `take(ptr, &mut perm, i)` | Matching live allocation, exclusive initialized slot | Returns the actual `T` with its prior snapshot; marks only slot `i` uninitialized |
-| `write(ptr, &mut perm, i, x)` | Matching live allocation, exclusive uninitialized slot | Moves `x` into `i`; records `snap!(x)`; does not drop an old `T` |
-| `borrow(ptr, &perm, i)` | Matching initialized readable slot | Shared reference to its value, tied to permission lifetime |
-| `borrow_mut(ptr, &mut perm, i)` | Matching exclusive initialized slot | `&mut T`; final state updates `i` with the referent's final snapshot and keeps it initialized |
-| `free(ptr, perm)` | Whole allocation/free right, no live loans, every slot uninitialized | Consumes authority and deallocates; no `T` destructor is invoked |
+| `allocate<T>(cap)` | Supported layout; overflow handled | Pointer and matching whole authority, every slot uninitialized; failure grants no authority |
+| `take(ptr, &mut perm, i)` | Matching live allocation, exclusive initialized slot | Returns actual T; marks only i uninitialized |
+| `write(ptr, &mut perm, i, x)` | Matching allocation, exclusive uninitialized slot | Moves x into i and marks it initialized; no old T is dropped |
+| `borrow(ptr, &perm, i)` | Matching initialized readable slot | Shared reference tied to authority lifetime; shape preserved |
+| `borrow_mut(ptr, &mut perm, i)` | Matching exclusive initialized slot | Mutable element reference; slot remains initialized when the original loan completes |
+| `free(ptr, perm)` | Whole allocation/free right, no live loans, all slots uninitialized | Retires binding and deallocates; invokes no T destructor |
+| Combined destruction | Whole authority, initialized prefix, remainder uninitialized, no loans | Drops elements in place, releases allocation; exiting-unwind behavior is a separate bridge obligation |
 
-Each operation must preserve every unmentioned slot and allocation metadata.
+Each operation preserves unmentioned slots and allocation metadata. Destruction
+uses only these base obligations, so conditional evidence cannot rescue native
+resource validity. Rust execution tests establish the representation works for
+closures and foreign values; they do not prove these Locus obligations.
+
+The **content** description is explicit typed data such as
+`Seq<Slot<Snap<T>>>`, with `Slot<S> = Uninit | Init(S)`. Supported operations have
+conditional content certificates, initially for T:StableSnapshot, over that data.
+They relate write to the entry snapshot of x, take/shared borrow to the observed
+slot, and a mutable loan to its final referent snapshot. They never move a T out
+of a shared logical observation. Models are optional abstractions above this.
+A public total observer on hypothetical snapshots still owes its validity policy.
+
+Content state may be stored in an owner's ghost field or a private content token.
+Its runtime marker must remain nameable without T:Snapshot; normalization to the
+typed logical contents requires the bound. The base invariant and destruction
+must not read or require that conditional state. If base authority and content
+use separate carriers, a binding/correspondence invariant must connect them:
+a frozen sequence and matching shape alone cannot manufacture current authority.
+Construction and mutation must preserve that authenticated correspondence even
+inside the defining module. Private fields alone do not provide it: the module
+could otherwise construct a matching instance ID with fabricated contents.
+The chosen direction does not yet settle conditional field storage or internal
+refined proof annotations. Those gates already exist for wrapped collections.
+
+No global accessor maps a location or version into arbitrary typed content.
+Such an accessor with generic recording contracts is refuted by the diagonal
+below. Pure functions may capture earlier frozen typed observations. Type
+checking must expose recursive dependencies through generated snapshots,
+associated types, aliases and deferred carriers before enforcing strict
+positivity; harmless-looking Rust markers are not evidence of logical positivity.
+
 Fractional slots, slices, relocation, reallocation and heterogeneous allocation
-maps are extensions of this inventory, not implicitly supported. Runtime
-wrappers must preserve `T`'s lifetimes, variance, drop checking and `Send`/`Sync`
-requirements even when `Snap<T>` erases them. A bare `PhantomData<R>` over a
-lifetime-free description is insufficient for a memory owner. Conditional
-storage must keep runtime `Region<T>` nameable without a blanket `T: Snapshot`
-bound; the bridge's certified operations supply the bounds they need.
+maps remain extensions. Runtime owners retain T's lifetimes, drop checking and
+Send/Sync restrictions; observation erasure introduces no T:'static bound.
+A sized single-element descriptor should need no capacity word and preserve the
+Option niche on the supported representation; DST/custom-allocator layouts are
+separate. The typed-content experiment is in
+[spikes/typed-content](../../spikes/typed-content/README.md); it is evidence, never
+an implementation dependency.
 
 The inventory is not yet a callable library declaration. Exact failure, panic,
 provenance and trait contracts are gated by [physical-bridges](../../issues/resource-physical-bridges.md).
@@ -250,13 +294,19 @@ otherwise unreported close errors did not occur. External writers remain
 possible. File-instance identity is not a reusable raw descriptor number.
 Recovery and cancellation outcomes belong in the actual API, not in `Resource`.
 
-### 6. Several mutable loans: a concrete proposal, still open
+### 6. Several mutable loans and iterators: reviewed direction, exact rules open
+
+The [grouped-loan design](../grouped-mutable-loans.md) develops this candidate
+into four milestones: existing fixed-group slice APIs; concrete slice IterMut
+and enumerate; full traversal/zip proofs through the conditional-annotation
+milestone; then independently split permissions. This records the converged
+review direction, not implemented rules or activation of trusted contracts.
 
 For two initialized distinct indices, propose **one** acquisition that returns
 two element references and this single restoration relation:
 
 ```text
-cells(final(parent)) = old_cells
+typed_cells(final(parent)) = old_typed_cells
     .update(i, Init(snap(final(a))))
     .update(j, Init(snap(final(b))))
 ```
@@ -269,11 +319,48 @@ the unresolved final sequence in an ordinary ghost field. The parent stays
 unavailable until all descendant loans have ended; swapping reference bindings
 does not retarget the original loan identities.
 
+Target slice get_disjoint_mut with integer indices and const N, and split_at_mut,
+split_first_mut and split_last_mut, preserving each API's actual Result/Option
+or panic behavior. General ranges need the library's overlap predicate.
+HashMap's array of optional references and overlapping-key panic are different
+and need map-policy contracts. One whole permission remains lent for the group;
+this does not silently make exclusive content fragments independently splittable.
+
 This could fit I01 without permitting two acquisitions per proof field, but the
-joint final-state elaboration and early-ending reborrows need validation. A
-sortedness invariant still cannot be restored for arbitrary writes. Neither a
-forgettable guard nor eventual caller cleanup is evidence. The candidate and
-its two-loan acceptance test remain [open](../../issues/resource-loan-composition.md).
+joint final-state elaboration and early-ending reborrows need validation. An
+inner split ends at its own reborrow endpoint; later writes to the intermediate
+half contribute to its outer final value. Equal lifetime spellings do not merge
+those endpoints. A sortedness invariant still cannot be restored for arbitrary
+writes. Neither a forgettable guard nor eventual caller cleanup is evidence.
+The candidate and acceptance tests remain [open](../../issues/resource-loan-composition.md).
+
+For IterMut, distinguish yielded loans from the remaining region. next and
+next_back transfer disjoint elements; into_slice transfers the remaining region
+as a new slice loan. Ending the iterator does not end already yielded loans.
+Resolution is a logical fact at an established end of access, not a destructor
+callback or an assumption at the last textual use. Moves, aliases, implicit
+Drop and unwind cleanup count: a container destructor can mutate its stored
+iterator after its last explicit use. Direct forget of slice IterMut can
+abandon remaining access while yielded loans persist; it does not justify a
+blanket resolution rule for arbitrary shared containers. Lifetime parameters
+are access constraints, not runtime cleanup events.
+
+The owner adopted the [iterator framing/cleanup policy](../../issues/iterator-loan-resolution.md):
+retain what applicable contracts and framing justify, using rustc's borrow and
+drop-use facts. Compiler-established inert cleanup under declared bounds adds
+no runtime mutation, but does not preserve consumed authority or itself end
+other access. Unknown cleanup loses affected content facts; field destructors
+count even without a custom outer Drop. Base facts are scoped to a borrowed
+slice's live parent, and normal-return contracts do not justify unwind facts.
+The [canonical record](../grouped-mutable-loans.md#adopted-framing-and-cleanup-policy)
+states the generic, adapter and separation qualifications. Exact translation
+and proof-only certificates remain in
+[loan-composition work](../../issues/resource-loan-composition.md). Each supported adapter needs a
+traversal contract; enumerate is the initial target, zip of disjoint slices with
+unequal lengths joins full loop verification. Delivered pairs need not equal
+each child's consumption history. Unknown adapters receive no automatic
+preservation fact. No pending final sequence or even a standalone Prop that
+contains pending finals becomes ordinary logical data.
 
 ### 7. Dismantling and destruction: proposal, not an implicit permission
 
@@ -291,8 +378,11 @@ This would support `Box::into_inner` and consuming iterators. It does **not**
 solve `Drop::drop(&mut self)`: that receives a borrow, not ownership. For that
 case compare a valid empty/tombstone state with a narrowly defined terminal
 destruction rule. Existing `take_out` requires `put` on every normal path and
-cannot silently stand for dismantling. No destructor may call verified code or
-unwind through an observable broken invariant. These choices, including field
+cannot silently stand for dismantling. No destructor may expose a broken whole
+owner to verified code or unwind through an observable broken invariant. The
+candidate terminal-cleanup protocol permits valid field-level operations, with
+whole-owner observation disabled after destructive access is granted; its full
+flow-sensitive checks and unwind argument are still under review. These choices, including field
 drop order and pinned owners, remain [open](../../issues/resource-owner-dismantling.md).
 
 ### 8. Interior state, mutexes and unsafe interoperability
@@ -334,6 +424,36 @@ entries remain gated on their open decisions even if the generic core lands.
 | Extend `assumed.unsafe.invariants` or add `assumed.resources.unsafe` | Resource wrappers preserve global ownership/authenticity as well as value invariants, including callbacks, drops and exported dependents | An explicit audited boundary; later checking of the relevant unsafe code |
 | Extend `trusted.ghost-checks` / `trusted.obligations` / `trusted.export` | No authority from erased descriptions, no logical runtime branching, pending finals stay proof-only; exported interfaces preserve the same restrictions | Negative examples and checking/export consistency tests |
 | Dismantling lowering, entry TBD | Consume exactly once, suppress only outer Drop, transfer all fields with correct equations and unwind behavior | Deferred until the owner-dismantling decision; not licensed by this core |
+
+**Joint consistency review requirement (owner-approved).** Trusted constructors,
+updates and observation contracts must have a joint consistency argument. They
+must not let user-defined logical values feed back through trusted observations
+in a way that defeats positivity or totality. Fresh names, opaque representations
+and individually plausible contracts do not establish this. Review equations,
+relations, observer methods and universal world-indexed interfaces together,
+including their higher-order clients and the lifetime of every exposed fact.
+This is a requirement on a proposed trust argument, not a new axiom.
+
+The rejected stamped lookup illustrates the obligation. For a stable payload
+holding `f: logic fn(Version)->Nat`, define:
+
+```text
+diagonal(v) = match stored<Payload>(v) {
+    None => 0,
+    Some(p) => p.f(v) + 1
+}
+```
+
+A trusted write of `Payload{f:diagonal}` that returns k and asserts
+`stored<Payload>(k) = Some(Payload{f:diagonal})` gives
+`diagonal(k) = diagonal(k)+1`. The function has no syntactic recursion and changes
+no shared state. Freshness, Maybe lookup and StableSnapshot do not prevent the
+contradiction. Restricting stored payloads to first-order data would still need
+a precise definition and consistency argument, not merely an insertion-order
+story: expressions can consult the global interpretation before insertion.
+Explicit typed content is the chosen direction; no first-order global-accessor
+stopgap is adopted. No claim is made that every other trusted interface has
+already been audited against this checklist.
 
 Resource implementations and their laws are checked library code. Users cannot
 register primitive implementations by imitating a name or attribute. Primitive
@@ -401,8 +521,17 @@ constraints that the physical bridge must respect.
   mechanized adequacy, exact primitive trust and resource-aware external assumptions.
 - [Physical bridges](../../issues/resource-physical-bridges.md): full memory/IO
   signatures, provenance, panic/error paths and ownership markers.
+- [Native destruction](../../issues/resource-native-drop-evidence.md): the base
+  architecture is chosen; native proof checking and descriptor lowering remain.
+- [Typed content](../../issues/resource-stamped-contents.md): conditional storage,
+  correspondence and expanded positivity; the global lookup candidate is refuted.
 - [Multiple loans](../../issues/resource-loan-composition.md): joint final states
-  and an acceptance test for two disjoint elements under one invariant.
+  for fixed groups, recursive split endpoints and invariant preservation.
+- [Iterator resolution policy](../../issues/iterator-loan-resolution.md) is settled;
+  [loan composition](../../issues/resource-loan-composition.md) retains exact
+  endpoints, yielded descendants, cleanup translation and adapter certificates.
+- [Interior-state capabilities](../../issues/interior-state-capabilities.md):
+  authenticated last-write observations through shared cell handles (I14).
 - [Owner dismantling](../../issues/resource-owner-dismantling.md): consuming owners,
   Drop, pinning and terminal-state invariants.
 - [Permissioned pointers](../../issues/permissioned-pointers.md) retains the wider

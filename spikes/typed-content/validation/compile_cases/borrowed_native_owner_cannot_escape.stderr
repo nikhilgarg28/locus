@@ -1,0 +1,11 @@
+error[E0515]: cannot return value referencing local variable `n`
+ --> <spike>/validation/compile_cases/borrowed_native_owner_cannot_escape.rs:2:109
+  |
+2 | use spike::Owner;fn bad()->Owner<&'static u32>{let n=7;let mut o=Owner::new(1).unwrap();o.push(&n).unwrap();o}
+  |                                                                                                --           ^ returns a value referencing data owned by the current function
+  |                                                                                                |
+  |                                                                                                `n` is borrowed here
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0515`.

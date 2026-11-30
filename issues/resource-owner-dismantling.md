@@ -42,3 +42,17 @@ merely because their old enclosing owner was valid.
 
 Separated consuming ownership from Drop's borrowed receiver. No new dismantle
 syntax, primitive or trust entry is adopted by the token-baseline decision.
+
+### 2026-11-29, combined destructor spike
+
+At the owner's request, [the destructor spike](../spikes/destructor-cleanup/REPORT.md)
+tests combined in-place destruction with explicit runtime allocation metadata,
+normal cleanup, single-panic cleanup, pinning, ZSTs and allocation release.
+Candidate Locus sources and a hand-authored terminal-phase model cover whole
+owner observations, aliases, branches, loop backedges and remaining field
+invariants. They are not a Locus implementation or kernel-checked evidence.
+
+The new [native Drop evidence gate](resource-native-drop-evidence.md) records
+why a Snapshot bound cannot simply be attached to the Drop implementation or
+used only in its conditional evidence. This issue remains open; the candidate
+destructor rule and consuming dismantling are not marked settled by the spike.

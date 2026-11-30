@@ -12,6 +12,16 @@ The older body below has not been fully migrated; this notice changes no
 RFC status or decided example. The [reconciliation inventory](../../issues/model-capture-and-trait-observations.md)
 tracks the coordinated rule/example migration.
 
+**Approved scoped editing; reconciliation pending, 29 November 2026.**
+Decision 130 adopts [edit!](../scoped-editing.md), including structs and tuples
+without proof fields and a uniform abort-on-escaping-unwind boundary. This
+intentionally revisits decision 67 and extends decision 125; commitment 2 of
+the vision is updated with the owner's approval. The older contracts text and
+decided examples remain the pre-edit baseline pending the coordinated
+[elaboration and rule/example migration](../../issues/edit-elaboration.md).
+The architecture is decided; this notice neither accepts the RFC nor claims
+that all source forms or their lowering have been implemented.
+
 ## Summary
 
 This RFC defines what Locus adds to Rust:
@@ -952,7 +962,7 @@ struct Interval {
 - **Why there is no general `open!` block.** Decision 125 adds only the named acquisition below; the earlier replacement alternatives remain useful. Historically, The previous revision accepted an assignment to a field that a proof reads when the proof could be proved again, and had an `open!` block in which such fields could be borrowed and the invariant was proved again at the end, with a panic inside the block aborting the process (decision 51). The owner chose to support neither for now (decision 67): "We will not support temporarily breaking an invariant while retaining the object's certified identity."
   - The replacement-only design needed no new unwind rule. Decision 125 deliberately adds a narrow exception to commitment 2 of the [vision](../../VISION.md): an unwind escaping acquisition aborts. It does not permit a general region that breaks and later repairs the invariant.
   - The cost falls on a method that takes `&mut self`: rustc rejects moving `items` out of `*self` (E0507), so such a method cannot take the value apart where it stands. The three ways below are what it does instead.
-- **A value with an invariant is changed in one of three ways, and each replaces it whole** (decisions 84 to 87). The owner, shown these beside a fourth that assigns the proof field again in place: "I like options 1-3." For `struct Stack { items: Vec<u32>, cap: usize, fits: @(items.len() <= cap) }`, each is the middle of a `push`, after the check that there is room:
+- **Whole-value replacement offers three alternatives** (decisions 84 to 87), alongside decision 125's named acquisition and decision 130's adopted scoped editing. The following examples retain the older capture and method spellings pending reconciliation. The owner, shown these beside a fourth that assigns the proof field again in place: "I like options 1-3." For `struct Stack { items: Vec<u32>, cap: usize, fits: @(items.len() <= cap) }`, each is the middle of a `push`, after the check that there is room:
 
   ```rust
   // 1. By value. The method takes the stack and returns it.
@@ -1032,6 +1042,11 @@ struct Interval {
 ### Named invariant-preserving acquisition
 
 Decision 125 admits a narrow way to lend an invariant-read field. It uses no `open!` block and no place-form `final!`:
+
+Decision 130 separately adopts a composite `edit!` scope. It is an extension,
+not something already admitted by constructing several mutable field references
+under decision 125. Its [canonical design](../scoped-editing.md) states the
+adopted boundary while the rule/example migration remains open.
 
 ```rust prose proof skeleton; the full decided example is contracts/named-acquisition.accept.lc
 let before = logic! { snap(self.storage) };
@@ -1865,6 +1880,8 @@ Cutting at the field of the type that closes the cycle keeps generic types unifo
 
 129. **Declared models by default, with closed explicit snapshots.** On 2026-11-28 the owner chose "Sure, let's go with model based capture", then approved the reviewed design and separate `#[model(derive(...))]` helper. The [canonical record](../model-capture.md) specifies no fallback; explicit `snap!` and `model!` on supported inert place paths; model/snapshot selection before `final!` elaboration; historical validity/model evidence; closed generated snapshot identities; bounded integer snapshots with named logical operations; and model-grounded standard-trait refinements. The owner added fixed `==` identical to `===` for the bounded integer snapshot carriers, without reopening their implementation surface or adding equality to all aggregate snapshots. Native derives stay native; requested model-side derives and checked correspondence evidence are independent. This settles I23/I24 and keeps I09 permissions next. It authorizes the design and its publication, not a claim of completed spec, vision or litmus reconciliation: the [inventory](../../issues/model-capture-and-trait-observations.md) tracks changed expectations and the coordinated migration. Existing RFC statuses, rules and decided examples are unchanged by this record; no trusted fact is added.
 
+130. **Explicit scoped editing, including proof-free aggregates.** On 2026-11-29 the owner selected `edit!`, asked whether it applied to types without proofs, and then said: "Great - let's consider it adopted, push it in PR in background and open the next issue". Adopt `edit!(place => fields { result # { invariant_name: _ } })` as recorded in [scoped editing](../scoped-editing.md): one composite acquisition exposes individually valid field places while the certified whole and affected enclosing invariants are unavailable; closing proofs restore every obligation from entry evidence and operation facts; field loans do not escape; and the initial body is synchronous, with no escaping `return`, `?`, `break` or `continue`. Structs and tuples without proof obligations need no closing meta group. Every unwind escaping the protected body and its cleanup aborts, including before mutation and for proof-free types. Ordinary preparation and later operations keep ordinary unwinding. Privacy, field validity, Rust movement and pinning restrictions remain; automatic projection from `Pin<&mut Self>` and enum patterns are deferred. This intentionally revisits decision 67 and extends decision 125 and vision commitment 2. Consuming dismantling and terminal destruction remain separate. The architecture decision closes [invariant-repair-regions](../../issues/invariant-repair-regions.md); unresolved source boundaries, coordinated spec/litmus reconciliation and faithful lowering stay in [edit-elaboration](../../issues/edit-elaboration.md). No existing litmus outcome or active trust entry changes in this recording commit; the RFC remains proposed.
+
 **Still for the owner,** in order of what they block. Each is already written into the spec and the examples as proposed, so accepting this RFC accepts it, and changing one changes its rule and examples:
 1. **Versions,** following the owner's direction toward SSA: every write makes a new version, even of the same value, and a proof never carries over to another version without a new proof.
 2. **One model per type,** declared by the type's own crate or by Locus's library. Decision 108 says where: with the type.
@@ -2027,7 +2044,7 @@ Cutting at the field of the type that closes the cycle keeps generic types unifo
 - How the kernel provides `Int`: the kernel RFC.
 - Mutable references stored in data, whose model carries a current and a final value.
 - A model of the logical layer, with the argument that its rules are sound: [soundness-model](../../issues/soundness-model.md).
-- General invariant-opening regions and proof-field repair remain outside the named-acquisition decision 125. Its implementation gates are [invariant-preserving-loans-implementation](../../issues/invariant-preserving-loans-implementation.md); pledges, unwind contracts and no-unwind guarantees are [invariant-loan-extensions](../../issues/invariant-loan-extensions.md).
+- Decision 130 adopts explicit scoped `edit!` beyond named-acquisition decision 125; its remaining source and migration gates are [edit-elaboration](../../issues/edit-elaboration.md). Inferred repair intervals are not adopted. Named-acquisition implementation gates remain [invariant-preserving-loans-implementation](../../issues/invariant-preserving-loans-implementation.md); pledges, unwind contracts and no-unwind guarantees are [invariant-loan-extensions](../../issues/invariant-loan-extensions.md).
 - What is still awkward at the boundary: [opaque-certified-values](../../issues/opaque-certified-values.md).
 - A claim that a function cannot panic, `#[no(panic)]`, and leaving out the checks it makes unnecessary: [no-panic-claims](../../issues/no-panic-claims.md).
 - A default kind for a module or a crate, and lints over the two marks.

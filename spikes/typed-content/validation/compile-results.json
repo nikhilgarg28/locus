@@ -1,0 +1,82 @@
+[
+  {
+    "name": "partial_final_identity_needs_no_snapshot",
+    "expected": "accept",
+    "passed": true
+  },
+  {
+    "name": "unbounded_closure_owner",
+    "expected": "accept",
+    "passed": true
+  },
+  {
+    "name": "unbounded_token_identity",
+    "expected": "accept",
+    "passed": true
+  },
+  {
+    "name": "u32_normalized_read_write",
+    "expected": "accept",
+    "passed": true
+  },
+  {
+    "name": "alias_normalization",
+    "expected": "accept",
+    "passed": true
+  },
+  {
+    "name": "lifetime_erased_observation",
+    "expected": "accept",
+    "passed": true
+  },
+  {
+    "name": "old_marker_does_not_hold_loan",
+    "expected": "accept",
+    "passed": true
+  },
+  {
+    "name": "no_observation_bound",
+    "expected": "E0277",
+    "passed": true
+  },
+  {
+    "name": "wrong_carrier_value",
+    "expected": "E0308",
+    "passed": true
+  },
+  {
+    "name": "token_not_copy",
+    "expected": "E0382",
+    "passed": true
+  },
+  {
+    "name": "capture_parent_during_loan",
+    "expected": "E0502",
+    "passed": true
+  },
+  {
+    "name": "borrowed_native_owner_cannot_escape",
+    "expected": "E0515",
+    "passed": true
+  },
+  {
+    "name": "private_content_constructor",
+    "expected": "E0624",
+    "passed": true
+  },
+  {
+    "name": "drop_bound_still_illegal",
+    "expected": "E0367",
+    "passed": true
+  },
+  {
+    "name": "rust_accepts_negative_logical_shape",
+    "expected": "accept",
+    "passed": true
+  },
+  {
+    "name": "rust_accepts_hidden_deferred_shape",
+    "expected": "accept",
+    "passed": true
+  }
+]

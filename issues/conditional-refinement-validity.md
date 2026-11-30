@@ -21,8 +21,10 @@ native facts and invariants are reusable in the refined context at matching
 program points under existing scope, version and frame rules.
 
 The [required annotation follow-up](conditional-refinement-annotations.md) is
-open design work, with a linked-list traversal acceptance test. Its annotation
-selection remains a [separate decision](conditional-refinement-annotation-selection.md).
+open implementation/design work, with a linked-list traversal acceptance test.
+Its [annotation selection](conditional-refinement-annotation-selection.md) is
+now settled; [exact source elaboration](conditional-refinement-elaboration.md)
+and checked loop workloads remain open.
 
 ## Original question
 
@@ -105,3 +107,12 @@ Recorded the decision in the canonical design and linked draft RFCs 0006 and
 linked-list example. No new annotation syntax, hashing trust, pointer policy or
 decided litmus outcome is selected by this change. RFC acceptance and normative
 reconciliation remain under the existing process.
+
+### 2026-11-29, annotation selection settled
+
+The owner closed the dependency-based selection-policy decision. Named call
+evidence inherits its contract's context; authored annotations infer from
+resolved dependencies with native as the default, or explicitly select an
+existing context by its bounds. Native validity remains unchanged. Exact
+source elaboration and implementation remain in the linked annotation work;
+the first-milestone restriction above is retained as historical scope.
