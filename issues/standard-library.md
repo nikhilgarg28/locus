@@ -616,3 +616,14 @@ remaining compiler/export/proof obligations are carried explicitly into
 logical backend, runtime translation and lowering fidelity as distinct evidence
 requirements, and a small end-to-end validation milestone. No compiler build or
 new foundational/trust decision has been authorized by this sequencing request.
+
+### 2026-11-30, I21 implementation direction agreed; details deferred
+
+The owner selected a complete compiler path for one narrow end-to-end slice,
+then gradual expansion of the supported language. The kernel preference is an
+in-house Rust implementation or a suitable Lean-compatible Rust crate, with
+the exact backend, first workload and schedule left for later. Updated
+[I21](mechanical-locus-validation.md) accordingly; this does not start compiler
+implementation or close its validation obligations. The next numbered design
+topic is I22, recursion through helpers and higher-order logical functions,
+including nested data structures and mutual recursion.

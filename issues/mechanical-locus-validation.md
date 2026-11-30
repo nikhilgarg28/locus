@@ -6,6 +6,14 @@
 
 ## Scope
 
+**Owner-agreed direction, 30 November 2026:** choose one narrow end-to-end slice
+and build the complete compiler path needed for it, from source syntax through
+checking and lowering to executable Rust. Expand language coverage gradually
+after that path works. The owner prefers a kernel implemented in Rust, either
+written for Locus or obtained from a suitable Lean-compatible Rust crate. The
+exact first slice, backend, encoding and implementation schedule are deferred;
+this agreement does not start compiler implementation.
+
 I21 collects the standard-library study's mechanical validation obligations.
 Rust mirrors test algorithms and particular lowering encodings. They do not
 check the authored Locus propositions, derive the right obligations, or show that
@@ -43,14 +51,16 @@ trait designs; use the recorded reconciliation issues rather than silently
 implementing whichever text is most convenient. Production build tasks and
 any new trust need their required RFC authorization.
 
-## Proposed first workload, for discussion
+## Candidate workloads; exact first slice deferred
 
-Use a small kernel-backed end-to-end slice instead of trying to verify the
-entire stdlib at once. Reusing Lean as the first checking backend is a candidate,
-not an owner-selected implementation. A separate hand-translated Lean model can
-validate definitions/semantics but cannot by itself establish source lowering.
-Writing a new compatible kernel is another choice with a larger correctness
-burden. Neither changes the already-selected logical semantics.
+The end-to-end approach is adopted; the workload below remains a candidate.
+The initial kernel preference is Rust, not invoking Lean as the production
+backend. Decide later between an in-house implementation and an existing
+compatible crate after evaluating the required core and its validation. No
+specific crate has been selected or evaluated here, and no effort estimate is
+established. A separate hand-translated Lean model may help validate definitions
+or semantics but cannot substitute for source-to-executable checking. The
+selected Lean logical foundation remains unchanged whichever Rust route is used.
 
 The proposed progression is:
 
@@ -73,7 +83,7 @@ Replay the stored certificate independently of proof search. Include adjacent
 false claims that the real checker rejects; Rust compile errors are not their
 substitute. The adopted diagnostic core is part of the first useful milestone.
 
-This is a suggested order, not a newly adopted schedule. The existing staged
+This workload order is a suggestion, not a newly adopted schedule. The existing staged
 pipeline permits an initial locus! block frontend; the .lc study organization
 does not require implementing the full file/export driver before any core check.
 Keep a prototype's supported subset explicit and reject unsupported logical
@@ -98,3 +108,19 @@ I21 as the next discussion and carried the unfinished mechanical obligations
 here. Existing kernel/runtime/translation work remains linked, not replaced.
 No implementation start, backend choice, schedule or new trusted entry is
 inferred from the request to move to the next issue.
+
+### 2026-11-30, owner selects an end-to-end first slice and prefers a Rust kernel
+
+The owner said:
+
+> we will pick one end to end slide - build the entire compiler pipeline to unblock that - from syntax all the way to checking and lowering and then gradually expand the language.
+
+For the kernel:
+
+> I'd actually prefer to write own kernel in Rust - it's almost certainly not a lot of work (or use an existing Lean compatible rust crate). Either way, we can figure all this out a bit later
+
+Record the complete-pipeline/narrow-language strategy and Rust kernel preference.
+The concrete slice and backend remain deferred, as does an implementation start.
+The owner's expectation about effort is not a measured result; the required
+checking rules, conversion, inductive support and validation must be scoped when
+that backend is selected. No new logic, trust entry or implementation is added.
