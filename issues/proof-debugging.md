@@ -65,6 +65,25 @@ The strongest argument against the proposal is that every form is one more name 
 5. Whether `ensure!` belongs to the language's library, or is left to `if` with a named condition.
 6. Whether a build that evaluates logical code at run time, option 2, is ever wanted.
 
+## Helper-contract diagnostics (I18c)
+
+[I18's library-contract work](library-contract-completeness.md) supplies result
+and state relations that helpers currently omit. The diagnostic counterpart is
+still a proposal: show the failed goal, its captured versions, the selected
+callee contract/view and the evidence actually available at the caller. Where
+known, show that related evidence concerns an older version, went out of scope,
+or belongs to a stronger unavailable view.
+
+A failed search does not prove that the goal is false or that the contract is
+logically insufficient. Distinguish a missing explicitly exported equation from
+failure to derive a consequence of existing facts. A suggestion to strengthen a
+helper's contract is advice, not an inferred theorem or an automatically inserted
+assumption. Preserve privacy and ordinary modular checking; diagnostics must
+not make private runtime bodies usable as proof evidence.
+
+No new inspection syntax, minimum-fact search or automatic contract synthesis
+is adopted by I18's library direction. The existing interface questions remain.
+
 ## Log
 
 ### 2026-11-16, conversation with the owner on specifications
@@ -89,3 +108,10 @@ The reply revises the proposal above. It is still a proposal.
   1. *A closed expression, when the program is checked.* It is evaluated by the checker, since logic functions are pure and total, and the value is put in a diagnostic: `debug::value(sum(seq![1, 2, 3]))` reports `6`.
   2. *An expression that mentions runtime values, when the program is checked.* It has no one value, because the function is checked once for every input. What can be shown is the expression after simplification, and the facts in scope that mention it.
   3. *When the program runs.* Nothing logical exists to print. A quantity that can be computed is computed again by runtime code, with a proof that what was computed is the logical value, and that is printed: `let (n, same) = v.len();` and then `println!("{n}")`.
+
+### 2026-11-29, I18 helper-contract diagnostics retained separately
+
+The owner agreed to the library-contract completeness direction. Link its I18c
+diagnostic work here: distinguish available facts, captured versions, static
+contract views and failed proof search. The diagnostic recommendation remains
+open; no new reporting syntax or implementation is claimed.

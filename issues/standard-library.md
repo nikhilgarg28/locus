@@ -544,3 +544,13 @@ do not mark a verified Rc/Arc implementation complete. No further equality
 policy spike is planned. [Registration](equality-bundle-registration.md) begins
 with real std blanket metadata, then downstream metadata extraction, then
 kernel-checked laws once an encoding exists. No other ledger item is closed.
+
+### 2026-11-29, I18 contract-completeness direction agreed
+
+The owner agreed to start with mem::replace and export precise result/state
+relations through existing named meta results. [Movement and collection
+contracts](library-contract-completeness.md) records I18a/I18b: snapshots for
+exact movement, unchanged native bounds, model consequences, and complete
+helper interfaces without runtime unfolding. Exact signatures, framing and
+proof validation remain open. I18c stays with [proof debugging](proof-debugging.md)
+as a separate diagnostic proposal. No new mechanism or active trust is adopted.
