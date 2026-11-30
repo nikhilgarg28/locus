@@ -1,6 +1,6 @@
 # Permissioned Cell: candidate stdlib workload
 
-This is the proposed `locus::cell::Cell` API and its clients, kept in future crate
+This is the owner-adopted `locus::cell::Cell` architecture and its candidate API/clients, kept in future crate
 form so a Locus compiler can eventually check it. **It is not a working or
 verified stdlib crate.** Cargo cannot compile `.lc`, and `locus::cell_bridge`
 does not exist. No source here depends on executable spike code.
@@ -34,6 +34,13 @@ The instance proof is written explicitly because meta inputs are not adopted.
 Proof search may fill `_`; it does not make this requirement disappear from the
 native checking context or ordinary Rust export restrictions. The permission is
 a runtime non-`Copy` ZST. Only the facts about it travel through meta results.
+
+Creation gets the pair's identity from authenticated fresh resource creation.
+That identity could have a Nat representation; copying it creates no permission.
+The earlier weak mint contract promises no freshness and is unchanged. The
+resource core's opaque Loc API is retained; no second identity mechanism is
+introduced. I14's architecture is settled, while the gates below remain in
+[physical bridges](../../issues/resource-physical-bridges.md#cell-wrapper-follow-up-from-settled-i14).
 
 ## What remains to check
 

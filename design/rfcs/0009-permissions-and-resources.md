@@ -392,14 +392,24 @@ An external cell capability can be read through `&Perm` and written through
 with `UnsafeCell` snapshotting to `Unit`: the cell's public snapshot does not
 magically acquire its contents. A bridge relates contents to the capability.
 
-**Candidate cell workload (not an activated bridge).** The owner requested a
-stdlib wrapper, recorded in [the cell study](../../studies/cell-wrapper/README.md)
+**Owner-adopted cell architecture (not an activated bridge).** After the
+experiment and identity clarification, the owner settled I14. The stdlib wrapper
+is recorded in [the cell study](../../studies/cell-wrapper/README.md)
 and tested independently by [the Rust spike](../../spikes/cell-wrapper/REPORT.md).
 Its minimum interface is creation, shared Copy read, exclusive-permission
 replacement, and consuming extraction. Base operations have no observation
 bound on T; exact content evidence is conditional on `T: StableSnapshot`.
 The permission is a non-Copy runtime token, not a meta result. Its frozen content
 is an explicit typed description, never a global instance-to-payload accessor.
+
+Cell construction reuses the resource core's fresh authenticated instance,
+binding the cell and permission to that same identity. Logical identity may
+be represented by a Nat, but its representation grants no authority and the
+existing opaque Loc interface is unchanged. Ordinary weak mint still promises
+neither equality nor inequality between calls; it is not the source of the
+resource freshness theorem. There is no new arbitrary logic-level mint or
+independent cell identity service. Equal copyable labels cannot fabricate a
+full authenticated permission.
 
 The bridge must authenticate the full content fragment, preserve correspondence
 to the actual std Cell, and retire the binding when the cell is destroyed or
@@ -422,7 +432,10 @@ replacement and then drops the old value; if that destructor panics, the new
 value has already been installed. No normal-return proof is delivered on that
 path. The bridge's global correspondence must remain valid nonetheless.
 Protected base-instance projections, conditional storage, actual proof checking
-and the complete physical implementation remain [I14 gates](../../issues/interior-state-capabilities.md).
+and the complete physical implementation remain
+[physical-bridge gates](../../issues/resource-physical-bridges.md#cell-wrapper-follow-up-from-settled-i14).
+The next open policy is [dynamic borrow guards](../../issues/dynamic-borrow-guards.md)
+(I15), followed by broader lock invariants (I16).
 
 A mutex protecting a value whose own proof field states `left + right === 100`
 already gets validity from `contracts.invariants.observed`. Directly assigning
@@ -562,8 +575,10 @@ constraints that the physical bridge must respect.
 - [Iterator resolution policy](../../issues/iterator-loan-resolution.md) is settled;
   [loan composition](../../issues/resource-loan-composition.md) retains exact
   endpoints, yielded descendants, cleanup translation and adapter certificates.
-- [Interior-state capabilities](../../issues/interior-state-capabilities.md):
-  authenticated last-write observations through shared cell handles (I14).
+- [Interior-state capabilities](../../issues/interior-state-capabilities.md) (I14)
+  is settled architecturally; physical bridges retains implementation gates.
+- [Dynamic borrow guards](../../issues/dynamic-borrow-guards.md) (I15): temporary
+  access acquired by runtime checks, with failure, release and forgetting.
 - [Owner dismantling](../../issues/resource-owner-dismantling.md): consuming owners,
   Drop, pinning and terminal-state invariants.
 - [Permissioned pointers](../../issues/permissioned-pointers.md) retains the wider

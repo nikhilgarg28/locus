@@ -76,6 +76,33 @@ Snap<T>. The record's closure does not close the bridge work below.
 These are proof, integration and implementation gates, not a request to choose
 the rejected global content accessor again.
 
+## Cell-wrapper follow-up from settled I14
+
+The owner chose the external authenticated cell capability in
+[I14](interior-state-capabilities.md). Retain these gates here rather than
+keeping its architectural decision open:
+
+- Authenticate the cell-specific full fragment and preserve its correspondence
+  through create/get/replace/consume/drop. Current content is explicit typed
+  state; there is no global identity-to-content lookup. Expanded positivity and
+  the joint consistency review apply to higher-order payloads too.
+- Obtain the cell/permission identity from the resource core's fresh creation.
+  Copyable labels, including Nat representations, never manufacture authority.
+  Weak mint remains unrelated-result generation with no freshness guarantee.
+- Implement bound-free base capability storage/identity access and conditional
+  typed observations under StableSnapshot, including final-field projections.
+- Complete the shared-alias last-write and historical-observation Locus proofs,
+  and check one runtime implementation in both native and refined contexts.
+- Keep proof-dependent first-class operations out of ordinary Rust exports
+  that cannot enforce their identity requirements. The tested scoped-brand
+  interface is one safe alternative; a broader native export is separate work.
+- Account for cell destruction before its permission, consuming handoff,
+  and set's old-value destructor after replacement has committed. Do not turn
+  normal-return meta results into unwind certificates.
+
+The [cell report](../spikes/cell-wrapper/REPORT.md) distinguishes executed Rust
+tests from these unverified obligations. No new primitive trust is active.
+
 ## Acceptance evidence
 
 - Native Box and Vec push/pop with exact snapshots and initialization facts.
@@ -137,3 +164,11 @@ discussion to repair regions. The typed-content issue closes for architecture;
 this issue retains its physical correspondence, exact contracts, conditional
 interpretation and validation checklist. No kernel or Locus verification is
 claimed by that decision, and RFC 0009 remains proposed.
+
+### 2026-11-29, I14 settled; cell integration gates retained
+
+The owner approved the external cell capability and reusing authenticated
+resource creation for its identity, then asked to mark the issue settled.
+Record its physical correspondence, conditional storage, export and proof gates
+here. Neither the scoped Rust brand nor a minted Nat alone establishes the
+first-class Locus bridge. I15 now discusses dynamic RefCell-style guards.

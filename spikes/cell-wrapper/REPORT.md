@@ -148,7 +148,7 @@ does not establish shared-state synchronization, RefCell or Mutex invariants.
 
 ## 6. Recommendation and remaining gates
 
-Proceed with this wrapper as the first I14 library target: external permission,
+The owner subsequently adopted this wrapper as the first I14 library target: external permission,
 shared Copy read, replacement, consuming extraction, explicit identity and no
 unrestricted native alias. Implement the proof bridge before claiming last-write
 proofs. Keep RefCell/Mutex acquisition and general shared invariants separate.
@@ -157,3 +157,11 @@ The first-class identity/export choice, conditional content storage, protected
 base/final-field projections, authenticated bridge, proof completion and compiler
 integration remain gates. The scoped Rust mirror does not resolve them. This
 workload needs no new linear logical sort or meta-input mechanism.
+
+**Decision follow-up:** I14 is closed for architecture. Reuse fresh authenticated
+resource creation for the pair's logical identity. Nat labels are copyable;
+authority remains in the non-Copy token. Ordinary weak mint is unchanged and
+does not provide freshness. The resource Loc API is not replaced by this
+decision. Integration gates move to resource-physical-bridges; I15's dynamic
+RefCell-style guards are the next discussion. No new tests or proof results
+are implied by recording the decision.

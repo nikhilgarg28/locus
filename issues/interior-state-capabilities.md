@@ -1,10 +1,37 @@
 # Persistent interior-state observations and last-write facts
 
 - **Kind:** decision
-- **Status:** open
+- **Status:** closed
+- **Closed by:** the owner
 - **Blocks:** I14 Cell-style state reasoning, followed by RefCell and Mutex protocols
 
-## Question
+## Adopted architecture
+
+The owner settled I14 after the cell experiment and the clarification about
+minted identities. Use an external authenticated non-Copy runtime permission:
+shared permission access for Copy reads, exclusive permission access for
+replacement, and consuming extraction. Keep runtime storage and base operations
+free of Model/Snapshot bounds; persistent typed content is conditional on
+StableSnapshot. No unrestricted native Cell alias is exposed.
+
+Creation obtains one fresh resource instance and binds both the physical cell
+and its permission to it. Reuse the resource core's authenticated creation;
+do not add a separate cell-specific freshness mechanism. A Nat can represent
+an identity, but this decision does not replace the core's opaque Loc API or
+choose a public representation. The existing weak mint contract (unrelated
+results, possibly the same Nat) remains unchanged and supplies no freshness
+theorem. Copying an identity never creates or duplicates resource authority.
+
+The Locus API uses explicit same-instance proof inputs. These cannot simply be
+erased in an ordinary Rust export. The scoped brand tested in Rust is a separate
+safe interface, not proof that first-class logical identity survives erasure.
+
+This closes the architectural choice, not the implementation or trust gates.
+Those are retained in [physical bridges](resource-physical-bridges.md#cell-wrapper-follow-up-from-settled-i14).
+RFC 0009 remains proposed; no active trust entry changes. The next discussion
+is [I15: dynamic borrow guards](dynamic-borrow-guards.md).
+
+## Original question
 
 How does verified code establish that a read through a shared cell handle
 returns the value most recently written, while aliases and ordinary Rust can
@@ -13,12 +40,10 @@ support a weaker guarantee: every read returns some valid value. They do not
 identify successive observations or describe current mutable contents.
 
 [RFC 0009 section 8](../design/rfcs/0009-permissions-and-resources.md#8-interior-state-mutexes-and-unsafe-interoperability)
-sketches an external capability, readable through &Perm and updated through
-&mut Perm. The owner adopted the affine resource baseline, not a complete cell
-API or a shared-invariant protocol. This is the next discussion after the
-iterator framing/cleanup decision.
+records the external-capability direction, readable through &Perm and updated
+through &mut Perm. I14 does not settle a dynamic shared-invariant protocol.
 
-## Candidate directions
+## Directions considered
 
 1. Use an external authenticated non-Copy capability for the cell's current
    state. Shared handles identify the cell; every state change requires access
@@ -31,18 +56,18 @@ iterator framing/cleanup decision.
    for shared ownership, but requires the later guard, failure and shared-
    invariant design; do not assume these protocols exist for free.
 
-Direction 1 is the recommendation, not an adopted API. Begin with a u32 payload,
-then generic Copy reads and replacement returning the old T. Replacement avoids
-making the primitive drop the old payload; set and arbitrary payload destructors
-need their own panic/correspondence accounting.
+Direction 1 is adopted. Replacement returns the old T without dropping it;
+set composes replacement and dropping the old value. Its old-value destructor
+may panic after replacement has committed, so correspondence must remain valid
+even though an unwind supplies no normal-return certificate.
 
-The owner has now requested a wrapper/spike in this direction. The candidate
+The candidate
 [stdlib workload](../studies/cell-wrapper/README.md) and
 [executed Rust report](../spikes/cell-wrapper/REPORT.md) supply it without closing
 the unresolved bridge/export decisions. The Rust API uses scoped brands; the
 Locus source uses explicit instance evidence and is not checked by a compiler.
 
-## Remaining gates after the cell experiment
+## Implementation gates retained in physical bridges
 
 - Authenticate the cell-specific full content fragment and its physical bridge;
   keep explicit typed observations and the global-lookup prohibition.
@@ -57,7 +82,7 @@ Locus source uses explicit instance evidence and is not checked by a compiler.
 - Specify retirement when the cell drops before its token and correspondence
   through set's old-value destructor. Replace is the smaller primitive.
 
-## Requirements to resolve
+## Requirements carried into the adopted design
 
 - Bind the capability to this cell with an authenticated instance identity or
   a brand. Ordinary ghost state, matching an address, or generic create at a
@@ -71,8 +96,8 @@ Locus source uses explicit instance evidence and is not checked by a compiler.
 - All mutation routes, including native calls, helpers, callbacks, destructors
   and unsafe interop, must respect the physical bridge. Exposing an unrestricted
   std Cell alias with set cannot preserve a capability's exact current-content
-  claim. Choose whether to prohibit such exposure initially or offer a scoped
-  handoff with suspension and authenticated re-observation on return.
+claim. Prohibit such exposure initially; a richer scoped handoff remains a
+separate design requiring suspension and authenticated re-observation.
 - Keep capability construction/nonduplication, ordinary Rust ownership, moves,
   forgetting and destruction explicit. A capability is a runtime non-Copy ZST,
   not a duplicable proof or an erased meta result. No new synchronization or
@@ -117,3 +142,16 @@ negative control shows why same-instance proof inputs cannot simply be erased
 from an exported method. The report distinguishes measured Rust results from
 unverified Locus obligations. No decided litmus outcome or active trust entry
 changes; I14 remains open for the explicit gates above.
+
+### 2026-11-29, owner settles I14 and the role of minted identity
+
+After the distinction between a copyable logical label, weak mint, authenticated
+fresh resource creation and ordinary Rust export, the owner said:
+
+> sounds good - please feel free to update if you want to, mark the issue settled and move on
+
+Close the architectural decision. Reuse the resource core's fresh instance for
+the cell/permission pair, preserve weak mint's existing contract, and retain
+the non-Copy authenticated authority separately from its label. Move the bridge,
+conditional-storage, proof and export integration gates to resource-physical-bridges.
+Open I15's dynamic-borrow guard discussion without adopting that protocol.

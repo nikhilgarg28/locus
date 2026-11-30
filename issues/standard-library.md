@@ -478,3 +478,18 @@ The next owner discussion is
 facts for Cell-style shared handles, beyond the already-supported invariant of
 each returned value. No RefCell, Mutex, Rc/Arc or general iterator protocol is
 declared complete by this decision.
+
+### 2026-11-29, I14 cell architecture settled; I15 next
+
+The owner adopted the external authenticated cell capability after its spike,
+then confirmed reusing the resource core's fresh identity rather than treating
+ordinary weak mint as fresh authority. [I14](interior-state-capabilities.md) is
+closed architecturally. Its base operations need no Model/Snapshot bound; typed
+content evidence is conditional. Copyable identity labels do not duplicate the
+permission, and proof-input export restrictions remain in force.
+
+[Physical bridges](resource-physical-bridges.md#cell-wrapper-follow-up-from-settled-i14)
+retains the actual correspondence, storage, projection, export and proof gates.
+[I15 dynamic borrow guards](dynamic-borrow-guards.md) is now the next discussion:
+RefCell-style acquisition, failure, release, forgetting and guarded observations.
+Mutex/shared invariants (I16) and Rc/Arc (I17) are not settled by I14.
