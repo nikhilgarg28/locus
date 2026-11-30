@@ -392,6 +392,38 @@ An external cell capability can be read through `&Perm` and written through
 with `UnsafeCell` snapshotting to `Unit`: the cell's public snapshot does not
 magically acquire its contents. A bridge relates contents to the capability.
 
+**Candidate cell workload (not an activated bridge).** The owner requested a
+stdlib wrapper, recorded in [the cell study](../../studies/cell-wrapper/README.md)
+and tested independently by [the Rust spike](../../spikes/cell-wrapper/REPORT.md).
+Its minimum interface is creation, shared Copy read, exclusive-permission
+replacement, and consuming extraction. Base operations have no observation
+bound on T; exact content evidence is conditional on `T: StableSnapshot`.
+The permission is a non-Copy runtime token, not a meta result. Its frozen content
+is an explicit typed description, never a global instance-to-payload accessor.
+
+The bridge must authenticate the full content fragment, preserve correspondence
+to the actual std Cell, and retire the binding when the cell is destroyed or
+consumed. The cell-specific permission maintains a full-holding invariant;
+clients cannot extract and abandon its underlying fragment and still call it
+full. Descriptions of hypothetical empty pieces return None rather than inventing
+a payload. Neither privacy alone nor a user-maintained shadow establishes these
+physical facts. This narrows the proposed `trusted.resources.memory` obligation;
+it adds no active assumption to TRUST.md.
+
+Ordinary Rust export remains a gate: simply erasing a same-instance proof from
+get/replace permits the wrong cell's token. The executable experiment instead
+uses scoped brands, which prevent that mix-up but constrain escaping values.
+The two APIs are deliberately distinguished; the brand test does not validate
+first-class proof-dependent erasure. Unrestricted native Cell aliases are absent.
+Consuming native handoff and a fresh return boundary are tested only in Rust.
+
+Replacement does not drop its returned old value. A convenience set performs
+replacement and then drops the old value; if that destructor panics, the new
+value has already been installed. No normal-return proof is delivered on that
+path. The bridge's global correspondence must remain valid nonetheless.
+Protected base-instance projections, conditional storage, actual proof checking
+and the complete physical implementation remain [I14 gates](../../issues/interior-state-capabilities.md).
+
 A mutex protecting a value whose own proof field states `left + right === 100`
 already gets validity from `contracts.invariants.observed`. Directly assigning
 `left` breaks existing rules, not a newly discovered mutex rule. A permitted

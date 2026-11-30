@@ -1,0 +1,8 @@
+// EXPECTED REJECTION (not a decided litmus or a compiler result).
+use crate::cell::{BaseCell, Cell};
+fn wrong_cell() {
+    let (a, mut pa) # { bound: ba } = <Cell<u32> as BaseCell<u32>>::new(1);
+    let (b, pb) # { bound: bb } = <Cell<u32> as BaseCell<u32>>::new(2);
+    <Cell<u32> as BaseCell<u32>>::replace(&b, &mut pa, 7, _);
+    // ba relates a/pa; bb relates b/pb. Neither proves b/pa.
+}

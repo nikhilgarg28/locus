@@ -1,0 +1,13 @@
+error[E0382]: use of moved value: `p`
+ --> /workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/permission_after_native_transfer.rs:6:30
+  |
+4 |     with_cell(1, |c, p| {
+  |                      - move occurs because `p` has type `Permit<'_, i32>`, which does not implement the `Copy` trait
+5 |         let _raw = c.into_std(p);
+  |                               - value moved here
+6 |         std::hint::black_box(p);
+  |                              ^ value used here after move
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.

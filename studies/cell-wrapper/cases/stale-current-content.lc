@@ -1,0 +1,9 @@
+// EXPECTED REJECTION. Old snapshots are historical, not current authority.
+use crate::cell::{ObservedCell, Cell};
+fn stale() {
+    let (c, mut p) # { bound: b, stored: old } =
+        <Cell<u32> as ObservedCell<u32>>::new(3);
+    <Cell<u32> as ObservedCell<u32>>::replace(&c, &mut p, 7, b);
+    let r = <Cell<u32> as ObservedCell<u32>>::get(&c, &p, _);
+    let wrong: @(r === 3) = _;
+}

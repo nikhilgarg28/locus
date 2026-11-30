@@ -1,0 +1,13 @@
+error[E0382]: borrow of moved value: `p`
+ --> /workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/permission_forgotten.rs:6:15
+  |
+4 |     with_cell(1, |c, p| {
+  |                      - move occurs because `p` has type `Permit<'_, i32>`, which does not implement the `Copy` trait
+5 |         std::mem::forget(p);
+  |                          - value moved here
+6 |         c.get(&p);
+  |               ^^ value borrowed here after move
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.

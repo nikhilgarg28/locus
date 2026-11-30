@@ -1,0 +1,22 @@
+error[E0277]: `Cell<u32>` cannot be shared between threads safely
+  --> /workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/not_sync.rs:5:12
+   |
+ 5 |     sync::<PCell<'static, u32>>();
+   |            ^^^^^^^^^^^^^^^^^^^ `Cell<u32>` cannot be shared between threads safely
+   |
+   = help: within `PCell<'static, u32>`, the trait `Sync` is not implemented for `Cell<u32>`
+   = note: if you want to do aliasing and mutation between multiple threads, use `std::sync::RwLock` or `std::sync::atomic::AtomicU32` instead
+note: required because it appears within the type `PCell<'static, u32>`
+  --> /workspace/locus-cell-spike/spikes/cell-wrapper/src/lib.rs:15:12
+   |
+15 | pub struct PCell<'id, T> {
+   |            ^^^^^
+note: required by a bound in `sync`
+  --> /workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/not_sync.rs:3:12
+   |
+ 3 | fn sync<T: Sync>() {}
+   |            ^^^^ required by this bound in `sync`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0277`.

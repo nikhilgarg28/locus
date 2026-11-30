@@ -36,6 +36,27 @@ then generic Copy reads and replacement returning the old T. Replacement avoids
 making the primitive drop the old payload; set and arbitrary payload destructors
 need their own panic/correspondence accounting.
 
+The owner has now requested a wrapper/spike in this direction. The candidate
+[stdlib workload](../studies/cell-wrapper/README.md) and
+[executed Rust report](../spikes/cell-wrapper/REPORT.md) supply it without closing
+the unresolved bridge/export decisions. The Rust API uses scoped brands; the
+Locus source uses explicit instance evidence and is not checked by a compiler.
+
+## Remaining gates after the cell experiment
+
+- Authenticate the cell-specific full content fragment and its physical bridge;
+  keep explicit typed observations and the global-lookup prohibition.
+- Implement conditional content storage and base instance/final-field projection
+  without imposing Snapshot or Model on the runtime container.
+- Decide which ordinary Rust interface to offer: proof-dependent first-class
+  operations cannot be exported by dropping their identity preconditions. A
+  scoped brand works in the experiment; runtime IDs or coupled ownership are
+  other choices. This is not a request to weaken the existing export rule.
+- Complete the Locus proof holes and check its single runtime implementation in
+  both native and refined contexts. Rust/Miri success does not settle this.
+- Specify retirement when the cell drops before its token and correspondence
+  through set's old-value destructor. Replace is the smaller primitive.
+
 ## Requirements to resolve
 
 - Bind the capability to this cell with an authenticated instance identity or
@@ -80,3 +101,19 @@ The owner said:
 Close the reviewed iterator policy, retain its existing validation gates, and
 open I14's focused cell-capability discussion. Record alternatives and the
 suggested first workload without claiming that the owner has selected this API.
+
+### 2026-11-29, cell-wrapper workload and executable experiment
+
+The owner said:
+
+> Sure, let's build one such wrapper in stdlib - feel free to do a spike on it if you want to?
+
+Added a candidate future Locus crate under studies/cell-wrapper, including
+bridge schemas, wrapper bodies and shared-alias/historical-content clients.
+An independent safe Rust implementation under spikes/cell-wrapper uses a scoped
+brand and an affine ZST permission. It tests replacement, aliasing, native
+handoff, non-observable payloads and destructor failures. The runnable unbranded
+negative control shows why same-instance proof inputs cannot simply be erased
+from an exported method. The report distinguishes measured Rust results from
+unverified Locus obligations. No decided litmus outcome or active trust entry
+changes; I14 remains open for the explicit gates above.

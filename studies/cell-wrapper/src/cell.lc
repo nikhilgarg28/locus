@@ -1,0 +1,94 @@
+use crate::bridge::{BaseCellBridge, ObservedCellBridge, Bridge, CellSlot, CellPermit, content};
+use locus::{Maybe, StableSnapshot};
+
+// No bound on T. The slot owns the real std::cell::Cell<T>; the permission is
+// external. Current payloads are NOT included in this cell's snapshot/model.
+// No Deref/AsRef<Cell<T>>, public raw field, or native mutation callback.
+pub struct Cell<T> { slot: CellSlot<T> }
+
+pub trait BaseCell<T> {
+    fn new(x: T) -> (out: (Cell<T>, CellPermit<T>)) # {
+        bound: @(snap!(out.0.slot.instance) === snap!(out.1.instance)),
+    };
+    fn get(&self, p: &CellPermit<T>,
+        bound: @(snap!(self.slot.instance) === snap!(p.instance))) -> T where T: Copy;
+    fn replace(&self, p: &mut CellPermit<T>, x: T,
+        bound: @(snap!(self.slot.instance) === snap!(p.instance))) -> T # {
+        bound: @(snap!(self.slot.instance) === snap!(final!(p).instance)),
+    };
+    fn into_inner(self, p: CellPermit<T>,
+        bound: @(snap!(self.slot.instance) === snap!(p.instance))) -> T;
+}
+
+pub trait ObservedCell<T: StableSnapshot> refines BaseCell<T> {
+    fn new(x: T) -> (out: (Cell<T>, CellPermit<T>)) # {
+        stored: @(content(snap!(out.1)) === Maybe::Some(snap!(x))),
+    };
+    fn get(&self, p: &CellPermit<T>,
+        bound: @(snap!(self.slot.instance) === snap!(p.instance))) -> (r: T) # {
+        read: @(content(snap!(p)) === Maybe::Some(snap!(r))),
+    } where T: Copy;
+    fn replace(&self, p: &mut CellPermit<T>, x: T,
+        bound: @(snap!(self.slot.instance) === snap!(p.instance))) -> (old: T) # {
+        previous: @(content(snap!(p)) === Maybe::Some(snap!(old))),
+        stored: @(content(snap!(final!(p))) === Maybe::Some(snap!(x))),
+    };
+    fn into_inner(self, p: CellPermit<T>,
+        bound: @(snap!(self.slot.instance) === snap!(p.instance))) -> (r: T) # {
+        read: @(content(snap!(p)) === Maybe::Some(snap!(r))),
+    };
+}
+
+// Candidate conditional-implementation spelling follows the refinement study.
+// One runtime body is checked natively for EVERY T and again under StableSnapshot.
+// The stronger bound below belongs to evidence, not the native method surface.
+// Native checks establish identity requirements independently of typed contents.
+impl<T: StableSnapshot> ObservedCell<T> for Cell<T> {
+    fn new(x: T) -> (out: (Self, CellPermit<T>)) # {
+        bound: @(snap!(out.0.slot.instance) === snap!(out.1.instance)),
+        stored: @(content(snap!(out.1)) === Maybe::Some(snap!(x))),
+    } {
+        let (slot, p) = <Bridge as ObservedCellBridge<T>>::new(x);
+        (Self { slot }, p) # { bound: _, stored: _ }
+    }
+
+    fn get(&self, p: &CellPermit<T>,
+        bound: @(snap!(self.slot.instance) === snap!(p.instance))) -> (r: T) # {
+        read: @(content(snap!(p)) === Maybe::Some(snap!(r))),
+    } where T: Copy {
+        let r = <Bridge as ObservedCellBridge<T>>::get(&self.slot, p, bound);
+        r # { read: _ }
+    }
+
+    fn replace(&self, p: &mut CellPermit<T>, x: T,
+        bound: @(snap!(self.slot.instance) === snap!(p.instance))) -> (old: T) # {
+        bound: @(snap!(self.slot.instance) === snap!(final!(p).instance)),
+        previous: @(content(snap!(p)) === Maybe::Some(snap!(old))),
+        stored: @(content(snap!(final!(p))) === Maybe::Some(snap!(x))),
+    } {
+        let old = <Bridge as ObservedCellBridge<T>>::replace(&self.slot, p, x, bound);
+        old # { bound: _, previous: _, stored: _ }
+    }
+
+    fn into_inner(self, p: CellPermit<T>,
+        bound: @(snap!(self.slot.instance) === snap!(p.instance))) -> (r: T) # {
+        read: @(content(snap!(p)) === Maybe::Some(snap!(r))),
+    } {
+        let r = <Bridge as ObservedCellBridge<T>>::into_inner(self.slot, p, bound);
+        r # { read: _ }
+    }
+}
+
+// Base convenience method: no Snapshot/Model bound, no extra physical trust.
+// This does NOT promise rollback. The new value is installed before old drops.
+// The identity requirement cannot simply disappear in a plain Rust export.
+impl<T> Cell<T> {
+    pub fn set(&self, p: &mut CellPermit<T>, x: T,
+        bound: @(snap!(self.slot.instance) === snap!(p.instance))) # {
+        bound: @(snap!(self.slot.instance) === snap!(final!(p).instance)),
+    } {
+        let old = <Self as BaseCell<T>>::replace(self, p, x, bound);
+        drop(old);
+        () # { bound: _ }
+    }
+}

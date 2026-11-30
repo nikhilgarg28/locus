@@ -1,0 +1,71 @@
+// PROPOSED INTERFACE SCHEMAS, not active trusted declarations.
+// These prospective library types do not exist yet. Neither has a public
+// constructor. CellPermit<T> owns an authenticated exclusive content fragment
+// at the CellSlot<T>'s instance. Its physical authority stays in the bridge.
+// Both types are nameable without T: Snapshot/Model/StableSnapshot.
+// CellPermit has a sealed full-holding invariant. The underlying fragment is
+// not exposed for generic abandonment/update while retaining this wrapper.
+pub use locus::cell_bridge::{CellSlot, CellPermit};
+use locus::{Maybe, Snapshot, StableSnapshot};
+
+// Conditional representation interface; not a location -> payload lookup.
+// A snapshot contains explicit frozen typed content. Empty hypothetical pieces
+// must return None: we cannot invent a Snap<T> for an uninhabited T.
+// This interface's implementation and conditional normalization remain gates.
+pub trait FrozenCellContent<T: StableSnapshot>: Snapshot {
+    logic fn content(s: Snap<Self>) -> Maybe<Snap<T>>;
+}
+
+pub logic fn content<T: StableSnapshot>(s: Snap<CellPermit<T>>) -> Maybe<Snap<T>> {
+    <CellPermit<T> as FrozenCellContent<T>>::content(s)
+}
+
+pub struct Bridge;
+
+// .instance denotes a protected, immutable base field, visible to this library
+// module. It is NOT a public writable field or an implementable identity trait.
+// Capturing it must not require the conditional snapshot of the entire token.
+// Export/elaboration of this base projection is explicitly still a gate.
+pub trait BaseCellBridge<T> {
+    fn new(x: T) -> (out: (CellSlot<T>, CellPermit<T>)) # {
+        bound: @(snap!(out.0.instance) === snap!(out.1.instance)),
+    };
+    fn get(c: &CellSlot<T>, p: &CellPermit<T>,
+        bound: @(snap!(c.instance) === snap!(p.instance))) -> T where T: Copy;
+    fn replace(c: &CellSlot<T>, p: &mut CellPermit<T>, x: T,
+        bound: @(snap!(c.instance) === snap!(p.instance))) -> T # {
+        bound: @(snap!(c.instance) === snap!(final!(p).instance)),
+    };
+    fn into_inner(c: CellSlot<T>, p: CellPermit<T>,
+        bound: @(snap!(c.instance) === snap!(p.instance))) -> T;
+}
+
+// Stronger evidence for THE SAME methods, never a second runtime implementation.
+// The identity proof is a native requirement too; conditional contents cannot
+// justify it. All successful new/live permit pairs have a full fragment, so
+// actual content is Some, even though the observer handles hypothetical Empty.
+pub trait ObservedCellBridge<T: StableSnapshot> refines BaseCellBridge<T> {
+    fn new(x: T) -> (out: (CellSlot<T>, CellPermit<T>)) # {
+        stored: @(content(snap!(out.1)) === Maybe::Some(snap!(x))),
+    };
+    fn get(c: &CellSlot<T>, p: &CellPermit<T>,
+        bound: @(snap!(c.instance) === snap!(p.instance))) -> (r: T) # {
+        read: @(content(snap!(p)) === Maybe::Some(snap!(r))),
+    } where T: Copy;
+    fn replace(c: &CellSlot<T>, p: &mut CellPermit<T>, x: T,
+        bound: @(snap!(c.instance) === snap!(p.instance))) -> (old: T) # {
+        previous: @(content(snap!(p)) === Maybe::Some(snap!(old))),
+        stored: @(content(snap!(final!(p))) === Maybe::Some(snap!(x))),
+    };
+    fn into_inner(c: CellSlot<T>, p: CellPermit<T>,
+        bound: @(snap!(c.instance) === snap!(p.instance))) -> (r: T) # {
+        read: @(content(snap!(p)) === Maybe::Some(snap!(r))),
+    };
+}
+
+// TRUST OBLIGATION, not a theorem supplied by these declarations:
+// new/get/replace/into_inner preserve physical correspondence, authenticity,
+// identity and lifetime validity. replace invokes no payload destructor. Native
+// slot destruction drops the payload once and retires the physical binding;
+// a leftover token cannot access a destroyed slot. A token's old observations
+// remain historical. Arbitrary logical construction cannot create this authority.

@@ -1,0 +1,4 @@
+// Candidate stdlib source workload. No compiler has checked these programs.
+pub mod bridge;
+pub mod cell;
+pub mod clients;
