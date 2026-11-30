@@ -1,0 +1,56 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test aliased_authority_needs_shared_validation_disjunction ... ok
+test finite_growth_and_weakening_preserve_every_sampled_frame ... ok
+test minting_lower_piece_has_update_then_split_shape ... ok
+test shrinking_authority_has_a_counterexample_frame ... ok
+test finite_algebra_unit_commutativity_associativity_and_valid_part ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 19 tests
+test argument_panic_is_outside_edit_and_keeps_valid_state ... ok
+test authority_growth_keeps_old_fragments_compatible ... ok
+test caught_panic_inside_critical_section_does_not_require_poison ... ok
+test condvar_poison_returns_valid_reacquired_guard ... ok
+test condvar_rechecks_predicate_and_observes_reacquired_state ... ok
+test forgetting_blocks_lock_but_exclusive_recovery_remains ... ok
+test fragment_can_outlive_owner_without_granting_memory_access ... ok
+test fragment_weakening_needs_no_lock ... ok
+test memory_permission_is_zero_sized ... ok
+test negative_control_poison_alone_does_not_repair_an_invariant ... ok
+test nonstatic_closure_payload_needs_no_snapshot ... ok
+test normal_update_validates_external_fragment ... ok
+test panic_after_completed_update_poisons_but_keeps_valid_state ... ok
+test reacquisition_does_not_preserve_old_exact_length ... ok
+test reentrant_try_lock_fails_without_destroying_outer_facts ... ok
+test replacing_whole_state_invalidates_old_instance_match ... ok
+test send_not_sync_payload_works_under_mutex ... ok
+test wrong_instance_is_rejected_even_at_same_length ... ok
+test several_threads_append_and_keep_fragments ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling locked-resources-spike v0.0.0 (/workspace/locus-lock-spike/spikes/locked-resources)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+     Running unittests src/lib.rs (target/debug/build/locked-resources-spike/1ba5df6d55ec03c7/out/locked_resources_spike-1ba5df6d55ec03c7)
+     Running unittests src/bin/edit_abort.rs (target/debug/build/locked-resources-spike/a4016bf57d28813e/out/edit_abort-a4016bf57d28813e)
+     Running tests/algebra.rs (target/debug/build/locked-resources-spike/7f905548feed0995/out/algebra-7f905548feed0995)
+     Running tests/protocol.rs (target/debug/build/locked-resources-spike/cc1dfcd30c17e66e/out/protocol-cc1dfcd30c17e66e)
+   Doc-tests locked_resources_spike

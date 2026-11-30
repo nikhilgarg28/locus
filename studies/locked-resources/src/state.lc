@@ -1,0 +1,72 @@
+use crate::bounds::{Bounds, auth as authority_piece, lower, grow_and_issue, bound_from_shared};
+use locus::{Nat, Resource};
+use locus::permissions::{Perm, create, held, location, update_in_place, split_off, validate_shared};
+// Proposed bound-free memory owner. Its base shape is available without T's
+// snapshot. This import denotes an unimplemented library bridge, not an axiom.
+use locus::memory::{Buffer, length};
+
+pub struct Handle {
+    index: usize,
+    token: Perm<Bounds>,
+    covered: @(held(snap!(token)) === lower(index + 1)),
+}
+
+pub struct BufferState<T> {
+    items: Buffer<T>,
+    auth: Perm<Bounds>,
+    ready: bool,
+    shape: @(held(snap!(auth)) === authority_piece(length(snap!(items.shape)))),
+}
+// No Model/Snapshot bound on the runtime type. Shape-only observation of the
+// protected buffer field is a preexisting memory-bridge elaboration gate.
+// The generic counter resource is distinct from the buffer's physical memory
+// authority. The proof field ties them; a counter token alone cannot read memory.
+
+impl<T> BufferState<T> {
+    pub fn new() -> Self {
+        let items = Buffer::new(); // base contract: length(shape) === 0
+        let auth = create(authority_piece(0), _);
+        Self { items, auth, ready: false, shape: _ }
+    }
+
+    pub fn append(&mut self, value: T) -> (h: Handle) # {
+        belongs: @(location(snap!(h.token)) === location(snap!(final!(self).auth))),
+        same_instance: @(location(snap!(final!(self).auth)) === location(snap!(self.auth))),
+    } {
+        let old_shape = snap!(self.items.shape);
+        let previous = self.shape;
+        let h = edit!(self => fields {
+            let index = fields.items.len(); // base fact index === length(old_shape)
+            fields.items.push(value);       // base fact new length === index + 1
+            let n = logic! { index + 1 };
+            let combined = logic! { Bounds::join(authority_piece(n), lower(n)) };
+            let allowed = logic! { grow_and_issue(length(old_shape), n, n, _, _) };
+            update_in_place(&mut fields.auth, combined, allowed);
+            let token = split_off(&mut fields.auth, authority_piece(n), lower(n), _);
+            let h = Handle { index, token, covered: _ };
+            h # { shape: _ }
+        });
+        // OPEN proof completion: the primitive contracts preserve instance;
+        // edit closes shape without reading the suspended owner's proof field.
+        h # { belongs: _, same_instance: _ }
+    }
+
+    pub(locus) fn read<'a>(&'a self, h: &Handle,
+        belongs: @(location(snap!(h.token)) === location(snap!(self.auth)))) -> &'a T {
+        let () # { compatible_or_same: compatible } =
+            validate_shared(&self.auth, &h.token, belongs);
+        let in_range = logic! {
+            bound_from_shared(length(snap!(self.items.shape)), model!(h.index) + 1, compatible)
+        };
+        self.items.get(h.index, _) // use h.covered, self.shape and in_range
+    }
+
+    pub fn set_ready(&mut self) { self.ready = true; }
+    pub fn is_ready(&self) -> (r: bool) # { agrees: @(r === model!(self.ready)) } {
+        self.ready # { agrees: _ }
+    }
+}
+
+// Send is a physical/library obligation, not inferred from logical erasure.
+// Target: BufferState<T>: Send when T: Send; mutex sharing needs no T: Sync.
+// No unsafe Send/Sync declaration is smuggled into this unverified workload.

@@ -1,0 +1,298 @@
+{
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
+  "commands": [
+    {
+      "label": "test-debug",
+      "argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+        "test",
+        "--offline"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "test-release",
+      "argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+        "test",
+        "--release",
+        "--offline"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "probe-library",
+      "argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--crate-name",
+        "locked_resources_spike",
+        "--crate-type=rlib",
+        "/workspace/locus-lock-spike/spikes/locked-resources/src/lib.rs",
+        "-o",
+        "/tmp/locus-locked-vqoefdig/liblocked_resources_spike.rlib"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "abort-build",
+      "argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+        "build",
+        "--offline",
+        "--bin",
+        "edit_abort"
+      ],
+      "exit": 0
+    }
+  ],
+  "cases": {
+    "permission_rc_not_send": {
+      "expected_error": "E0277",
+      "actual_codes": [
+        "E0277"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-lock-spike/spikes/locked-resources/validation/cases/permission_rc_not_send.rs",
+        "--extern",
+        "locked_resources_spike=/tmp/locus-locked-vqoefdig/liblocked_resources_spike.rlib",
+        "-o",
+        "/tmp/locus-locked-vqoefdig/permission_rc_not_send"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "permission_cell_not_sync": {
+      "expected_error": "E0277",
+      "actual_codes": [
+        "E0277"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-lock-spike/spikes/locked-resources/validation/cases/permission_cell_not_sync.rs",
+        "--extern",
+        "locked_resources_spike=/tmp/locus-locked-vqoefdig/liblocked_resources_spike.rlib",
+        "-o",
+        "/tmp/locus-locked-vqoefdig/permission_cell_not_sync"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "state_cell_not_sync": {
+      "expected_error": "E0277",
+      "actual_codes": [
+        "E0277"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-lock-spike/spikes/locked-resources/validation/cases/state_cell_not_sync.rs",
+        "--extern",
+        "locked_resources_spike=/tmp/locus-locked-vqoefdig/liblocked_resources_spike.rlib",
+        "-o",
+        "/tmp/locus-locked-vqoefdig/state_cell_not_sync"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "mutex_rc_not_sync": {
+      "expected_error": "E0277",
+      "actual_codes": [
+        "E0277"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-lock-spike/spikes/locked-resources/validation/cases/mutex_rc_not_sync.rs",
+        "--extern",
+        "locked_resources_spike=/tmp/locus-locked-vqoefdig/liblocked_resources_spike.rlib",
+        "-o",
+        "/tmp/locus-locked-vqoefdig/mutex_rc_not_sync"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "mutex_guard_not_send": {
+      "expected_error": "E0277",
+      "actual_codes": [
+        "E0277"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-lock-spike/spikes/locked-resources/validation/cases/mutex_guard_not_send.rs",
+        "--extern",
+        "locked_resources_spike=/tmp/locus-locked-vqoefdig/liblocked_resources_spike.rlib",
+        "-o",
+        "/tmp/locus-locked-vqoefdig/mutex_guard_not_send"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "guard_moved_into_wait": {
+      "expected_error": "E0382",
+      "actual_codes": [
+        "E0382"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-lock-spike/spikes/locked-resources/validation/cases/guard_moved_into_wait.rs",
+        "--extern",
+        "locked_resources_spike=/tmp/locus-locked-vqoefdig/liblocked_resources_spike.rlib",
+        "-o",
+        "/tmp/locus-locked-vqoefdig/guard_moved_into_wait"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "wait_while_reference_live": {
+      "expected_error": "E0505",
+      "actual_codes": [
+        "E0505"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-lock-spike/spikes/locked-resources/validation/cases/wait_while_reference_live.rs",
+        "--extern",
+        "locked_resources_spike=/tmp/locus-locked-vqoefdig/liblocked_resources_spike.rlib",
+        "-o",
+        "/tmp/locus-locked-vqoefdig/wait_while_reference_live"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "forge_fragment": {
+      "expected_error": "E0451",
+      "actual_codes": [
+        "unreachable_code",
+        "E0451"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-lock-spike/spikes/locked-resources/validation/cases/forge_fragment.rs",
+        "--extern",
+        "locked_resources_spike=/tmp/locus-locked-vqoefdig/liblocked_resources_spike.rlib",
+        "-o",
+        "/tmp/locus-locked-vqoefdig/forge_fragment"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "clone_fragment": {
+      "expected_error": "E0599",
+      "actual_codes": [
+        "E0599"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-lock-spike/spikes/locked-resources/validation/cases/clone_fragment.rs",
+        "--extern",
+        "locked_resources_spike=/tmp/locus-locked-vqoefdig/liblocked_resources_spike.rlib",
+        "-o",
+        "/tmp/locus-locked-vqoefdig/clone_fragment"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "shared_guard_cell_not_threadsafe": {
+      "expected_error": "E0277",
+      "actual_codes": [
+        "E0277"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-lock-spike/spikes/locked-resources/validation/cases/shared_guard_cell_not_threadsafe.rs",
+        "--extern",
+        "locked_resources_spike=/tmp/locus-locked-vqoefdig/liblocked_resources_spike.rlib",
+        "-o",
+        "/tmp/locus-locked-vqoefdig/shared_guard_cell_not_threadsafe"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "mutex_accepts_send_not_sync": {
+      "expected_error": null,
+      "actual_codes": [],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-lock-spike/spikes/locked-resources/validation/cases/mutex_accepts_send_not_sync.rs",
+        "--extern",
+        "locked_resources_spike=/tmp/locus-locked-vqoefdig/liblocked_resources_spike.rlib",
+        "-o",
+        "/tmp/locus-locked-vqoefdig/mutex_accepts_send_not_sync"
+      ],
+      "compile_exit": 0,
+      "execution": {
+        "argv": [
+          "/tmp/locus-locked-vqoefdig/mutex_accepts_send_not_sync"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "passed": true
+    },
+    "short_lived_payload": {
+      "expected_error": null,
+      "actual_codes": [],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-lock-spike/spikes/locked-resources/validation/cases/short_lived_payload.rs",
+        "--extern",
+        "locked_resources_spike=/tmp/locus-locked-vqoefdig/liblocked_resources_spike.rlib",
+        "-o",
+        "/tmp/locus-locked-vqoefdig/short_lived_payload"
+      ],
+      "compile_exit": 0,
+      "execution": {
+        "argv": [
+          "/tmp/locus-locked-vqoefdig/short_lived_payload"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "passed": true
+    }
+  },
+  "abort": {
+    "argv": [
+      "/workspace/locus-lock-spike/spikes/locked-resources/target/debug/edit_abort"
+    ],
+    "exit": -6,
+    "expected_signal": "SIGABRT",
+    "recovery_reached": false
+  }
+}

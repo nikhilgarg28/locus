@@ -1,0 +1,29 @@
+warning: unreachable expression
+ --> /workspace/locus-lock-spike/spikes/locked-resources/validation/cases/forge_fragment.rs:5:16
+  |
+4 |         instance: panic!(),
+  |                   -------- any code following this expression is unreachable
+5 |         lower: 1,
+  |                ^ unreachable expression
+  |
+  = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+error[E0451]: fields `instance` and `lower` of struct `Fragment` are private
+ --> /workspace/locus-lock-spike/spikes/locked-resources/validation/cases/forge_fragment.rs:4:9
+  |
+3 |     let _ = Fragment {
+  |             -------- in this type
+4 |         instance: panic!(),
+  |         ^^^^^^^^ private field
+5 |         lower: 1,
+  |         ^^^^^ private field
+
+error: type `locked_resources_spike::Instance` is private
+ --> /workspace/locus-lock-spike/spikes/locked-resources/validation/cases/forge_fragment.rs:4:19
+  |
+4 |         instance: panic!(),
+  |                   ^^^^^^^^ private type
+
+error: aborting due to 2 previous errors; 1 warning emitted
+
+For more information about this error, try `rustc --explain E0451`.

@@ -15,6 +15,8 @@ are independent experiments, not implementations used by these Locus modules.
   workloads comparing model-default with snapshot-default plus postfix `#`.
 - [Permissioned cell study](cell-wrapper/README.md): a candidate stdlib wrapper,
   conditional content contracts, shared-alias clients and explicit bridge gates.
+- [Locked resource study](locked-resources/README.md): a candidate grow-only
+  buffer, external lower-bound fragments, mutex recovery and condition waits.
 
 Each directory has a Cargo manifest with a `.lc` library root, following the
 intended crate shape. The compiler and required library support do not exist yet;

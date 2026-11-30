@@ -1,0 +1,70 @@
+use locus::{Nat, Maybe, Resource};
+
+// Descriptions are pure, explicit values. There is no global current(instance).
+pub logic enum Bounds {
+    Conflict,
+    Defined { exact: Maybe<Nat>, lower: Nat },
+}
+pub logic fn auth(n: Nat) -> Bounds {
+    Bounds::Defined { exact: Maybe::Some(n), lower: 0 }
+}
+pub logic fn lower(n: Nat) -> Bounds {
+    Bounds::Defined { exact: Maybe::None, lower: n }
+}
+logic fn max(a: Nat, b: Nat) -> Nat { if a <= b { b } else { a } }
+
+impl Resource for Bounds {
+    logic fn empty() -> Self { lower(0) }
+    logic fn join(a: Self, b: Self) -> Self {
+        match (a, b) {
+            (Self::Conflict, _) | (_, Self::Conflict) => Self::Conflict,
+            (Self::Defined { exact: Maybe::Some(_), lower: _ },
+             Self::Defined { exact: Maybe::Some(_), lower: _ }) => Self::Conflict,
+            (Self::Defined { exact: Maybe::Some(n), lower: x },
+             Self::Defined { exact: Maybe::None, lower: y }) =>
+                Self::Defined { exact: Maybe::Some(n), lower: max(x, y) },
+            (Self::Defined { exact: Maybe::None, lower: x },
+             Self::Defined { exact: Maybe::Some(n), lower: y }) =>
+                Self::Defined { exact: Maybe::Some(n), lower: max(x, y) },
+            (Self::Defined { exact: Maybe::None, lower: x },
+             Self::Defined { exact: Maybe::None, lower: y }) => lower(max(x, y)),
+        }
+    }
+    logic fn valid(a: Self) -> Prop {
+        match a {
+            Self::Conflict => false,
+            Self::Defined { exact: Maybe::None, lower: _ } => true,
+            Self::Defined { exact: Maybe::Some(n), lower: k } => k <= n,
+        }
+    }
+    // OPEN kernel proofs over ALL descriptions, not merely the Rust finite set.
+    logic fn unit(a: Self) -> @(Self::join(a, Self::empty()) === a) { _ }
+    logic fn comm(a: Self, b: Self) -> @(Self::join(a,b) === Self::join(b,a)) { _ }
+    logic fn assoc(a: Self, b: Self, c: Self)
+        -> @(Self::join(Self::join(a,b),c) === Self::join(a,Self::join(b,c))) { _ }
+    logic fn valid_empty() -> @Self::valid(Self::empty()) { _ }
+    logic fn valid_part(a: Self, b: Self, p: @Self::valid(Self::join(a,b)))
+        -> @Self::valid(a) { _ }
+}
+
+pub logic fn update_allowed(a: Bounds, b: Bounds) -> Prop {
+    forall |frame: Bounds| Bounds::valid(Bounds::join(a,frame))
+        ==> Bounds::valid(Bounds::join(b,frame))
+}
+
+// Authority can grow while clients keep their lower fragments.
+pub logic fn grow_and_issue(n: Nat, m: Nat, k: Nat,
+    grows: @(n <= m), bounded: @(k <= m))
+    -> @update_allowed(auth(n), Bounds::join(auth(m), lower(k))) { _ }
+
+// A client may weaken a fragment without acquiring the authority's mutex.
+pub logic fn weaken(k: Nat, j: Nat, smaller: @(j <= k))
+    -> @update_allowed(lower(k), lower(j)) { _ }
+
+pub logic fn bound_from_shared(n: Nat, k: Nat,
+    evidence: @(Bounds::valid(Bounds::join(auth(n),lower(k))) || auth(n) === lower(k)))
+    -> @(k <= n) {
+    // OPEN: constructors distinguish Some from None, eliminating sameness;
+    // unfold validity of their join to obtain the numerical bound.
+    _
+}

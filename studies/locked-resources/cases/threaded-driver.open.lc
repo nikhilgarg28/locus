@@ -1,0 +1,17 @@
+// OPEN WORKLOAD: closure/spawn/join contracts and cross-thread resource adequacy
+// do not yet exist. Ordinary Rust execution is tested in the independent spike.
+use crate::state::BufferState;
+use crate::clients::{produce, wait_until_ready};
+use std::sync::{Arc, Mutex, Condvar};
+
+fn run() {
+    let state = Arc::new(Mutex::new(BufferState::<u32>::new()));
+    let cv = Arc::new(Condvar::new());
+    std::thread::scope(|scope| {
+        let state2 = Arc::clone(&state);
+        let cv2 = Arc::clone(&cv);
+        scope.spawn(move || produce(state2.as_ref(), cv2.as_ref()));
+        let guard = wait_until_ready(state.as_ref(), cv.as_ref());
+        drop(guard);
+    });
+}

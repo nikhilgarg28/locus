@@ -478,6 +478,39 @@ an invalid value. A lock invariant relating several objects outside the
 protected value remains the separate shared-invariant problem. This RFC does
 not certify arbitrary `Rc`, `Arc`, atomics or lock algorithms.
 
+**I16 experiment, not activated concurrency support.** The owner authorized
+testing a packaged-state approach in the
+[locked-resource spike](../../spikes/locked-resources/REPORT.md), with separate
+[Locus candidate programs](../../studies/locked-resources/README.md). A buffer's
+authoritative length and shape proof live inside one Mutex payload; clients
+hold lower-bound fragments. Ordinary shared validation supplies compatibility
+or sameness, with distinct descriptions excluding sameness. A protected edit
+updates the buffer and authority together. Growth and fragment weakening are
+frame-preserving; holding the lock alone cannot justify incompatible shrinking.
+
+The Rust experiment exercises real threads, poison recovery, forgetting,
+Condvar waits and Send/Sync boundaries. It supports this architecture without
+establishing the concurrent live-holdings theorem. Mutex<State> can be shared
+when State is Send even if State is not Sync. A physical permission must retain
+the transfer/sharing restrictions of the access it grants; no blanket auto-trait
+rule for Perm<R> follows from zero-sized erasure. Guard observations, mutex
+memory visibility and token movement across threads require explicit contracts
+and an adequacy argument before activation.
+
+Condvar wait consumes guarded access, permits interference and reacquires;
+neither old contents nor readiness follows from its return. Poison errors can
+carry a held guard, whose payload validity relies on the ordinary invariant
+rules rather than poison status. Forgetting a guard prevents ordinary locking
+but does not exclude exclusive get_mut or consuming into_inner. A generic mutex
+also permits replacing its whole payload, including resource identity. A fragment
+can be reused only with a live matching authority; persistent identity needs
+encapsulation or renewed evidence. Frozen observations remain historical.
+
+These findings narrow [I16](../../issues/shared-lock-invariants.md), which stays
+open. They add no active trust and do not change VISION's deferral of concurrency
+proof support. The exact physical and lock contracts, kernel resource proofs,
+conditional evidence, edit elaboration and export restrictions remain gates.
+
 Safe Rust may move/drop sealed wrappers under the existing export rules. Unsafe
 code must additionally preserve resource authenticity and ownership: it must
 not duplicate, fabricate or revive live holdings. Merely copying a private ZST's

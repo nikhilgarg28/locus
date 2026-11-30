@@ -1,0 +1,39 @@
+use crate::state::BufferState;
+use crate::bridge::{lock, wait, project, project_mut, recover};
+use std::sync::{Mutex, MutexGuard, Condvar};
+
+// No current(mutex) logical oracle. Observation is obtained only through actual
+// guarded access. This client uses u32 so the candidate observation bounds apply.
+pub fn produce(m: &Mutex<BufferState<u32>>, cv: &Condvar) {
+    let mut guard = match lock(m) { Ok(g) => g, Err(e) => recover(e) };
+    let state = project_mut(&mut guard);
+    let h = state.append(7);
+    state.set_ready();
+    cv.notify_all();
+    // No await and no new invariant-opening protocol. The named state's loan
+    // ends before guard cleanup. Notification does not itself unlock the mutex.
+}
+
+pub fn wait_until_ready<'a>(m: &'a Mutex<BufferState<u32>>, cv: &Condvar)
+    -> MutexGuard<'a,BufferState<u32>> {
+    let mut guard = match lock(m) { Ok(g) => g, Err(e) => recover(e) };
+    while !project(&guard).is_ready() {
+        // The old guard is CONSUMED. All payload reborrows must have ended.
+        // Current-content facts are reconsidered, even though the variable is
+        // named guard again. The loop owns a valid State, not a fixed snapshot.
+        guard = match wait(cv, guard) { Ok(g) => g, Err(e) => recover(e) };
+    }
+    guard
+    // OPEN: completing a proof-bearing result requires the exact loop/guard
+    // contracts and mutation footprints. There is no termination/fairness claim.
+}
+
+pub fn validated_read_in_one_section(m: &Mutex<BufferState<u32>>) -> u32 {
+    let mut guard = match lock(m) { Ok(g) => g, Err(e) => recover(e) };
+    let state = project_mut(&mut guard);
+    let h # { belongs: b } = state.append(11);
+    *state.read(&h, b)
+    // The bound proves safe access. It does NOT by itself prove this equals 11:
+    // that needs the buffer's separate typed content contract. The source keeps
+    // that distinction visible rather than silently strengthening an index fact.
+}

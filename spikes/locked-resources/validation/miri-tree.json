@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "miri",
+    "test",
+    "--manifest-path",
+    "/workspace/locus-lock-spike/spikes/locked-resources/Cargo.toml"
+  ],
+  "environment": {
+    "RUSTUP_TOOLCHAIN": null,
+    "MIRIFLAGS": "-Zmiri-tree-borrows -Zmiri-seed=17",
+    "CARGO_TARGET_DIR": null,
+    "XDG_CACHE_HOME": "/workspace/locus-cell-spike/.cache"
+  },
+  "versions": {
+    "rustc": "rustc 1.102.0-nightly (739adecd4 2026-11-24)\nbinary: rustc\ncommit-hash: 739adecd444342128b4ef32cbbd8352856cb1651\ncommit-date: 2026-11-24\nhost: x86_64-unknown-linux-gnu\nrelease: 1.102.0-nightly\nLLVM version: 23.1.6",
+    "cargo": "cargo 1.102.0-nightly (ae8f06eb4 2026-11-21)",
+    "miri": "miri 0.1.0 (739adecd44 2026-11-24)"
+  },
+  "exit_code": 0
+}

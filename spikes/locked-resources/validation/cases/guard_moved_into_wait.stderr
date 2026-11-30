@@ -1,0 +1,15 @@
+error[E0382]: borrow of moved value: `g`
+ --> /workspace/locus-lock-spike/spikes/locked-resources/validation/cases/guard_moved_into_wait.rs:8:23
+  |
+6 |     let g = m.lock().unwrap();
+  |         - move occurs because `g` has type `std::sync::MutexGuard<'_, BufferState<i32>>`, which does not implement the `Copy` trait
+7 |     let next = cv.wait(g).unwrap();
+  |                        - value moved here
+8 |     println!("{} {}", g.len(), next.len());
+  |                       ^ value borrowed here after move
+  |
+  = note: borrow occurs due to deref coercion to `BufferState<i32>`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.
