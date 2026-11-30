@@ -13,7 +13,7 @@ per-method reading is therefore weaker than the certified PartialEq<Self>
 bundle that generic library certificates need. Heterogeneous PartialEq<Rhs>
 does not acquire this extra policy merely by sharing the trait name.
 
-The reviewed policy is to check a candidate's own comparison and native Eq on
+The adopted policy is to check a candidate's own comparison and native Eq on
 its fundamental wrappers wherever that candidate bundle applies. Independent
 method readings remain available when the bundle is withheld. Native Rust
 implementations remain valid programs. The [registration spike](../spikes/equality-bundles/REPORT.md)
@@ -52,18 +52,39 @@ removing that Eq impl, making the comparison reflexive and certifying Eq, or
 publishing separately justified instantiations. Do not imply the native Rust
 code is ill typed or that its independent method reading is false.
 
-## Gates and acceptance tests
+## Ordered implementation validation
 
-The finite model is not closure over actual rustc metadata. Finish:
+The finite model is not closure over actual rustc metadata. Its unsupported
+bare-root blanket case is the first integration target, not a peripheral
+limitation. Standard/library certificates go through the same registration
+checks as user certificates, with no bypass. Validate in this order:
 
-1. Complete metadata extraction and normalization, including native blanket
-   implementations, fundamental locality, trait conditions and library adapters.
-2. A proof-carrying encoding for family-wide obligations, with no forged marker
-   or cyclic justification. Check total logical law terms in the kernel.
-3. Separate compilation/import consistency, dependency identities and changes
-   in toolchain or native Eq inventory. Fingerprinting alone is not authentication.
-4. Real generic source elaboration under the exact recorded prerequisites and
-   the same runtime implementations as the native check.
+1. **Standard blankets from actual rustc metadata.** Start with Box, references,
+   Option, Vec and tuples, then Rc/Arc. Box<T> and &T exercise fundamental
+   stripping to a bare parameter; Option<T>, Vec<T> and tuples also exercise
+   nominal/multiple-parameter matching. Prove obligations under the candidate's
+   recorded parameter bundles together with each native impl's conditions,
+   following the Wrapper<T> reasoning. Include coexisting downstream impls on
+   fundamental wrappers and their exact applicability conditions. For example,
+   core's `impl<A: Eq> Eq for &A` does not supply Eq for &Local when Local lacks
+   native Eq; a legal downstream `impl Eq for &Local` is a separate case to
+   cover. Do not confuse overlapping candidate families with impls rustc would
+   reject as incoherent. Recover the supported toolchain's complete native
+   conditions rather than assuming all containers have the same bounds.
+2. **Downstream implementation metadata.** Extract the downstream Box<Local>,
+   reference, nested-wrapper and Local<T>/Box<Local<u8>> implementations from
+   compiler metadata rather than the spike's hand-authored fixtures. Test a real
+   upstream generic certificate with downstream instantiation. Include aliases,
+   associated types, lifetimes/consts and dependency/toolchain changes in the
+   normalization/import work. Fingerprinting alone is not authentication.
+3. **Kernel-checked law evidence.** Once the certificate encoding exists, check
+   the actual logical proofs under the exact recorded prerequisites and matched
+   native conditions. Reject forged markers, hidden assumptions and circular
+   registration. Verify that refined and native elaboration select the same
+   runtime implementation. Earlier metadata tests must not be described as law
+   verification or treated as certificates that can already be published.
+
+## Retained acceptance tests
 
 Retain the spike's tests: Bad, f64, Wrapper<T>, conditional derives, native Eq
 without certification, downstream Box<Local>, &Local, &mut Local, nested Box,
@@ -83,3 +104,12 @@ encodings. A separate finite registration model checks explicit obligations,
 prerequisites and dependency cycles. Keep the implementation gate open: actual
 metadata extraction, full trait solving and kernel-checked certificates have
 not been demonstrated. No spec expectation or trusted entry changes here.
+
+### 2026-11-29, policy adopted; std blankets are the first integration gate
+
+The owner agreed with the spike's conclusion and supplied the follow-up review
+prioritizing standard generic implementations. Keep the policy settled and the
+checker open. The next validation uses real std metadata first, then extracted
+downstream metadata, then kernel law checking once an encoding exists. This
+orders implementation work; it does not request another finite policy spike or
+claim that the present model accepts bare-variable blankets.

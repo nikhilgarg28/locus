@@ -534,3 +534,13 @@ naive public marker encodings. [The checker gate](equality-bundle-registration.m
 remains open for actual metadata, generic blanket coverage and logical proofs.
 I17's operation/observation reconciliation remains open; no later ledger item is
 settled and no spec or trust change is implied by the experiment.
+
+### 2026-11-29, I17 direction settled; implementation validation ordered
+
+The owner accepted the post-spike review. [I17](shared-ownership-rc-arc.md) now
+records the adopted std-first operation design and equality-bundle policy.
+Retain its exact contracts, observation migration and trust/reclamation work;
+do not mark a verified Rc/Arc implementation complete. No further equality
+policy spike is planned. [Registration](equality-bundle-registration.md) begins
+with real std blanket metadata, then downstream metadata extraction, then
+kernel-checked laws once an encoding exists. No other ledger item is closed.

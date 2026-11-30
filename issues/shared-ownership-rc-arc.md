@@ -17,21 +17,59 @@ architecture. It does not prove reference counting, atomic last-owner selection,
 Weak upgrade, or allocation reclamation. The Rust mutex spike uses standard Arc
 without implementing or verifying its internals.
 
-## Proposed first scope, not yet adopted
+## Adopted first direction; exact contracts remain open
 
-Begin with designated contracts on the actual std Rc/Arc operations. Distinguish
-cloning a handle from cloning T: handle clone shares an allocation and requires
-no T: Clone. Observe the payload under the existing capture/Model bounds and
-readability rules. StableSnapshot supplies the appropriate shared-observation
-stability; type validity alone is not an exact-content equation.
+The owner accepted the reviewed I17 direction after the equality-bundle spike.
+Specify the actual std Rc/Arc operations first; native implementations and their
+counted-resource/reclamation proofs follow later. The policy is settled, while
+this issue remains open for exact contracts, observation reconciliation and
+their trust obligations. No further spike of the equality policy is needed.
 
-Cover creation, shared access, handle clone, drop/forget, get_mut and try_unwrap.
-Record Weak creation/upgrade/drop and copy-on-write make_mut explicitly rather
-than assuming they follow from the first set. Do not infer uniqueness from a
-reference-count query: it must come from an operation's successful contract,
-with its actual conditions on strong and weak ownership and threading.
+The first operation design records the following guarantees and limits:
 
-## Options
+- **Observation:** expose allocation identity separately from payload observation.
+  Identity facts work for every T through an interface without Snapshot/Model
+  bounds. Under the observation bounds, the designated handle snapshot contains
+  identity and the payload snapshot; its model is the payload's model. Identity
+  is fresh logical allocation identity, not an address, and counts are excluded.
+  ptr_eq's certificate compares this identity; it does not compare models.
+  This enriches the earlier transparent-payload snapshot direction; reconcile
+  it explicitly before changing the normative rules or decided examples.
+- **Handle clone and agreement:** cloning an Rc/Arc shares the allocation and
+  requires no T: Clone. Whole-snapshot preservation requires StableSnapshot and
+  the applicable framing/readability conditions. Agreement concerns live handles
+  readable at the same time, not arbitrary historical observations of an
+  allocation that may since have become unique and changed.
+- **Uniqueness:** do not track counts or infer success from a count query in the
+  first version. Successful get_mut grants the actual unique mutable access,
+  with entry and final-value relations for the returned mutable reference.
+  Preserve the native restrictions, including weak ownership. Existing loan
+  endpoints and framing determine what can be observed afterwards.
+- **Failure and extraction:** get_mut's None leaves the handle unchanged;
+  try_unwrap's Err returns the original handle and identity. Content equations
+  retain their stability/framing premises. Successful try_unwrap returns the
+  payload and can coexist with outstanding weak handles. into_inner needs its
+  own success/None contract because it consumes the handle; it is not an alias
+  for try_unwrap's contract.
+- **make_mut:** distinguish reuse, moving to a new allocation when only weak
+  aliases remain, and cloning when another strong owner exists. Reuse and move
+  preserve the entry payload under the required observation/framing premises;
+  the clone path uses T's certified model-preserving clone, not an assumed
+  whole-snapshot equation. The returned reference's final value determines the
+  handle's later payload. Old weak handles in the move case cannot upgrade.
+  Other strong handles in the clone case keep the old allocation. For Arc,
+  describe the path actually taken, not one predicted from earlier counts.
+- **Weak:** distinguish Empty from Allocation(id); a successful upgrade returns
+  a strong handle at that identity. Weak carries no current payload observation.
+  Failure grants no live payload access.
+- **Drop, forget and threads:** preserve Rust's cleanup effects and ordinary
+  framing; forgetting/cycles may leak and no liveness is promised. Rc remains
+  non-Send/non-Sync. For the default allocator, Arc<T> is Send and Sync under
+  T: Send + Sync; retain native allocator bounds for allocator-parameterized
+  forms. Atomic reclamation must be justified by the designated bridge. The
+  agreement law does not give observations through RefCell/UnsafeCell barriers.
+
+## Alternatives considered
 
 1. Designate std Rc/Arc contracts first, with exact proposed trust obligations;
    implement native equivalents later using a separate counted-resource protocol.
@@ -41,9 +79,9 @@ with its actual conditions on strong and weak ownership and threading.
 3. Limit the first version to immutable payload observations and handle clone;
    postpone uniqueness recovery and Weak. Smaller surface, weaker interop.
 
-## Reviewed comparison policy and validation
+## Adopted comparison policy and remaining validation
 
-The discussion converged on retaining truthful independent method readings,
+The adopted policy retains truthful independent method readings,
 while strengthening the certified PartialEq<Self> bundle used by generic
 library contracts. Its registration covers native Eq for the type and relevant
 fundamental wrappers under the candidate's prerequisites. Native Eq can change
@@ -57,13 +95,10 @@ proof encoding and import/checker adequacy open. These are not demonstrated by
 passing Rust probes. The policy's family-wide cost, including Local<T> with
 Eq for Box<Local<u8>>, is recorded there.
 
-The operation discussion also distinguishes identity from content bounds,
-readable-at-the-same-time agreement under StableSnapshot, make_mut's reuse,
-move-with-Weak and clone paths, useful failure facts, Weak's empty state and
-untracked uniqueness. For Arc, contracts describe the path taken, not one
-predicted from an earlier reference-count query. Reconciliation of these exact
-contracts and the proposed allocation-identity observation remains separate
-from this narrow equality experiment.
+Reconciliation of the operation contracts and allocation-identity observation
+remains separate from this narrow equality experiment. Start real registration
+validation with standard blanket implementations and compiler metadata, as
+ordered in the linked gate.
 
 ## Questions and acceptance cases
 
@@ -102,3 +137,17 @@ registration. Method readings remain usable when a bundle is withheld. The
 full checker, standard blanket implementation coverage and metadata mechanism
 remain [open](equality-bundle-registration.md). I17 is not closed by these tests,
 and no active library trust or decided snapshot expectation changes.
+
+### 2026-11-29, owner accepts I17 policy after the spike
+
+> Yep. Claude seems to agree
+
+The owner supplied the converged review: keep the operation/equality direction,
+run no further policy spike, and begin real validation with the std blanket
+implementations. Record the first direction as adopted. Keep exact operation
+contracts, the allocation-identity migration, designated trust and native
+counting/reclamation work open here. The equality checker remains open in
+[its own gate](equality-bundle-registration.md), ordered as std metadata and
+blanket matching, downstream metadata extraction, then kernel-checked laws.
+This records the design choice without claiming the future checker exists or
+activating any new trusted fact.
