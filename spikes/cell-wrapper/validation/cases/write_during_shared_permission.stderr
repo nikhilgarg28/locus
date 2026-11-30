@@ -1,0 +1,13 @@
+error[E0502]: cannot borrow `p` as mutable because it is also borrowed as immutable
+ --> /workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/write_during_shared_permission.rs:6:19
+  |
+5 |         let shared = &p;
+  |                      -- immutable borrow occurs here
+6 |         c.replace(&mut p, 2);
+  |                   ^^^^^^ mutable borrow occurs here
+7 |         std::hint::black_box(shared);
+  |                              ------ immutable borrow later used here
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0502`.

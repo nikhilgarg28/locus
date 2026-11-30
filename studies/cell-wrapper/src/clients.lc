@@ -1,0 +1,62 @@
+use crate::bridge::{CellPermit, content};
+use crate::cell::{BaseCell, ObservedCell, Cell};
+use locus::{Maybe, Nat, StableSnapshot};
+
+// Core acceptance workload: two shared handles; permission is exclusively
+// borrowed for the write, then shared for the read. No mutable cell handle.
+pub fn last_write() -> (r: u32) # { seven: @(r === 7) } {
+    let (c, mut p) # { bound: b, stored: initial } =
+        <Cell<u32> as ObservedCell<u32>>::new(3);
+    let left = &c;
+    let right = &c;
+    let old # { bound: b, stored: written, previous: previous } =
+        <Cell<u32> as ObservedCell<u32>>::replace(left, &mut p, 7, b);
+    let r # { read: read } = <Cell<u32> as ObservedCell<u32>>::get(right, &p, b);
+    // OPEN proof completion: written and read give Some(snap!(r)) ===
+    // Some(snap!(7_u32)). Constructor injectivity gives Nat32 sameness;
+    // u32's model function transports that equality to the Nat result contract.
+    // `_` is an obligation, not an assertion that linear search solves it.
+    r # { seven: _ }
+}
+
+// Logical computations take FROZEN observations as explicit arguments. This
+// function cannot look up current memory by cell ID and cannot create a permit.
+pub logic fn observed_u32(s: Snap<CellPermit<u32>>) -> Maybe<Nat> {
+    match content(s) {
+        Maybe::None => Maybe::None,
+        Maybe::Some(bits) => Maybe::Some(u32::model(bits)),
+    }
+}
+
+pub fn historical() -> (old: u32) # { three: @(old === 3) } {
+    let (c, mut p) # { bound: b, stored: initial } =
+        <Cell<u32> as ObservedCell<u32>>::new(3);
+    let before = snap!(p); // ghost checkpoint; no logic! block required
+    let old # { bound: b, previous: previous, stored: written } =
+        <Cell<u32> as ObservedCell<u32>>::replace(&c, &mut p, 7, b);
+    let historical: @(observed_u32(before) === Maybe::Some(3)) = _;
+    // There is no fact saying the CURRENT p still contains 3.
+    old # { three: _ }
+}
+
+// The native view requires neither Copy nor any observation trait. This is a
+// move, not a clone; it should accept borrowed payloads, closures and foreign T.
+pub fn replace_and_consume<T>(x: T, y: T) -> (T, T) {
+    let (c, mut p) # { bound: b } = <Cell<T> as BaseCell<T>>::new(x);
+    let old # { bound: b } = <Cell<T> as BaseCell<T>>::replace(&c, &mut p, y, b);
+    let current = <Cell<T> as BaseCell<T>>::into_inner(c, p, b);
+    (old, current)
+}
+
+pub fn replace_exact<T: StableSnapshot>(x: T, y: T) -> (out: (T, T)) # {
+    first: @(snap!(out.0) === snap!(x)),
+    second: @(snap!(out.1) === snap!(y)),
+} {
+    let (c, mut p) # { bound: b, stored: initial } =
+        <Cell<T> as ObservedCell<T>>::new(x);
+    let old # { bound: b, previous: previous, stored: written } =
+        <Cell<T> as ObservedCell<T>>::replace(&c, &mut p, y, b);
+    let current # { read: read } = <Cell<T> as ObservedCell<T>>::into_inner(c, p, b);
+    // OPEN: same Some-injectivity proof, with no numerical automation needed.
+    (old, current) # { first: _, second: _ }
+}

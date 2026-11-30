@@ -392,6 +392,84 @@ An external cell capability can be read through `&Perm` and written through
 with `UnsafeCell` snapshotting to `Unit`: the cell's public snapshot does not
 magically acquire its contents. A bridge relates contents to the capability.
 
+**Owner-adopted cell architecture (not an activated bridge).** After the
+experiment and identity clarification, the owner settled I14. The stdlib wrapper
+is recorded in [the cell study](../../studies/cell-wrapper/README.md)
+and tested independently by [the Rust spike](../../spikes/cell-wrapper/REPORT.md).
+Its minimum interface is creation, shared Copy read, exclusive-permission
+replacement, and consuming extraction. Base operations have no observation
+bound on T; exact content evidence is conditional on `T: StableSnapshot`.
+The permission is a non-Copy runtime token, not a meta result. Its frozen content
+is an explicit typed description, never a global instance-to-payload accessor.
+
+Cell construction reuses the resource core's fresh authenticated instance,
+binding the cell and permission to that same identity. Logical identity may
+be represented by a Nat, but its representation grants no authority and the
+existing opaque Loc interface is unchanged. Ordinary weak mint still promises
+neither equality nor inequality between calls; it is not the source of the
+resource freshness theorem. There is no new arbitrary logic-level mint or
+independent cell identity service. Equal copyable labels cannot fabricate a
+full authenticated permission.
+
+The bridge must authenticate the full content fragment, preserve correspondence
+to the actual std Cell, and retire the binding when the cell is destroyed or
+consumed. The cell-specific permission maintains a full-holding invariant;
+clients cannot extract and abandon its underlying fragment and still call it
+full. Descriptions of hypothetical empty pieces return None rather than inventing
+a payload. Neither privacy alone nor a user-maintained shadow establishes these
+physical facts. This narrows the proposed `trusted.resources.memory` obligation;
+it adds no active assumption to TRUST.md.
+
+Ordinary Rust export remains a gate: simply erasing a same-instance proof from
+get/replace permits the wrong cell's token. The executable experiment instead
+uses scoped brands, which prevent that mix-up but constrain escaping values.
+The two APIs are deliberately distinguished; the brand test does not validate
+first-class proof-dependent erasure. Unrestricted native Cell aliases are absent.
+Consuming native handoff and a fresh return boundary are tested only in Rust.
+
+Replacement does not drop its returned old value. A convenience set performs
+replacement and then drops the old value; if that destructor panics, the new
+value has already been installed. No normal-return proof is delivered on that
+path. The bridge's global correspondence must remain valid nonetheless.
+Protected base-instance projections, conditional storage, actual proof checking
+and the complete physical implementation remain
+[physical-bridge gates](../../issues/resource-physical-bridges.md#cell-wrapper-follow-up-from-settled-i14).
+I15's [dynamic borrow guard policy](../../issues/dynamic-borrow-guards.md) is also
+settled; its implementation is retained in
+[guard validation](../../issues/refcell-guard-validation.md).
+
+**Owner-adopted first RefCell version (not activated library support).** Specific
+Ref/RefMut designations observe the protected payload: their snapshot is Snap<T>
+under the required observation bound, and Model forwards to T's Model where
+available. Capturing the guard executes no Deref/DerefMut. Other user-defined
+Deref types gain no such designation. Capture requires readable access and is
+suspended where a conflicting mutable reborrow prevents it.
+
+The actual library Deref/DerefMut methods get contracts connecting their returned
+references to the guard observation. Existing loan identities and endpoint rules
+apply to explicit and implicit reborrows. `final!` continues to name mutable
+reference bindings, not owning guards. A direct assignment through a guard needs
+no manually named reborrow: after normal completion, with the required framing,
+its temporary loan connects the new observation to the value's pre-move snapshot.
+Old-value destruction is part of assignment; an unwind supplies no normal-return
+equation. Pending final values remain proof-only.
+
+Shared guard observations are stable under StableSnapshot; exclusive guards
+permit changes through their established access. Separate acquisitions have no
+automatic continuity. get_mut and into_inner allow ordinary exclusive/owned
+reasoning, but cannot recover contents from a Unit cell snapshot. The payload's
+own validity remains enforced throughout. Drop releases the actual guard borrow;
+forget does not. No unconditional panic-freedom evidence accompanies borrow or
+borrow_mut in this version; recommend the fallible forms and error handling,
+without excluding later stronger evidence.
+
+Designated observation registration, conditional generic evidence, exact library
+contracts, capture/reborrow lowering and the bounded validation spike remain
+open. The designations need explicit trust accounting before activation, as does
+the physical bridge. Guard projections/splitting are follow-up library work.
+The next policy is [shared/lock invariants](../../issues/shared-lock-invariants.md)
+(I16), beyond a protected payload's own validity.
+
 A mutex protecting a value whose own proof field states `left + right === 100`
 already gets validity from `contracts.invariants.observed`. Directly assigning
 `left` breaks existing rules, not a newly discovered mutex rule. A permitted
@@ -530,8 +608,13 @@ constraints that the physical bridge must respect.
 - [Iterator resolution policy](../../issues/iterator-loan-resolution.md) is settled;
   [loan composition](../../issues/resource-loan-composition.md) retains exact
   endpoints, yielded descendants, cleanup translation and adapter certificates.
-- [Interior-state capabilities](../../issues/interior-state-capabilities.md):
-  authenticated last-write observations through shared cell handles (I14).
+- [Interior-state capabilities](../../issues/interior-state-capabilities.md) (I14)
+  is settled architecturally; physical bridges retains implementation gates.
+- [Dynamic borrow guards](../../issues/dynamic-borrow-guards.md) (I15) is settled;
+  [guard validation](../../issues/refcell-guard-validation.md) retains exact
+  designations, contracts, lowering and the bounded spike.
+- [Shared/lock invariants](../../issues/shared-lock-invariants.md) (I16): relations
+  beyond the protected payload's own validity, with release and recovery.
 - [Owner dismantling](../../issues/resource-owner-dismantling.md): consuming owners,
   Drop, pinning and terminal-state invariants.
 - [Permissioned pointers](../../issues/permissioned-pointers.md) retains the wider

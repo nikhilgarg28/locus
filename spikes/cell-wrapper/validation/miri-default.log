@@ -1,0 +1,39 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 19 tests
+test aliases_observe_last_write ... ok
+test argument_panic_happens_before_replace ... ok
+test callback_unwind_drops_payload_once ... ok
+test captured_old_value_stays_historical ... ok
+test exhaustive_small_replace_read_histories ... ok
+test forgotten_permission_does_not_prevent_payload_destruction ... ok
+test matched_pair_can_move_to_scoped_thread ... ok
+test moving_cell_and_permission_preserves_pair ... ok
+test native_roundtrip_consumes_old_authority ... ok
+test negative_control_guard_drop_cannot_restore_after_forget ... ok
+test negative_control_unrestricted_native_alias_stales_shadow ... ok
+test nested_cells_have_independent_state ... ok
+test nonstatic_payload_and_closure_need_no_observation_bound ... ok
+test owning_string_replacement_moves_without_clone ... ok
+test replace_does_not_drop_old_payload ... ok
+test representation_has_no_token_or_identity_storage ... ok
+test set_commits_before_old_destructor_panics ... ok
+test shared_permission_reads_then_exclusive_write ... ok
+test zero_sized_payloads_work ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.41s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling cell-wrapper-spike v0.0.0 (/workspace/locus-cell-spike/spikes/cell-wrapper)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src/lib.rs (spikes/cell-wrapper/target/miri/x86_64-unknown-linux-gnu/debug/build/cell-wrapper-spike/f5450acac7cbbea3/out/cell_wrapper_spike-f5450acac7cbbea3)
+     Running tests/behavior.rs (spikes/cell-wrapper/target/miri/x86_64-unknown-linux-gnu/debug/build/cell-wrapper-spike/4014981f1c038de2/out/behavior-4014981f1c038de2)
+   Doc-tests cell_wrapper_spike

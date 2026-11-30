@@ -1,0 +1,9 @@
+error[E0599]: no method named `as_std` found for struct `PCell<'id, T>` in the current scope
+ --> /workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/no_native_alias.rs:5:11
+  |
+5 |         c.as_std().set(2);
+  |           ^^^^^^ method not found in `PCell<'_, {integer}>`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.

@@ -13,6 +13,8 @@ are independent experiments, not implementations used by these Locus modules.
   contract views, native Hash/Hasher signatures and candidate rejection cases.
 - [Capture ergonomics study](capture-ergonomics/README.md): fourteen paired
   workloads comparing model-default with snapshot-default plus postfix `#`.
+- [Permissioned cell study](cell-wrapper/README.md): a candidate stdlib wrapper,
+  conditional content contracts, shared-alias clients and explicit bridge gates.
 
 Each directory has a Cargo manifest with a `.lc` library root, following the
 intended crate shape. The compiler and required library support do not exist yet;

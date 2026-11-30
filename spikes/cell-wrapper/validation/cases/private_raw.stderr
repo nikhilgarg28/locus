@@ -1,0 +1,9 @@
+error[E0616]: field `raw` of struct `PCell` is private
+ --> /workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/private_raw.rs:5:11
+  |
+5 |         c.raw.set(2);
+  |           ^^^ private field
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0616`.

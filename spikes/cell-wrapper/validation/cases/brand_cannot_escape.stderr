@@ -1,0 +1,14 @@
+error: lifetime may not live long enough
+ --> /workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/brand_cannot_escape.rs:4:40
+  |
+4 |     let (_c, _p) = with_cell(1, |c, p| (c, p));
+  |                                  -   - ^^^^^^ returning this value requires that `'1` must outlive `'2`
+  |                                  |   |
+  |                                  |   return type of closure is (PCell<'2, i32>, Permit<'_, i32>)
+  |                                  has type `PCell<'1, i32>`
+  |
+  = note: requirement occurs because of the type `PCell<'_, i32>`, which makes the generic argument `'_` invariant
+  = note: the struct `PCell<'id, T>` is invariant over the parameter `'id`
+  = help: see <https://doc.rust-lang.org/nomicon/subtyping.html> for more information about variance
+
+error: aborting due to 1 previous error

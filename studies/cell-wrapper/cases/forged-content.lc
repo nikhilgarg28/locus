@@ -1,0 +1,8 @@
+// EXPECTED REJECTION: CellPermit is authenticated, not a record clients or
+// ordinary verified wrapper code can construct by choosing instance/contents.
+use crate::bridge::CellPermit;
+fn forge<T>() -> CellPermit<T> {
+    CellPermit { instance: arbitrary_instance(), contents: arbitrary_contents() }
+}
+// Also reject a generic create token at a fresh, unrelated resource instance
+// where the operation requires the physical cell's protected full fragment.

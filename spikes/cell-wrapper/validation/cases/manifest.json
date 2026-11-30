@@ -1,0 +1,47 @@
+{
+  "wrong_cell": {
+    "expected_error": "E0521"
+  },
+  "write_during_shared_permission": {
+    "expected_error": "E0502"
+  },
+  "permission_moved": {
+    "expected_error": "E0382"
+  },
+  "permission_forgotten": {
+    "expected_error": "E0382"
+  },
+  "permission_after_native_transfer": {
+    "expected_error": "E0382"
+  },
+  "private_raw": {
+    "expected_error": "E0616"
+  },
+  "no_native_alias": {
+    "expected_error": "E0599"
+  },
+  "no_copy_permission": {
+    "expected_error": "E0277"
+  },
+  "forge_permission": {
+    "expected_error": "E0451"
+  },
+  "not_sync": {
+    "expected_error": "E0277"
+  },
+  "not_send_rc_permission": {
+    "expected_error": "E0277"
+  },
+  "brand_cannot_escape": {
+    "expected_error": "lifetime may not live long enough"
+  },
+  "erased_identity_negative_control": {
+    "expected_error": null
+  },
+  "generic_nonstatic": {
+    "expected_error": null
+  },
+  "permission_after_cell_drop": {
+    "expected_error": null
+  }
+}

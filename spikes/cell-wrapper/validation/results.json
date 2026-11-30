@@ -1,0 +1,338 @@
+{
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
+  "commands": [
+    {
+      "label": "test-debug",
+      "argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+        "test",
+        "--offline"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "test-release",
+      "argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+        "test",
+        "--release",
+        "--offline"
+      ],
+      "exit": 0
+    },
+    {
+      "label": "probe-library",
+      "argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--crate-name",
+        "cell_wrapper_spike",
+        "--crate-type=rlib",
+        "/workspace/locus-cell-spike/spikes/cell-wrapper/src/lib.rs",
+        "-o",
+        "/tmp/locus-cell-hzarxc4v/libcell_wrapper_spike.rlib"
+      ],
+      "exit": 0
+    }
+  ],
+  "cases": {
+    "wrong_cell": {
+      "expected_error": "E0521",
+      "actual_codes": [
+        "E0521"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/wrong_cell.rs",
+        "--extern",
+        "cell_wrapper_spike=/tmp/locus-cell-hzarxc4v/libcell_wrapper_spike.rlib",
+        "-o",
+        "/tmp/locus-cell-hzarxc4v/wrong_cell"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "write_during_shared_permission": {
+      "expected_error": "E0502",
+      "actual_codes": [
+        "E0502"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/write_during_shared_permission.rs",
+        "--extern",
+        "cell_wrapper_spike=/tmp/locus-cell-hzarxc4v/libcell_wrapper_spike.rlib",
+        "-o",
+        "/tmp/locus-cell-hzarxc4v/write_during_shared_permission"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "permission_moved": {
+      "expected_error": "E0382",
+      "actual_codes": [
+        "E0382"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/permission_moved.rs",
+        "--extern",
+        "cell_wrapper_spike=/tmp/locus-cell-hzarxc4v/libcell_wrapper_spike.rlib",
+        "-o",
+        "/tmp/locus-cell-hzarxc4v/permission_moved"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "permission_forgotten": {
+      "expected_error": "E0382",
+      "actual_codes": [
+        "E0382"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/permission_forgotten.rs",
+        "--extern",
+        "cell_wrapper_spike=/tmp/locus-cell-hzarxc4v/libcell_wrapper_spike.rlib",
+        "-o",
+        "/tmp/locus-cell-hzarxc4v/permission_forgotten"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "permission_after_native_transfer": {
+      "expected_error": "E0382",
+      "actual_codes": [
+        "E0382"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/permission_after_native_transfer.rs",
+        "--extern",
+        "cell_wrapper_spike=/tmp/locus-cell-hzarxc4v/libcell_wrapper_spike.rlib",
+        "-o",
+        "/tmp/locus-cell-hzarxc4v/permission_after_native_transfer"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "private_raw": {
+      "expected_error": "E0616",
+      "actual_codes": [
+        "E0616"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/private_raw.rs",
+        "--extern",
+        "cell_wrapper_spike=/tmp/locus-cell-hzarxc4v/libcell_wrapper_spike.rlib",
+        "-o",
+        "/tmp/locus-cell-hzarxc4v/private_raw"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "no_native_alias": {
+      "expected_error": "E0599",
+      "actual_codes": [
+        "E0599"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/no_native_alias.rs",
+        "--extern",
+        "cell_wrapper_spike=/tmp/locus-cell-hzarxc4v/libcell_wrapper_spike.rlib",
+        "-o",
+        "/tmp/locus-cell-hzarxc4v/no_native_alias"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "no_copy_permission": {
+      "expected_error": "E0277",
+      "actual_codes": [
+        "E0277"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/no_copy_permission.rs",
+        "--extern",
+        "cell_wrapper_spike=/tmp/locus-cell-hzarxc4v/libcell_wrapper_spike.rlib",
+        "-o",
+        "/tmp/locus-cell-hzarxc4v/no_copy_permission"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "forge_permission": {
+      "expected_error": "E0451",
+      "actual_codes": [
+        "E0451"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/forge_permission.rs",
+        "--extern",
+        "cell_wrapper_spike=/tmp/locus-cell-hzarxc4v/libcell_wrapper_spike.rlib",
+        "-o",
+        "/tmp/locus-cell-hzarxc4v/forge_permission"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "not_sync": {
+      "expected_error": "E0277",
+      "actual_codes": [
+        "E0277"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/not_sync.rs",
+        "--extern",
+        "cell_wrapper_spike=/tmp/locus-cell-hzarxc4v/libcell_wrapper_spike.rlib",
+        "-o",
+        "/tmp/locus-cell-hzarxc4v/not_sync"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "not_send_rc_permission": {
+      "expected_error": "E0277",
+      "actual_codes": [
+        "E0277"
+      ],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/not_send_rc_permission.rs",
+        "--extern",
+        "cell_wrapper_spike=/tmp/locus-cell-hzarxc4v/libcell_wrapper_spike.rlib",
+        "-o",
+        "/tmp/locus-cell-hzarxc4v/not_send_rc_permission"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "brand_cannot_escape": {
+      "expected_error": "lifetime may not live long enough",
+      "actual_codes": [],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/brand_cannot_escape.rs",
+        "--extern",
+        "cell_wrapper_spike=/tmp/locus-cell-hzarxc4v/libcell_wrapper_spike.rlib",
+        "-o",
+        "/tmp/locus-cell-hzarxc4v/brand_cannot_escape"
+      ],
+      "compile_exit": 1,
+      "execution": null,
+      "passed": true
+    },
+    "erased_identity_negative_control": {
+      "expected_error": null,
+      "actual_codes": [],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/erased_identity_negative_control.rs",
+        "--extern",
+        "cell_wrapper_spike=/tmp/locus-cell-hzarxc4v/libcell_wrapper_spike.rlib",
+        "-o",
+        "/tmp/locus-cell-hzarxc4v/erased_identity_negative_control"
+      ],
+      "compile_exit": 0,
+      "execution": {
+        "argv": [
+          "/tmp/locus-cell-hzarxc4v/erased_identity_negative_control"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "passed": true
+    },
+    "generic_nonstatic": {
+      "expected_error": null,
+      "actual_codes": [],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/generic_nonstatic.rs",
+        "--extern",
+        "cell_wrapper_spike=/tmp/locus-cell-hzarxc4v/libcell_wrapper_spike.rlib",
+        "-o",
+        "/tmp/locus-cell-hzarxc4v/generic_nonstatic"
+      ],
+      "compile_exit": 0,
+      "execution": {
+        "argv": [
+          "/tmp/locus-cell-hzarxc4v/generic_nonstatic"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "passed": true
+    },
+    "permission_after_cell_drop": {
+      "expected_error": null,
+      "actual_codes": [],
+      "compile_argv": [
+        "/workspace/locus-review/rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--error-format=json",
+        "/workspace/locus-cell-spike/spikes/cell-wrapper/validation/cases/permission_after_cell_drop.rs",
+        "--extern",
+        "cell_wrapper_spike=/tmp/locus-cell-hzarxc4v/libcell_wrapper_spike.rlib",
+        "-o",
+        "/tmp/locus-cell-hzarxc4v/permission_after_cell_drop"
+      ],
+      "compile_exit": 0,
+      "execution": {
+        "argv": [
+          "/tmp/locus-cell-hzarxc4v/permission_after_cell_drop"
+        ],
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "passed": true
+    }
+  }
+}
