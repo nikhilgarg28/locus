@@ -434,8 +434,41 @@ path. The bridge's global correspondence must remain valid nonetheless.
 Protected base-instance projections, conditional storage, actual proof checking
 and the complete physical implementation remain
 [physical-bridge gates](../../issues/resource-physical-bridges.md#cell-wrapper-follow-up-from-settled-i14).
-The next open policy is [dynamic borrow guards](../../issues/dynamic-borrow-guards.md)
-(I15), followed by broader lock invariants (I16).
+I15's [dynamic borrow guard policy](../../issues/dynamic-borrow-guards.md) is also
+settled; its implementation is retained in
+[guard validation](../../issues/refcell-guard-validation.md).
+
+**Owner-adopted first RefCell version (not activated library support).** Specific
+Ref/RefMut designations observe the protected payload: their snapshot is Snap<T>
+under the required observation bound, and Model forwards to T's Model where
+available. Capturing the guard executes no Deref/DerefMut. Other user-defined
+Deref types gain no such designation. Capture requires readable access and is
+suspended where a conflicting mutable reborrow prevents it.
+
+The actual library Deref/DerefMut methods get contracts connecting their returned
+references to the guard observation. Existing loan identities and endpoint rules
+apply to explicit and implicit reborrows. `final!` continues to name mutable
+reference bindings, not owning guards. A direct assignment through a guard needs
+no manually named reborrow: after normal completion, with the required framing,
+its temporary loan connects the new observation to the value's pre-move snapshot.
+Old-value destruction is part of assignment; an unwind supplies no normal-return
+equation. Pending final values remain proof-only.
+
+Shared guard observations are stable under StableSnapshot; exclusive guards
+permit changes through their established access. Separate acquisitions have no
+automatic continuity. get_mut and into_inner allow ordinary exclusive/owned
+reasoning, but cannot recover contents from a Unit cell snapshot. The payload's
+own validity remains enforced throughout. Drop releases the actual guard borrow;
+forget does not. No unconditional panic-freedom evidence accompanies borrow or
+borrow_mut in this version; recommend the fallible forms and error handling,
+without excluding later stronger evidence.
+
+Designated observation registration, conditional generic evidence, exact library
+contracts, capture/reborrow lowering and the bounded validation spike remain
+open. The designations need explicit trust accounting before activation, as does
+the physical bridge. Guard projections/splitting are follow-up library work.
+The next policy is [shared/lock invariants](../../issues/shared-lock-invariants.md)
+(I16), beyond a protected payload's own validity.
 
 A mutex protecting a value whose own proof field states `left + right === 100`
 already gets validity from `contracts.invariants.observed`. Directly assigning
@@ -577,8 +610,11 @@ constraints that the physical bridge must respect.
   endpoints, yielded descendants, cleanup translation and adapter certificates.
 - [Interior-state capabilities](../../issues/interior-state-capabilities.md) (I14)
   is settled architecturally; physical bridges retains implementation gates.
-- [Dynamic borrow guards](../../issues/dynamic-borrow-guards.md) (I15): temporary
-  access acquired by runtime checks, with failure, release and forgetting.
+- [Dynamic borrow guards](../../issues/dynamic-borrow-guards.md) (I15) is settled;
+  [guard validation](../../issues/refcell-guard-validation.md) retains exact
+  designations, contracts, lowering and the bounded spike.
+- [Shared/lock invariants](../../issues/shared-lock-invariants.md) (I16): relations
+  beyond the protected payload's own validity, with release and recovery.
 - [Owner dismantling](../../issues/resource-owner-dismantling.md): consuming owners,
   Drop, pinning and terminal-state invariants.
 - [Permissioned pointers](../../issues/permissioned-pointers.md) retains the wider

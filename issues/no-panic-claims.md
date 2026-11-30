@@ -76,3 +76,12 @@ The same RFC gives each understood operation the condition under which it return
 ### 2026-11-17, conversation with the owner on changing a value with an invariant
 
 Assigning a field that a proof reads, and then the proof field again, waits for this claim. The value is broken between the two statements, so nothing between them may panic. The owner: "Maybe someday we will do option 4 too with no panic but not needed now" (RFC 0002, decision 85).
+
+### 2026-11-29, I15 guard policy does not impose permanent no-panic exclusion
+
+The first RefCell guard version supplies no evidence proving borrow/borrow_mut's
+dynamic checks succeed. Recommend try_borrow/try_borrow_mut and handling their
+errors; unwrap reintroduces an obligation. This is not a permanent prohibition
+on certifying borrow_mut in a state known to be unborrowed. Constructors or a
+later authenticated protocol may provide such evidence without exposing borrow
+flags in snapshots. Exact no-panic library contracts remain work in this issue.
