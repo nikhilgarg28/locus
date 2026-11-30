@@ -1,0 +1,38 @@
+{
+  "permission_rc_not_send": {
+    "expected_error": "E0277"
+  },
+  "permission_cell_not_sync": {
+    "expected_error": "E0277"
+  },
+  "state_cell_not_sync": {
+    "expected_error": "E0277"
+  },
+  "mutex_rc_not_sync": {
+    "expected_error": "E0277"
+  },
+  "mutex_guard_not_send": {
+    "expected_error": "E0277"
+  },
+  "guard_moved_into_wait": {
+    "expected_error": "E0382"
+  },
+  "wait_while_reference_live": {
+    "expected_error": "E0505"
+  },
+  "forge_fragment": {
+    "expected_error": "E0451"
+  },
+  "clone_fragment": {
+    "expected_error": "E0599"
+  },
+  "shared_guard_cell_not_threadsafe": {
+    "expected_error": "E0277"
+  },
+  "mutex_accepts_send_not_sync": {
+    "expected_error": null
+  },
+  "short_lived_payload": {
+    "expected_error": null
+  }
+}

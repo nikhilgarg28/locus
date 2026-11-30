@@ -1,0 +1,13 @@
+// Intended proof-rejection obligations; NOT decided litmus/compiler outcomes.
+// 1. update_in_place(auth(n), auth(n-1), _) with a possible lower(n) frame:
+//    owning the mutex does not establish a frame-preserving shrink.
+// 2. A fragment from another State passed as its read credential:
+//    equal lengths do not establish equal resource instances.
+// 3. Reuse the old payload snapshot after Condvar::wait:
+//    another thread can have changed it before reacquisition.
+// 4. Expose the incomplete whole BufferState inside edit or let an unwind escape
+//    and recover a violated shape proof through PoisonError::into_inner.
+// 5. Use an aliased authority twice to infer valid(join(auth,auth)):
+//    shared validation's sameness branch cannot be discarded.
+// 6. Mark every Perm<R> Send/Sync because the runtime representation is a ZST:
+//    erased payload/physical access constraints must still be retained.

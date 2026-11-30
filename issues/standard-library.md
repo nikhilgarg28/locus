@@ -509,3 +509,17 @@ There is no automatic continuity across acquisitions, no new final!(guard), and
 no permanent prohibition on future panic-freedom proofs. Guard projections stay
 follow-up work. [I16 shared/lock invariants](shared-lock-invariants.md) is next;
 the question is restoration of relations spanning payloads and other resources.
+
+### 2026-11-29, I16 architecture settled; I17 next
+
+The owner accepted approach 1, per-capability Send/Sync declarations, encapsulated
+guards and the fixed-predicate framing of persistent identity.
+[I16](shared-lock-invariants.md) records those choices while remaining open for
+exact library contracts and concurrent adequacy. A predicate over frozen
+parameters does not automatically cover independently mutable external state.
+The Rust/Miri spike is evidence for the runtime pattern, not a proof of that
+protocol. No additional general Rust spike is scheduled at this point.
+
+[I17 shared ownership](shared-ownership-rc-arc.md) is next: distinguish handle
+clone from payload clone, shared observations, uniqueness recovery, Weak,
+destruction/reclamation, and standard contracts versus a native Rc/Arc proof.

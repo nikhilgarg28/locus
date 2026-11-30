@@ -1,0 +1,23 @@
+error[E0277]: `Rc<u32>` cannot be sent between threads safely
+  --> /workspace/locus-lock-spike/spikes/locked-resources/validation/cases/permission_rc_not_send.rs:5:15
+   |
+ 5 |     require::<MemoryPermit<Rc<u32>>>();
+   |               ^^^^^^^^^^^^^^^^^^^^^ `Rc<u32>` cannot be sent between threads safely
+   |
+   = help: within `MemoryPermit<Rc<u32>>`, the trait `Send` is not implemented for `Rc<u32>`
+note: required because it appears within the type `PhantomData<Rc<u32>>`
+  --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/marker.rs:811:11
+note: required because it appears within the type `MemoryPermit<Rc<u32>>`
+  --> /workspace/locus-lock-spike/spikes/locked-resources/src/lib.rs:12:12
+   |
+12 | pub struct MemoryPermit<T> {
+   |            ^^^^^^^^^^^^
+note: required by a bound in `require`
+  --> /workspace/locus-lock-spike/spikes/locked-resources/validation/cases/permission_rc_not_send.rs:3:15
+   |
+ 3 | fn require<T: Send>() {}
+   |               ^^^^ required by this bound in `require`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0277`.
