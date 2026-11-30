@@ -172,6 +172,10 @@ Free functions keep their declared bounds: a function genuinely requiring
 
 ### First milestone
 
+This is the previously adopted restricted milestone. The owner has also adopted
+the context-selection policy for its extension below; that extension has not
+been implemented or migrated into the normative rules.
+
 Refinement-only proof annotations are initially limited to meta results.
 Conditional call facts enter the refined context anonymously. For a call whose
 native view has no `small` result, the following distinction applies:
@@ -200,23 +204,106 @@ then rewriting qualified calls is a separate compiler design, not assumed by
 textual lowering. Public Rust marker implementations are not certificates;
 checked registration remains necessary.
 
-### Required next milestone
+### Conditional annotation context selection
 
-[Refinement-only annotations](../issues/conditional-refinement-annotations.md)
-is open design work, required before claiming general verified collection
-hashing. It adds named conditional bindings and internal proof annotations,
-including loop invariants, without changing the native-validity rule. The
-[annotation selection decision](../issues/conditional-refinement-annotation-selection.md)
-keeps explicit marking versus classification by well-formedness open.
+**Owner decision, 29 November 2026:** adopt the following extension, closing
+[annotation selection](../issues/conditional-refinement-annotation-selection.md).
+A checking context is an interface and its existing evidence conditions, not
+a model/view observation and not a runtime branch on a trait bound.
 
-The acceptance workload is an actual linked-list hashing traversal in Locus,
-with a refined invariant relating the current hasher state to the processed
-prefix or remaining suffix. It must verify the loop and its helpers, including
-initialization, preservation and exits. A call to a library helper that merely
-assumes the whole desired traversal contract does not close the milestone.
-Ordinary proved sequence lemmas are allowed. The
-[open example](../litmus/conditional-refinement/linked-list-hash.open.lc)
-records the body and required invariant without adopting annotation syntax.
+1. **Call results.** A named conditional meta result inherits the context of
+   the statically selected contract that supplies it. The runtime result and
+   call remain in every exposed runtime view, and the call executes once.
+2. **Authored annotations.** Select the least demanding available context that
+   supports the annotation's resolved type and initializer dependencies. These
+   include implicit model captures, required trait evidence and dependencies
+   propagated through logical lemma applications. Type well-formedness alone
+   is insufficient. A proof hole does not select its context by being solvable.
+3. **Native default.** With no conditional dependencies, check the annotation
+   natively. If its proof fails there, report the failure and suggest explicit
+   selection where applicable; never retry it under stronger assumptions.
+4. **Explicit selection.** A bounds-based marker selects an existing context.
+   Match using ordinary trait implication and normalization, including
+   supertraits and aliases, rather than textual equality or arbitrary logical
+   proof search. Do not invent assumptions or synthesize a combined context
+   from independently offered certificates. Incomparable resolutions require
+   qualification or explicit selection; availability in several stronger
+   contexts alone is not ambiguity.
+5. **Mutable proofs.** Fix a mutable proof variable's context at its declaration,
+   alongside its existing proposition template. Later assignments cannot
+   reclassify it. A native declaration assigned conditional evidence gets a
+   diagnostic suggesting that the declaration be explicitly marked.
+
+For example, in one implementation with native S:Source and refined
+S:SmallSource contexts:
+
+```locus
+let n # { small: p } = source.read();  // p is conditional; n is native too
+let q: @(n < 11) = widen(p);          // inherits p's context through the lemma
+let r: @(n < 10) = _;                // native default; no stronger-view retry
+
+// Illustrative marker spelling; selects an existing context only.
+#[in_view(S: SmallSource)]
+let s: @(n < 10) = _;
+```
+
+The source marker should support the relevant where-predicate forms, including
+associated-type bounds. Its exact grammar and source elaboration remain in
+[conditional-refinement-elaboration](../issues/conditional-refinement-elaboration.md).
+No separately declared context name is required by the chosen direction.
+
+Conditional evidence may support erased lemmas, logical witnesses, assertions
+and loop invariants in its context. Every proof-dependent runtime operation
+must be justified in every checking context in which it is exposed. In a
+shared native/refined body, conditional p cannot alone supply the proof argument
+to runtime use_small(n,p), or establish a SmallNumber proof field required by
+the native interface. The calls are allowed if their obligations are established
+natively; a function whose own declared bounds already include SmallSource may
+also pass p normally. Purity of a runtime callee or erasure of a proof argument
+does not waive the obligation.
+
+Native facts remain reusable in stronger checks at matching program points.
+Branch scope, captured versions, invalidation, pending-final restrictions and
+the fixed proof templates still apply. Check invariant initialization, every
+back edge including continue, and exit facts in the selected context. Each
+exposed ancestor still owes its guarantee under its own assumptions. All checks
+retain the same runtime calls, adjustments, control flow and ownership behavior;
+runtime calls producing erased results and non-Copy permissions are not erased
+as proof annotations. Applicable conditional object invariants still require
+preservation on every mutation path, including calls through a base interface.
+
+Context selection and elaboration must cooperate: do not require Snap<T> or an
+implicit model capture to elaborate natively before finding the supported
+conditional context. Dependency collection or candidate-context elaboration
+must finish context selection before proof search, without changing the chosen
+runtime implementation. The complete algorithm is a validation gate.
+
+### Required implementation and acceptance workload
+
+[Refinement-only annotation work](../issues/conditional-refinement-annotations.md)
+remains open. This policy is not compiler acceptance or a completed RFC/spec
+migration. The ordered workload is:
+
+1. Named conditional results and propagation through lemmas; native-default
+   failure, explicit selection, incomparable contexts and fixed-context mutable
+   proofs. Reject conditional evidence used alone by a native runtime call or
+   sealed construction, and retain the corresponding stronger-bound successes.
+2. Extend from another Vec's concrete IntoIter. Supply and validate its actual
+   next contract: Some removes the first remaining element and relates it to
+   the result; None establishes an empty remainder. Prove the real loop's full
+   contents equation. Concrete iteration is not automatically understood.
+3. **Iterative** linked-list hashing, with the invariant relating current state
+   and remaining nodes to the original trace. Verify initialization, preservation,
+   continue and exits. Recursive hashing or a whole-traversal helper's assumed
+   contract does not exercise this milestone. Proved sequence lemmas are allowed.
+4. Generic extend once the refined iterator/traversal specification exists.
+   Define the produced input sequence instead of assuming every IntoIterator
+   already has one. Mutable iterator/enumerate/zip proofs additionally depend on
+   their separate loan-resolution and adapter contracts.
+
+The [open hashing example](../litmus/conditional-refinement/linked-list-hash.open.lc)
+retains its unresolved source/elaboration question; its outcome is not decided
+merely because context selection is settled.
 
 These decisions change no snapshot policy or trust entry. In particular, they
 do not by themselves settle the separate I04 state-effect versus exact-emission

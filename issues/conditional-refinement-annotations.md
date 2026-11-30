@@ -26,11 +26,18 @@ The native checking skeleton omits those unavailable entries without omitting
 runtime effects. Conditional evidence must never justify a native precondition,
 sealed construction, ownership obligation or proof-dependent runtime path.
 
-## Questions to answer
+## Settled selection and remaining work
 
-- Choose [annotation selection](conditional-refinement-annotation-selection.md):
-  explicit marking, classification by well-formedness under each view, or a
-  combination, with predictable diagnostics.
+- Implement the owner-adopted [annotation selection](conditional-refinement-annotation-selection.md):
+  call evidence inherits its selected contract's context; authored annotations
+  infer the least demanding context from resolved dependencies, defaulting to
+  native when unrestricted. Explicit bounds-based markers select existing
+  contexts. No proof-search selection, stronger-context retry, invented combined
+  assumptions or retroactive reassignment of a mutable proof's context.
+- Finish [source elaboration](conditional-refinement-elaboration.md), including
+  marker grammar and cooperation between dependency collection and context-aware
+  typing. A missing native Snapshot/Model bound must not prematurely reject an
+  annotation that belongs to an offered refined context.
 - Specify dependency and scope for named witnesses and proofs, assignment,
   branches, joins, reborrows and invalidation. Preserve unconditional meta
   bindings and facts shared with native checking.
@@ -43,18 +50,36 @@ sealed construction, ownership obligation or proof-dependent runtime path.
 
 ## Acceptance workload
 
+Start with named conditional results and propagation through logical lemmas.
+Reject using conditional evidence alone for a native proof-argument call such
+as use_small(n,p), or a native sealed SmallNumber construction. Accept an
+independently justified native call and a function whose own declared bounds
+already provide the evidence. Test implicit model captures, associated bounds,
+native default without proof-search fallback, explicit markers, incomparable
+contexts, and fixed-context mutable proof variables with useful diagnostics.
+
+Next verify extension from another Vec's IntoIter. Its actual next contract
+must relate Some to the first remaining element and the advanced remainder,
+and None to an empty remainder. Moving rather than cloning avoids an additional
+clone-preservation premise. Do not assume iterator semantics from concreteness.
+
 [Linked-list hashing](../litmus/conditional-refinement/linked-list-hash.open.lc)
-must verify the actual non-contiguous traversal in Locus. Its invariant relates
-the current state and remaining suffix to the entry state and full trace.
+must then verify the actual iterative non-contiguous traversal in Locus. Its
+invariant relates the current state and remaining suffix to the entry state
+and full trace.
 Verify the loop and any traversal helpers; assuming a whole-traversal helper
 contract is insufficient. Proved sequence/run lemmas are ordinary dependencies.
 The example is open and uncompiled; it uses the proposed hashing vocabulary
 without adopting that independent library contract choice.
 
-Also check a generic Buffer<T>::extend whose full contract states that final
+After a refined iterator/traversal specification exists, check a generic
+Buffer<T>::extend whose full contract states that final
 contents equal the initial contents followed by all appended input observations.
 Verify its actual loop, with the conditional relation across iterations, under
 the content-observation bound while keeping its native obligations independent.
+The iterator's produced sequence is part of that specification, not a fact that
+an ordinary IntoIterator bound supplies. A recursive hashing implementation is
+not a replacement for the iterative test of conditional loop annotations.
 A loop that merely preserves owner validity by repeatedly calling certified
 push does not inherently require a new conditional loop annotation; that weaker
 claim must not be confused with the full traversal contract.
@@ -103,3 +128,12 @@ The reviewed grouped-loan sequence places IterMut/enumerate after fixed slice
 groups and full loop/zip proofs in this annotation milestone. Add those targets
 without dropping linked-list hashing or Buffer::extend. Named conditional
 evidence, native validity and the proof-only future-value boundary still apply.
+
+### 2026-11-29, owner closes selection policy; validation stays open
+
+The owner asked to close the reviewed context-selection decision and move on.
+Record the dependency-based policy and explicit bounds direction in the
+canonical note. Keep this implementation/migration workload open and retain
+exact source choices in conditional-refinement-elaboration. Order acceptance
+as named evidence, concrete Vec::IntoIter extension, iterative linked-list hash,
+then generic extend once iterator contracts exist. No Locus checking is claimed.

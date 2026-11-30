@@ -1,10 +1,12 @@
 //~ question: Can a refined Hash implementation prove its actual linked-list traversal using a view-specific invariant while retaining an unrestricted native Hasher bound?
-//~ issue: conditional-refinement-annotation-selection
+//~ issue: conditional-refinement-elaboration
 //~ spec: runtime.loops, traits.evidence, traits.bounds
 
 // OPEN acceptance workload for the required annotation milestone. This is not
 // a claim of compilation or an adopted annotation spelling. The hashing names
 // refer to the proposed library state contracts, not compiler intrinsics.
+// Dependency-based context selection is now settled; exact source elaboration,
+// vocabulary reconciliation and checking of this iterative loop remain open.
 use locus::hash::{Hash, Hasher, HashEvent, run};
 
 // Nodes can live at separate addresses. Owned Box links use the existing

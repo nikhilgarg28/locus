@@ -446,3 +446,20 @@ to checked Locus code. I09 is next: affine runtime permissions, construction and
 sealing, provenance, initialization, zero-sized types, framing, destruction and
 deallocation, and an explicit trust RFC for the memory core. No other ledger
 item is closed by this capture decision.
+
+### 2026-11-29, I10/I25 context-selection policy settled
+
+The owner asked to close the reviewed annotation-selection decision and move
+on. The [closed policy issue](conditional-refinement-annotation-selection.md)
+records call-result context inheritance, inference from resolved dependencies,
+native default, explicit bounds-based selection and fixed-context mutable
+proof variables. No proof-search fallback or invented context is allowed.
+
+The [implementation workload](conditional-refinement-annotations.md) remains
+open: named evidence, concrete Vec::IntoIter extension, iterative linked-list
+hashing, and generic extend once iterator specifications exist. Exact source
+elaboration retains its own linked gate. I10/I25 as broader implementation
+groups are not declared complete, and no other discussion ID closes here.
+The next design discussion is I09's
+[iterator access-end and resolution rule](iterator-loan-resolution.md),
+distinguishing an iterator's remaining access from outstanding yielded loans.
