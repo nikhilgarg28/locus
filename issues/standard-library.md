@@ -523,3 +523,75 @@ protocol. No additional general Rust spike is scheduled at this point.
 [I17 shared ownership](shared-ownership-rc-arc.md) is next: distinguish handle
 clone from payload clone, shared observations, uniqueness recovery, Weak,
 destruction/reclamation, and standard contracts versus a native Rc/Arc proof.
+
+### 2026-11-29, I17 equality bundle registration experiment
+
+The review of Rc/Arc's native-Eq shortcut exposed fundamental-wrapper and
+generic-family obligations. The owner requested a focused spike, now recorded
+in [equality bundles](../spikes/equality-bundles/REPORT.md). Real Rust dispatch
+tests and a finite registration model support the reviewed direction and reject
+naive public marker encodings. [The checker gate](equality-bundle-registration.md)
+remains open for actual metadata, generic blanket coverage and logical proofs.
+I17's operation/observation reconciliation remains open; no later ledger item is
+settled and no spec or trust change is implied by the experiment.
+
+### 2026-11-29, I17 direction settled; implementation validation ordered
+
+The owner accepted the post-spike review. [I17](shared-ownership-rc-arc.md) now
+records the adopted std-first operation design and equality-bundle policy.
+Retain its exact contracts, observation migration and trust/reclamation work;
+do not mark a verified Rc/Arc implementation complete. No further equality
+policy spike is planned. [Registration](equality-bundle-registration.md) begins
+with real std blanket metadata, then downstream metadata extraction, then
+kernel-checked laws once an encoding exists. No other ledger item is closed.
+
+### 2026-11-29, I18 contract-completeness direction agreed
+
+The owner agreed to start with mem::replace and export precise result/state
+relations through existing named meta results. [Movement and collection
+contracts](library-contract-completeness.md) records I18a/I18b: snapshots for
+exact movement, unchanged native bounds, model consequences, and complete
+helper interfaces without runtime unfolding. Exact signatures, framing and
+proof validation remain open. I18c stays with [proof debugging](proof-debugging.md)
+as a separate diagnostic proposal. No new mechanism or active trust is adopted.
+
+### 2026-11-29, proof diagnostics broadened beyond I18c
+
+The owner asked to explore diagnostics generally and emphasized their quality.
+[Proof debugging](proof-debugging.md#broader-proof-diagnostics-exploration) now
+tracks the broader proposal: evidence provenance and versions, typed/source
+goals, checking contexts, distinct failure classes and editor/CLI inspection.
+I18c is one acceptance case within that work. Source syntax, evaluation and
+counterexample interfaces remain proposals, with no automatic proof or new
+trusted capability introduced.
+
+### 2026-11-29, I18c first-version diagnostics settled; I19 next
+
+The owner accepted the first diagnostic milestone: proof-state/provenance,
+captured versions and contexts, failure classification, shared editor/CLI
+inspection and successful-proof dependencies. [Proof debugging](proof-debugging.md)
+keeps concrete interfaces and implementation open; advanced assistance remains
+later work. I18's contract/proof work stays tracked separately. No further
+diagnostic policy spike is needed. The next numbered discussion is I19's
+capacity/resource and failure contracts, preserving the destruction/dismantling
+decisions already made during permission-core work.
+
+### 2026-11-30, I19 direction settled; automatic models adopted; I20 next
+
+[Capacity and failure](collection-capacity-and-failure.md) records the agreed
+library-level direction: capacity is a storage/snapshot observation outside the
+content model; use existing refinement/meta-result contracts and retain bounds
+only where observations require them. Exact designations/signatures and proof
+validation remain open, as do general effect claims in their separate issues.
+
+The owner also adopted automatic structural models for eligible Locus-defined
+types, with explicit derives or implementations taking precedence rather than
+a separate opt-out marker. The [canonical record](../design/model-capture.md)
+and [reconciliation issue](model-capture-and-trait-observations.md) retain
+conditional field evidence, no snapshot/Unit fallback, independent relation
+derives and unrestricted runtime collection declarations. This revises the
+earlier explicit-derive requirement, not the model-default capture choice.
+
+Next is [I20 sealed-value interop validation](sealed-rust-interop-validation.md):
+the policy already exists; test its export, privacy, generic-boundary and proof
+recovery behavior without mistaking Rust mirrors for mechanical Locus checks.

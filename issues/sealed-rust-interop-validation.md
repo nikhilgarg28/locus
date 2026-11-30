@@ -1,0 +1,59 @@
+# Validate sealed proof-bearing values through ordinary Rust
+
+- **Kind:** design
+- **Status:** open
+- **Blocks:** I20 separate-compilation and native-container interop validation
+- **Rules:** `logic.boundary.logical-data`, `logic.boundary.plain-data`, `logic.unsafe.invariant`, `export.invariants-closed`
+
+## Existing policy, next validation discussion
+
+Sealed values retain their own certified invariants when ordinary Rust stores,
+moves or returns them through an eligible interface. This is already specified,
+not a proposal to grant Rust code proof construction or to verify the native
+algorithm it runs. Uncontracted mutation can lose value/history facts while
+still returning a valid sealed value. Follow the conservative export rules in
+the meta-result/refinement design; required proof inputs are not silently erased
+to expose an otherwise invalid native interface.
+
+## Proposed acceptance work
+
+Start with one sealed Small whose private numeric field is below 100, and an
+eligible public accessor carrying that result fact. Test separate crates:
+Locus exports the sealed type and native interface; ordinary Rust uses generic
+storage/iterators and returns a value; Locus recovers its invariant. Compare an
+uncontracted replacement with a different valid Small: the bound survives,
+but no equality with the original value follows.
+
+Include native Vec/Option, Cell with a justified Copy implementation, guard
+reads through RefCell/Mutex, and callbacks whose signatures and captures meet
+the existing boundary rules. Distinguish Rust invoking an eligible verified
+callback from Locus obtaining a traversal/effect contract for the entire Rust
+iterator. Include mutable handoffs, associated types and generic boundary
+metadata so separate compilation cannot hide exposed logical data.
+
+Negative controls cover public mutation of invariant-dependent fields,
+fabricating a sealed value without its constructor, exposed tuples containing
+proofs, proof-dependent callback inputs, unsupported foreign ABI crossings and
+reuse of pre-mutation facts after an uncontracted native operation. Preserve the
+existing restricted shared-loan exceptions rather than rejecting every mention
+of exposed logical data without context.
+
+## Evidence limits and relationship to I21
+
+A Rust export mirror can validate privacy, trait bounds, ownership, ABI shape
+and separate compilation. It cannot establish Locus proof erasure, boundary
+analysis or proof recovery. Those require the real lowering/checker and remain
+I21 work. Existing stdlib/interior-state spikes supply examples to consolidate;
+another runtime-only success is not proof that I20 is mechanically complete.
+The workload/scheduling above is a proposal for the next discussion, not a new
+owner-adopted semantic rule or an authorized compiler implementation.
+
+## Log
+
+### 2026-11-30, I20 follows capacity and automatic-model decisions
+
+The owner requested moving to the next issue after recording automatic Model
+generation with explicit derive/impl precedence. Preserved I20's original scope
+from the standard-library ledger: validate already-specified sealed-value Rust
+interop, native iterators/containers, closure boundaries and guard reads. No
+new export permission or active trust entry is proposed.

@@ -1,0 +1,1 @@
+COUNTEREXAMPLE: even a private witness constructor does not authenticate a public trait impl

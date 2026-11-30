@@ -1,0 +1,19 @@
+error[E0277]: the trait bound `T: Eq` is not satisfied
+  --> rust/cases/box_bound_is_not_invertible.rs:6:23
+   |
+ 6 |     under_native_eq::<T>() // Box<T>: Eq does not imply T: Eq.
+   |                       ^ the trait `Eq` is not implemented for `T`
+   |
+note: required by a bound in `under_native_eq`
+  --> rust/witness_api.rs:25:36
+   |
+25 | pub fn under_native_eq<T: Bundle + Eq>() -> Witness<T> {
+   |                                    ^^ required by this bound in `under_native_eq`
+help: consider further restricting type parameter `T` with trait `Eq`
+   |
+ 2 | fn generic<T: Bundle + std::cmp::Eq>() -> Witness<T>
+   |                      ++++++++++++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0277`.

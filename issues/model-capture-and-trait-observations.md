@@ -15,6 +15,13 @@ operations and fixed sameness `==`, and model-side derives use
 `#[model(derive(...))]`. Standard comparison, clone and hash contracts use models;
 Borrow projections, permissions and stability remain snapshot-level.
 
+The 30 November follow-up makes structural Model generation automatic for
+eligible Locus-defined types. Explicit Model derives/implementations take
+precedence; this does not introduce overlapping blanket impls, snapshot fallback
+or universal Unit models. Field-model evidence remains conditional, and runtime
+type declarations stay unrestricted. A separate opt-out marker/default-bound
+system was not adopted.
+
 Vision commitment 5, RFC 0008, the current `spec/models.md` and many decided
 examples still describe the preceding snapshot-default design. The decision is
 settled; this issue tracks its complete, reviewable migration. Do not treat the
@@ -45,6 +52,10 @@ cross-reference has already reconciled the specification.
   export boundaries. No runtime container declaration gains a Model bound.
 - Complete registered native trait method inventories, including overrides.
   Deriving native and logical bodies does not itself prove their correspondence.
+- Reconcile automatic structural model generation and explicit precedence with
+  conditional generic evidence, helper attributes and crate metadata. Do not
+  introduce competing models based on the caller's checking context. Partial
+  coverage by a generic handwritten impl needs a concrete coherence design.
 
 ## Expectation inventory before changing decided examples
 
@@ -57,16 +68,21 @@ boundary. Use the `expectation-change` label for changed decided expectations.
 |---|---|
 | `litmus/snapshots/capture-sibling.accept.lc` | Original unqualified `p.right` captures an unavailable parent model; rewrite explicit field observation to retain the capability. It is still an expectation change. |
 | `litmus/models/integer-snapshots-are-one-type.accept.lc` | Original cross-width snapshot equality and passing integer snapshots to Nat arithmetic no longer type-check. Explicit model conversion gives a new accepted counterpart. |
-| `litmus/models/default-model-is-the-snapshot.accept.lc` | Reject the original model-less implicit capture; explicit snapshot-only reasoning remains supported. |
+| `litmus/models/default-model-is-the-snapshot.accept.lc` | Re-audit under automatic structural models: lack of an explicit impl no longer proves capture unavailable. Preserve no snapshot fallback; use a genuinely unsupported constituent or unavailable evidence for the missing-model rejection. |
 | Ordinary field captures in logical code | Check model availability and whether the intended observation is the parent model's field or the selected runtime field's model/snapshot. |
 | `snap(...)` intrinsic occurrences | Migrate recognized observation forms to `snap!(...)`, not arbitrary user functions or textual matches. Add explicit model checkpoints where needed. |
 | Integer snapshot arithmetic/order, including fields | Use named machine operations, `as_nat`/`as_int`, or mathematical observers. Homogeneous fixed `==` remains available for NatN/IntN; cross-width equality still requires conversion. |
 | Snapshot methods or trait implementations | Reject user additions to reserved snapshot identities; migrate legitimate observers to free logic functions or ordinary model types. Compiler/library designated operations remain explicit. |
-| Derive(Model) and runtime derives | Generated model type plus mapping; separate helper requests logical derives; native derives stay native without Model; certificates are conditional and checked. |
+| Automatic/explicit Model generation and runtime derives | Explicit model selection takes precedence; one generated type/mapping when applicable; separate helper requests logical derives; native derives stay native without Model; certificates are conditional and checked. |
 | Generic/recursive/associated captures | Distinguish unavailable snapshots from missing models, preserve native declaration validity, and do not recover data omitted by cuts. |
 | Equality, hash/order, clone and collection contracts | Select model versus snapshot deliberately; preserve exact native method correspondence and the correct key policy. |
 | Final observations and mutation examples | Select model/snapshot before elaborating the loan end; preserve pending-term restrictions and I01 acquisition/unwind policy. |
 | Diagnostics | Explain missing Model versus Snapshot, inaccessible fields/cuts, forbidden snapshot impls and unavailable whole-parent observations. |
+
+The earlier missing-model outcome inventory is superseded where automatic
+derivation now succeeds. Validate explicit configured derives, custom impls,
+unsupported fields, absent generic evidence and recursive/associated types.
+Automatic generation adds no relation implementations or native certificates.
 
 ## Implementation gates and validation
 
@@ -118,3 +134,18 @@ remain absent. The final addition makes their fixed `==` identical to `===`.
 Recorded the approved design and the known migration categories without changing
 existing spec rules or decided litmus outcomes. The full inventory and coordinated
 migration above remain open work; the default itself is no longer undecided.
+
+### 2026-11-30, owner adopts automatic structural models with explicit precedence
+
+After discussing I19 capacity and generic observation bounds, the owner accepted
+keeping runtime collections unrestricted and generating structural models for
+eligible Locus-defined types. On the proposed opt-out, the owner said:
+
+> I think the answer can just be that if users override (via derive/impl), that impl takes precedence over built in one.
+
+and requested recording the decision and moving to the next issue. Updated the
+canonical record: explicit derives/impls replace the automatic model choice;
+conditional constituent evidence, closed snapshots, no snapshot/Unit fallback
+and separate logical relation derives remain. No separate opt-out syntax or
+implicit Model bounds were adopted. Re-audit prior missing-model examples before
+the normative migration; no decided litmus outcome is changed here.

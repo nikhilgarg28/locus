@@ -16,6 +16,12 @@ choice. This issue is now design/reconciliation work, not a request to choose th
 default again. It remains open because no accepted RFC/specification migration
 or compiler implementation has completed it.
 
+The 30 November follow-up additionally adopts automatic structural models for
+eligible Locus-defined types, conditional on the necessary field evidence.
+Explicit Model derives or implementations take precedence. This reduces the
+need to request structural derives; it does not add snapshot fallback, automatic
+logical relation derives, or Model bounds on runtime collection declarations.
+
 ## What must be implemented and reconciled
 
 - Keep `#` for meta results; the postfix model operator was the alternative
@@ -77,3 +83,11 @@ exception, without rewriting decided outcomes piecemeal. Changed this issue from
 a decision question to design work; its previous log remains intact. I23/I24 in
 the [discussion ledger](https://chatgpt.com/space/page_23235d6240b881919c6d8a182c29fd09)
 are settled by this record; I09 permissions is the next substantive discussion.
+
+### 2026-11-30, automatic structural models adopted
+
+The owner accepted automatic structural generation and selected explicit
+derive/impl precedence instead of a separate opt-out marker. Updated the
+[canonical record](../design/model-capture.md) and the reconciliation inventory.
+The earlier capture study remains historical and does not test this addition.
+I19's library-contract direction is recorded separately; I20 is next.

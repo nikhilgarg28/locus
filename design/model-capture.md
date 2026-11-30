@@ -1,11 +1,13 @@
 # Model capture, closed snapshots and standard-trait observations
 
-**Owner-approved design record, 28 November 2026.** This records the decisions
+**Owner-approved design record, updated 30 November 2026.** This records the decisions
 reached after the capture ergonomics study and Claude's review, including the
 owner's final request that bounded integer snapshots have fixed `==` equal to
 `===`. It settles the capture/model direction discussed as I23/I24 in the
 [standard-library discussion ledger](https://chatgpt.com/space/page_23235d6240b881919c6d8a182c29fd09).
-The next substantive item there is I09, the permission core.
+The 30 November follow-up adopts automatic structural models where supported,
+with explicit derives or implementations taking precedence. The numbered
+discussion has reached I20, sealed-value Rust interop validation.
 
 **Reconciliation status:** this note is the canonical decision record, not a
 claim that the older RFC bodies, specification or decided examples have already
@@ -18,9 +20,30 @@ are design notation, not compiled or kernel-checked programs.
 
 ## Models are the default abstraction
 
-A supported runtime type may declare or derive one ordinary coherent Model
-implementation. There is no fallback to its snapshot and no universal Model
-implementation. Ordinary Rust code remains usable without Model or Snapshot.
+A runtime type has at most one ordinary coherent Model implementation.
+For eligible Locus-defined structs and enums, structural model generation is
+the default when the author supplies no explicit model. An explicit
+`derive(Model)` (including its configuration) or handwritten Model implementation
+takes precedence over that automatic generation. This is compiler-controlled
+derivation, not an overlapping blanket trait implementation or a second model
+selected by proof search. Ordinary Rust code remains usable without Model or
+Snapshot.
+
+Automatic generation recursively uses the fields' models and retains enum
+variants. Tuple models compose their components. It is conditional on the
+required field models, snapshot availability, cuts, typing, positivity and
+totality checks. For example, Pair<A, B> has its structural model when A and B
+have the required models; Pair<A, B> itself remains a valid runtime type without
+those bounds. Library-designated types retain their chosen abstractions, such
+as a vector's sequence of element models rather than its storage layout.
+
+There is no fallback to the snapshot and no universal Model implementation.
+Automatic derivation does not recover unavailable foreign representations or
+information hidden by a snapshot barrier. An unsupported derivation leaves
+implicit capture unavailable, rather than silently substituting Unit. The
+existing intentional Unit observations of barriers are unchanged. No separate
+opt-out attribute or implicit `T: Model`/`?Model` bound system is adopted: an
+author selects a different abstraction by supplying a model explicitly.
 
 ```locus
 trait Model: Snapshot {
@@ -38,9 +61,12 @@ uses this function. Already-logical values are used as themselves and are not
 implicitly remodeled.
 
 Missing Model evidence blocks implicit model capture, not ordinary runtime use
-or an explicitly supported snapshot observation. The diagnostic points to
-`derive(Model)`, a Model implementation, and `snap!(...)` as appropriate. A
-representation-only generic contract can require only `T: Snapshot`.
+or an explicitly supported snapshot observation. The diagnostic identifies the
+missing field evidence or unsupported capture/cut, and suggests the necessary
+bound, a custom Model implementation or `snap!(...)` as appropriate. Merely
+adding `derive(Model)` cannot fix an unavailable constituent model. A
+representation-only generic contract can require only `T: Snapshot`; Model
+already implies Snapshot, so callers need not repeat both bounds.
 
 ## Observation forms select place, time and representation
 
@@ -214,16 +240,18 @@ The selected helper-attribute spelling is:
 struct Point { x: u32, y: u32 }
 ```
 
-`derive(Model)` generates the ordinary logical record/enum and its pure mapping,
-field-wise where the required models exist. Generic evidence is conditional; it
-does not impose a Model bound on the runtime declaration. A custom mapping may
+Automatic generation and explicit `derive(Model)` generate the ordinary logical
+record/enum and its pure mapping, field-wise where the required models exist.
+The explicit derive owns the configuration when present. Generic evidence is
+conditional; it does not impose a Model bound on the runtime declaration. A custom mapping may
 choose another abstraction. Cuts and proof-dependent fields must satisfy core
 typing and totality; model derivation cannot automatically transport an invariant
 whose necessary representation observations were discarded.
 
-`#[model(derive(...))]` requests logical derives on that generated type. Without
-it, Model derivation supplies no equivalence or ordering implementation. A
-handwritten Model chooses an existing output type and uses its own implementations;
+`#[model(derive(...))]` requests logical derives on that generated type, including
+an automatically generated model. Without it, Model derivation supplies no
+equivalence or ordering implementation. A handwritten Model chooses an existing
+output type and uses its own implementations;
 the helper does not mutate or take ownership of that arbitrary output type.
 
 Native `derive(PartialEq)` and `derive(Eq)` retain their Rust meaning, including
@@ -282,6 +310,16 @@ rules and their examples together. The
 [reconciliation issue](../issues/model-capture-and-trait-observations.md) contains
 the concrete inventory categories and confirmed outcomes. Decided changes need
 the normal `expectation-change` label and a complete per-example justification.
+
+The 30 November automatic-model decision also supersedes the earlier requirement
+to explicitly request a structural model. Its generated type and mapping are
+public API subject to the same privacy rules as an explicit derive; adding a
+field or replacing that model with a custom abstraction can break downstream
+contracts. Complete the migration inventory again with this decision included.
+In particular, absence of an explicit Model declaration no longer establishes
+that implicit capture fails. Exact coherence/lowering for partially covered
+generic explicit implementations remains a gate: retain one stable model
+selection and do not implement precedence as an overlapping fallback impl.
 
 No existing decided outcome is rewritten in this recording commit. The two
 paired study crates, their counts and executable probe logs remain historical
