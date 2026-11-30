@@ -575,3 +575,23 @@ later work. I18's contract/proof work stays tracked separately. No further
 diagnostic policy spike is needed. The next numbered discussion is I19's
 capacity/resource and failure contracts, preserving the destruction/dismantling
 decisions already made during permission-core work.
+
+### 2026-11-30, I19 direction settled; automatic models adopted; I20 next
+
+[Capacity and failure](collection-capacity-and-failure.md) records the agreed
+library-level direction: capacity is a storage/snapshot observation outside the
+content model; use existing refinement/meta-result contracts and retain bounds
+only where observations require them. Exact designations/signatures and proof
+validation remain open, as do general effect claims in their separate issues.
+
+The owner also adopted automatic structural models for eligible Locus-defined
+types, with explicit derives or implementations taking precedence rather than
+a separate opt-out marker. The [canonical record](../design/model-capture.md)
+and [reconciliation issue](model-capture-and-trait-observations.md) retain
+conditional field evidence, no snapshot/Unit fallback, independent relation
+derives and unrestricted runtime collection declarations. This revises the
+earlier explicit-derive requirement, not the model-default capture choice.
+
+Next is [I20 sealed-value interop validation](sealed-rust-interop-validation.md):
+the policy already exists; test its export, privacy, generic-boundary and proof
+recovery behavior without mistaking Rust mirrors for mechanical Locus checks.
