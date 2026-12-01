@@ -27,6 +27,14 @@ proofs. A concrete kernel backend/encoding remains unselected, as recorded in
 the adopted inductive logical data, logical never, sameness and model/snapshot
 rules without adding unchecked library laws.
 
+[I26 logical testing](logical-testing.md) separately defines the testing and
+counterexample experience. Tests never discharge obligations. Efficient
+numeral arithmetic belongs to this issue's kernel implementation choices;
+a bigint dependency needs audit and documentation within the existing kernel
+boundary, not an automatically new axiom or trust category. A concrete expansion
+of trust still needs the required RFC review. No arithmetic dependency or
+unchecked native evaluator has been selected.
+
 ## Three kinds of evidence
 
 1. **Logical foundation and library proofs.** Encode the selected core; check
@@ -124,3 +132,13 @@ The concrete slice and backend remain deferred, as does an implementation start.
 The owner's expectation about effort is not a measured result; the required
 checking rules, conversion, inductive support and validation must be scoped when
 that backend is selected. No new logic, trust entry or implementation is added.
+
+### 2026-11-30, I26 separated from pipeline and arithmetic implementation
+
+The owner settled logical testing as a separate tool policy. Concrete proofs
+and lemmas retain kernel-only acceptance; test evaluation and replay cannot
+discharge obligations. Efficient numeral arithmetic is part of the existing
+kernel implementation boundary, and any bigint dependency must be audited and
+documented there. This neither chooses the backend/dependency nor adopts a new
+axiom. I26's test observers, unsupported-evaluation reporting and independent
+native contract testing remain its own implementation work.

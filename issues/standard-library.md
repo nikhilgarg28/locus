@@ -641,3 +641,21 @@ RFC 0002 decision 131 and RFC 0005 record the change. The design direction is
 settled; nested induction, callback summaries, deterministic analysis and real
 proof replay remain open in I22/I21. The B-tree's historical fuel workaround
 has not been rewritten or mechanically checked. Runtime recursion is unchanged.
+
+### 2026-11-30, I26 logical-testing policy settled; original discussion pass complete
+
+The owner settled [I26](logical-testing.md): concrete computation proofs and
+universal lemmas are kernel-checked; evaluation, property tests and search
+never discharge an obligation. Prioritize accurately labelled counterexamples
+and native contract tests using observations independent of the maintained
+model. Bounded replay upgrades a label only after reproducing a violation;
+failed replay is not an unreachability proof. Preserve production erasure and
+explicit unsupported results. Kernel arithmetic choices remain in I21.
+RFC 0003 records the policy and six acceptance workloads; observer/evaluator
+interfaces and implementation remain open.
+
+This completes the fresh-topic pass over I01-I26: I23/I24 capture policy and
+I25 proof-API ergonomics were already discussed. It does not close every
+numbered item's remaining mechanism, library-proof, reconciliation or build
+work. The repository issue files retain those follow-ups, including I21/I22
+and the newly recorded I26 implementation issue.
