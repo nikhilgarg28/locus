@@ -1,0 +1,10 @@
+//~ question: May an ordinary total helper hide a recursive callback on the original argument?
+//~ spec: logic.fn.total
+//~ rfc: 0002
+
+logic fn invoke(f: logic fn(Nat) -> Nat, x: Nat) -> Nat { f(x) }
+
+#[decreases(n)]
+logic fn unchanged(n: Nat) -> Nat {
+    invoke(|x: Nat| unchanged(x), n) //~ error: callback application repeats unchanged at the original argument n; the helper's totality supplies no decrease
+}

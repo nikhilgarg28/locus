@@ -1,4 +1,4 @@
-//~ question: May two logic functions call each other?
+//~ question: May a mutual cycle repeat its original arguments without structural descent or a decreasing measure?
 //~ spec: logic.fn.total
 //~ rfc: 0002
 //~ issue: mutual-recursion
@@ -8,5 +8,5 @@ logic fn ping(n: Nat) -> Nat {
 }
 
 logic fn pong(n: Nat) -> Nat {
-    ping(n) //~ error: `pong` calls `ping`, which calls `pong`: logic functions cannot yet recur through one another (issue mutual-recursion)
+    ping(n) //~ error: the cycle `ping(n) -> pong(n) -> ping(n)` repeats `ping` without structural descent or a decreasing measure
 }

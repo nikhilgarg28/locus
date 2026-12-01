@@ -1,0 +1,6 @@
+// Intended derive failure: Rust's zero/default fields do not establish > 0.
+#[derive(Default)]
+pub struct Positive {
+    value: u32,
+    positive: @(value > 0),
+}

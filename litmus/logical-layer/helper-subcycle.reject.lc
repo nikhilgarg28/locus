@@ -1,0 +1,17 @@
+//~ question: Must a helper's own cycle decrease even if the path back to its original caller decreases?
+//~ spec: logic.fn.total
+//~ rfc: 0002
+
+#[decreases(n)]
+logic fn outer(n: Int) -> Int {
+    if n <= 0 { 0 } else { helper(n) }
+}
+
+#[decreases(n)]
+logic fn helper(n: Int) -> Int {
+    if n > 1 {
+        helper(n) //~ error: the helper subcycle repeats measure `n` without a decrease; checking only returns to outer is insufficient
+    } else if n > 0 {
+        outer(n - 1)
+    } else { 0 }
+}

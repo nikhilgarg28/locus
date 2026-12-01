@@ -1,0 +1,17 @@
+[package]
+name = "native-bridge"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+sealed-provider = { path = "../provider" }
+
+[lib]
+path = "src/lib.rs"
+
+[package.metadata.locus-study]
+status = "unverified-workload"
+requires = ["Rust projection of sealed-provider"]

@@ -1,0 +1,9 @@
+// Intended proof failure even though the CALLBACK really has the desired law.
+pub fn lost_callback_fact() -> (n: u32) # { bounded: @(n < 100) } {
+    let n = native_bridge::plain_result(sealed_provider::reduce_to_plain);
+    n # { bounded: _ }
+    // The native view forgets the callback's output-only meta contract. More
+    // fundamentally, plain_result has no contract connecting its return to a
+    // callback result. A function with the same Rust signature could ignore
+    // the callback and return 500. Returning sealed Small is a different case.
+}

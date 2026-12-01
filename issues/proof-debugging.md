@@ -28,10 +28,12 @@ goal. Validate these capabilities alongside the first mechanically checked
 programs. Exact CLI/API/schema choices and any optional source convenience are
 implementation/interface work, not reasons to delay the initial reporting core.
 
-Richer lemma suggestions, expression evaluation, counterexample search and
-automatic checked proof repairs remain later capabilities under the boundaries
-below. No debug macro/function spelling, executable logical-data mode or
-unfinished-proof export is adopted by this decision.
+I26 now prioritizes supported expression evaluation/counterexample search and
+independent native contract tests after this reporting foundation; see
+[logical testing](logical-testing.md). Richer lemma suggestions and automatic
+checked proof repairs remain later capabilities. No debug macro/function
+spelling, production executable logical-data mode or unfinished-proof export
+is adopted by these decisions.
 
 ## Original question
 
@@ -171,6 +173,12 @@ function atoms can yield spurious candidates. Failed search or exhausted fuel
 establishes none of these. Diagnostic exploration is separately budgeted and
 cannot turn an unchecked suggestion into proof evidence or alter acceptance.
 
+I26 permits bounded replay toward an obligation counterexample. A report becomes
+a concrete execution failure only when the run reproduces the violation from
+valid entry conditions. Failure within the replay bound proves neither
+unreachability nor validity: retain the obligation-counterexample label and
+display the limits. Merely reaching a related state is not a witnessed failure.
+
 ### Delivery and acceptance cases
 
 Use a shared structured report with source spans, obligation/context identities,
@@ -192,8 +200,9 @@ where a snapshot equation is needed; a pending final term or suspended parent;
 conditional evidence in the wrong view; a helper that omits a result equation;
 and a solver candidate that violates the logical definitions. Test diagnostic
 privacy, anonymous meta facts and structured/text agreement as well. Start
-with proof-state/origin reporting and classification; lemma suggestions,
-counterexample search and automatic proof repairs are subsequent capabilities.
+with proof-state/origin reporting and classification. I26 prioritizes
+counterexample search and independent native contract testing next; richer
+lemma suggestions and automatic proof repairs remain later capabilities.
 
 ## Helper-contract diagnostics (I18c)
 
@@ -267,3 +276,14 @@ reporting and successful-proof dependencies. No more policy spike is required.
 Keep concrete interfaces, implementation and validation open, and advanced
 assistance as subsequent work. The broader historical interface alternatives
 are not all adopted and no proof rule or runtime behavior changes.
+
+### 2026-11-30, I26 testing priorities and bounded replay adopted
+
+The owner settled I26's proof/test distinction and prioritized counterexample
+search plus independent native contract observations. The basic proof-state
+reporting foundation remains first. Record bounded replay without overclaiming:
+only a reproduced violation upgrades an obligation counterexample to a concrete
+execution failure; exhausted search establishes neither validity nor
+unreachability. No test result or solver candidate enters the proof context.
+The exact interfaces, evaluator and replay artifact construction remain open in
+[logical testing](logical-testing.md).

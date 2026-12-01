@@ -1,0 +1,32 @@
+warning: unreachable expression
+ --> rust/cases/construct_private.rs:2:13
+  |
+2 |       let _ = sealed_api::Small {
+  |  _____________^
+3 | |         value: 500,
+4 | |         _bounded: panic!(),
+  | |                   -------- any code following this expression is unreachable
+5 | |     };
+  | |_____^ unreachable expression
+  |
+  = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+error[E0451]: fields `value` and `_bounded` of struct `Small` are private
+ --> rust/cases/construct_private.rs:3:9
+  |
+2 |     let _ = sealed_api::Small {
+  |             ----------------- in this type
+3 |         value: 500,
+  |         ^^^^^ private field
+4 |         _bounded: panic!(),
+  |         ^^^^^^^^ private field
+
+error: type `sealed_api::ErasedProof` is private
+ --> rust/cases/construct_private.rs:4:19
+  |
+4 |         _bounded: panic!(),
+  |                   ^^^^^^^^ private type
+
+error: aborting due to 2 previous errors; 1 warning emitted
+
+For more information about this error, try `rustc --explain E0451`.

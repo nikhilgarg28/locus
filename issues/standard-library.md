@@ -595,3 +595,67 @@ earlier explicit-derive requirement, not the model-default capture choice.
 Next is [I20 sealed-value interop validation](sealed-rust-interop-validation.md):
 the policy already exists; test its export, privacy, generic-boundary and proof
 recovery behavior without mistaking Rust mirrors for mechanical Locus checks.
+
+### 2026-11-30, I20 separate-crate spike completed
+
+The owner requested the proposed confirmation spike. [I20](sealed-rust-interop-validation.md)
+now links independently compiled Rust providers/clients, 19 runtime tests in two
+build modes, seven expected compiler rejections, and three future Locus crates.
+The counterexamples reinforce existing export and unsafe-invariant requirements;
+no new language mechanism is proposed. Actual Locus proof recovery, export
+generation and boundary metadata remain open under I20/I21. Further runtime-only
+privacy experiments are not a substitute for the end-to-end checker validation.
+
+### 2026-11-30, owner locks I20; I21 next
+
+The owner accepted the sealed-value spike and said to consider I20 locked.
+[I20](sealed-rust-interop-validation.md) is closed at design level, retaining
+its existing boundary and export policy. Its uncompiled Locus workload and
+remaining compiler/export/proof obligations are carried explicitly into
+[I21 mechanical validation](mechanical-locus-validation.md). Next discuss the
+logical backend, runtime translation and lowering fidelity as distinct evidence
+requirements, and a small end-to-end validation milestone. No compiler build or
+new foundational/trust decision has been authorized by this sequencing request.
+
+### 2026-11-30, I21 implementation direction agreed; details deferred
+
+The owner selected a complete compiler path for one narrow end-to-end slice,
+then gradual expansion of the supported language. The kernel preference is an
+in-house Rust implementation or a suitable Lean-compatible Rust crate, with
+the exact backend, first workload and schedule left for later. Updated
+[I21](mechanical-locus-validation.md) accordingly; this does not start compiler
+implementation or close its validation obligations. The next numbered design
+topic is I22, recursion through helpers and higher-order logical functions,
+including nested data structures and mutual recursion.
+
+### 2026-11-30, I22 recursion policy adopted; checking gates retained
+
+The owner adopted [I22](mutual-recursion.md): local structural descent or
+explicit scalar/lexicographic measures, compared between successive occurrences
+of the same function along a nested call chain. Intermediate calls need no
+cross-function comparison; tuple lengths may differ. Cover every cycle and
+exclude circular measures/proofs. Ordinary lemmas and proof-carrying traversal
+supply evidence, with kernel-checked elaboration and group-aware conversion.
+The first group form remains all structural or all explicitly measured.
+RFC 0002 decision 131 and RFC 0005 record the change. The design direction is
+settled; nested induction, callback summaries, deterministic analysis and real
+proof replay remain open in I22/I21. The B-tree's historical fuel workaround
+has not been rewritten or mechanically checked. Runtime recursion is unchanged.
+
+### 2026-11-30, I26 logical-testing policy settled; original discussion pass complete
+
+The owner settled [I26](logical-testing.md): concrete computation proofs and
+universal lemmas are kernel-checked; evaluation, property tests and search
+never discharge an obligation. Prioritize accurately labelled counterexamples
+and native contract tests using observations independent of the maintained
+model. Bounded replay upgrades a label only after reproducing a violation;
+failed replay is not an unreachability proof. Preserve production erasure and
+explicit unsupported results. Kernel arithmetic choices remain in I21.
+RFC 0003 records the policy and six acceptance workloads; observer/evaluator
+interfaces and implementation remain open.
+
+This completes the fresh-topic pass over I01-I26: I23/I24 capture policy and
+I25 proof-API ergonomics were already discussed. It does not close every
+numbered item's remaining mechanism, library-proof, reconciliation or build
+work. The repository issue files retain those follow-ups, including I21/I22
+and the newly recorded I26 implementation issue.

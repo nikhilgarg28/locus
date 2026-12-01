@@ -1,0 +1,18 @@
+[package]
+name = "sealed-client"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+sealed-provider = { path = "../provider" }
+native-bridge = { path = "../native" }
+
+[lib]
+path = "src/lib.lc"
+
+[package.metadata.locus-study]
+status = "unverified-workload"
+requires = ["Locus compiler", "separate-crate logical metadata", "guard contracts", "callback projection"]

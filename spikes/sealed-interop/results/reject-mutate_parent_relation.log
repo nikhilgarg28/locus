@@ -1,0 +1,9 @@
+error[E0616]: field `low` of struct `OrderedPair` is private
+ --> rust/cases/mutate_parent_relation.rs:5:10
+  |
+5 |     pair.low = sealed_api::Small::reduced(99);
+  |          ^^^ private field
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0616`.

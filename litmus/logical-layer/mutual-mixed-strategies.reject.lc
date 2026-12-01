@@ -1,0 +1,17 @@
+//~ question: Does the first supported group form reject mixing explicit measures with structural descent?
+//~ spec: logic.fn.total
+//~ rfc: 0002
+
+#[derive(Logical)]
+enum Peano { Zero, Succ(Peano) }
+
+logic fn rank(n: Peano) -> Nat {
+    match n { Peano::Zero => 0, Peano::Succ(tail) => 1 + rank(tail) }
+}
+
+#[decreases(rank(n))]
+logic fn count(n: Peano) -> Nat { step(n) }
+
+logic fn step(n: Peano) -> Nat { //~ error: this recursive group mixes measured count and structural step; declare a measure for step or use structural descent throughout
+    match n { Peano::Zero => 0, Peano::Succ(tail) => 1 + count(tail) }
+}

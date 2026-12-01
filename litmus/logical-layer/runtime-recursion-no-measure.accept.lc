@@ -1,0 +1,8 @@
+//~ question: Do the logical totality rules leave ordinary runtime recursion without a measure?
+//~ spec: logic.fn.total
+//~ rfc: 0002
+
+fn repeat() -> ! { repeat() }
+
+// This is an acceptance-only example, never a run test. No returned proof
+// or termination guarantee follows from a call that does not return normally.

@@ -1,0 +1,6 @@
+// Intended boundary rejection after associated-type normalization.
+// An earlier trait-member boundary rejection is also acceptable: the logical
+// associated result must never disappear inside ordinary native metadata.
+pub fn bad_associated<S: native_bridge::Source<Item = @True>>(source: S) {
+    let _ = native_bridge::associated(source);
+}

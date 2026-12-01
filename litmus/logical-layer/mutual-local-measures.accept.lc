@@ -1,0 +1,21 @@
+//~ question: May a helper cycle compare each function only with itself, using different tuple lengths?
+//~ spec: logic.fn.total, core.conversion
+//~ rfc: 0002
+
+// There is no comparison between the scalar at ping and the pair at pong.
+// ping(n) -> pong(n) -> ping(n - 1) decreases ping's own measure.
+// pong(n) -> ping(n - 1) -> pong(n - 1) decreases pong's own measure.
+#[decreases(n)]
+logic fn ping(n: Int) -> Int {
+    if n <= 0 { 0 } else { pong(n) }
+}
+
+#[decreases(n, 0 as Nat)]
+logic fn pong(n: Int) -> Int {
+    if n <= 0 { 0 } else { ping(n - 1) + 1 }
+}
+
+logic fn three() -> @(ping(3) === 3) { compute() }
+
+// These are sibling invocations after a return, not repeated nested entries.
+logic fn siblings(n: Int) -> Int { ping(n) + ping(n) }

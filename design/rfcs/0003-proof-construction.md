@@ -189,6 +189,129 @@ witness from an existential proof remains rejected, and a runtime panic or loop
 cannot replace the logical elimination. The function and Rust's `unreachable!`
 macro have separate namespaces and different meanings.
 
+## Logical testing and counterexamples (I26)
+
+**Owner-adopted tooling policy, 30 November 2026.** I26 defines the experience
+for testing actual logical definitions and models. It is separate from I21's
+compiler/kernel pipeline. The implementation and observer interfaces remain
+open in [logical testing](../../issues/logical-testing.md). This section adds
+no proof rule, evaluator intrinsic, trusted arithmetic dependency or source
+syntax, and does not change this RFC's status.
+
+| Kind | Tools | Acceptance authority |
+|---|---|---|
+| Proof | Concrete example proofs by checked computation; universal lemmas | The kernel checks the proof during deterministic checking |
+| Test | Evaluation, generated tests and counterexample search, including test-build contract checks | Diagnostic only; never discharges an obligation |
+
+The three tools operate on the actual logical definitions, not merely Rust
+mirrors. A test result, randomized search, compiled evaluator's Boolean, or
+successful replay cannot be promoted to a proof. A tool may propose a witness
+or certificate, but it becomes proof evidence only after separate kernel
+checking. No `native_decide`-style unchecked acceptance path or new axiom is
+adopted. Existing `compute()` remains a checked proof procedure.
+
+### Priority: counterexamples to failed obligations
+
+Search the supported computable fragment on small or generated inputs, within
+an explicit budget. Preserve the obligation's actual definitions, types,
+validity premises, selected checking context and source revision. A raw solver
+assignment that has not been validated against those definitions/premises is
+an unvalidated candidate, not an established counterexample.
+
+Reports distinguish three outcomes:
+
+1. **Concrete execution failure:** a run from a valid entry reproduces the
+   violation at the relevant check. Show input, trace/iteration, observed values
+   and both sides of the failed equation where applicable.
+2. **Counterexample to the proof obligation:** an assignment satisfies the
+   stated premises and falsifies the conclusion under the supported evaluator;
+   reaching that state in the actual program has not been established. A weak
+   invariant may admit such a state even for a correct program.
+3. **No counterexample found:** inconclusive; report domains, search bounds,
+   seed where relevant and exhausted resources. It is not a proof of validity.
+
+An obligation counterexample may trigger a bounded replay of the actual
+program toward that state. Upgrade the label only when the replay reproduces
+the violation under the applicable entry conditions. Reaching a related state
+alone is insufficient. Failure to reach it within bounds neither establishes
+unreachability nor invalidates the obligation counterexample. Unsupported
+evaluation, timeout and cancellation are reported separately, never as passes.
+Test output should be reproducible from its recorded configuration; randomized
+diagnostics do not alter deterministic proof acceptance.
+
+### Priority: runtime tests of designated and assumed contracts
+
+Exercise native operations on generated valid inputs, then evaluate the
+contract using observations independent of the ghost state or assertion being
+checked. Test designated standard adapters, stated assumptions about native
+crates and physical bridges. For example, a wrapped vector test must inspect
+native elements after push, not only read the sequence that the wrapper itself
+maintained. A wrapper that appends to its ghost sequence without pushing to
+native storage must fail the correspondence test.
+
+Test observers inspect native representation through appropriate harnesses;
+"independent" does not mean independent of that native representation. Record
+the operation, entry/exit observations, contract revision and observer/oracle
+used. Check normal-return postconditions only after a normal return; an unwind
+is checked against an exceptional guarantee only if the contract supplies one.
+These checks supplement audits and independent verification; passing
+finite tests does not establish a trusted contract universally. A deliberately
+false contract is a quarantined test fixture, not an added production assumption.
+
+Executable observation is available only where a test interpretation exists.
+Barriers retain their specified Unit observation; observing hidden storage for
+a bridge test is a separate harness capability, not logical capture through a
+barrier. Erased logical fields may need shadow instrumentation or supplied
+test values. Abstract external snapshots need explicitly supplied observation
+support; otherwise report the check as unsupported/skipped with its reason.
+Do not fabricate a supposedly complete snapshot from unavailable state.
+
+Test observations are test-only representations. They cannot construct or
+authenticate snapshots, proofs or permissions in verified code. Tests respect
+runtime ownership, borrowing and resource access: shadow data grants no memory
+authority. Runtime input generation can reuse Rust property-testing libraries;
+logical generators belong with the supported evaluator. No particular library
+dependency is selected by this decision.
+
+### Evaluation and erasure boundaries
+
+Pure total logic is not universally executable. Support finite quantification
+over enumerable domains and Map/Set operations only where the needed decision
+procedure is available. Reject or report unsupported undecidable proposition
+branches, classical choice, general function sameness, unbounded quantification
+and policies without a usable decision procedure. Name the blocking construct.
+Never substitute runtime `==` for logical `===` or a selected equivalence.
+Tests of hypothetical logical values do not establish that a runtime value
+with that observation exists.
+
+Development evaluators and test-only instrumentation do not change production
+erasure. No test or replay result marks a failed proof as checked, exports an
+unfinished proof, or makes an unchecked test artifact reusable as a verified
+build. Exact replay construction for a program with failed obligations remains
+an implementation gate; diagnostics introduce no proof holes into trusted code.
+
+Efficient numeral arithmetic is part of the existing kernel implementation
+boundary. A bigint dependency would need audit and documentation within it;
+kernel representation and dependency choices belong to I21. An untrusted
+accelerator may emit independently checked certificates. A concrete enlargement
+of trust still needs RFC review, but I26 adopts neither one nor a new axiom.
+
+### Acceptance workload
+
+| Case | Required result |
+|---|---|
+| A concrete reversal equation over the actual Seq definition | A kernel-checked computation proof, independently replayable |
+| A loop invariant violated on a reachable iteration | A reproduced execution failure with entry input and trace |
+| A deliberately wrong Vec::pop contract | A failing test against independently observed native storage |
+| A noncomputable proposition | Unsupported evaluation naming the construct, not a test pass |
+| A weak invariant admitting an unreachable bad state | An obligation counterexample; no execution-failure or unreachability claim based on bounded search alone |
+| Ghost contents update while native storage does not | Independent observation detects the mismatch |
+
+Also check promotion after successful bounded replay, preservation of the
+obligation-only label after an exhausted replay, and rejection of unvalidated
+solver assignments. These are future tool acceptance requirements; no evaluator
+or Locus test runner is implemented by this record.
+
 ## Rules
 
 The rules below go into [Propositions and proofs](../../spec/proofs.md).

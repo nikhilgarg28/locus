@@ -1,0 +1,10 @@
+//~ question: May a lexicographic recursion leave a later Int component negative even when the first decreases?
+//~ spec: logic.fn.total
+//~ rfc: 0002
+
+#[decreases(n, trailing)]
+logic fn descend(n: Int, trailing: Int) -> Nat {
+    if n <= 0 { 0 } else {
+        descend(n - 1, -1) //~ error: cannot prove nonnegativity of measure component 2 at the repeated occurrence: `-1 >= 0`
+    }
+}

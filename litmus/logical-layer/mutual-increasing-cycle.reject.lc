@@ -1,0 +1,11 @@
+//~ question: May each pass through a helper increase the original function's own measure?
+//~ spec: logic.fn.total
+//~ rfc: 0002
+
+#[decreases(n)]
+logic fn grow(n: Nat) -> Nat { helper(n + 1) }
+
+#[decreases(n)]
+logic fn helper(n: Nat) -> Nat {
+    grow(n) //~ error: the cycle `grow(k) -> helper(k + 1) -> grow(k + 1)` does not decrease grow's measure: `k + 1 < k`
+}

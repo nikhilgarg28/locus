@@ -602,12 +602,85 @@ Logical code is pure, total, and deterministic. It never calls runtime functions
   - **A runtime argument is always its snapshot.** `room(s)` and `room(snap(s))` therefore pass the same logical type and observation. An abstraction is written explicitly, for example `consume(Stack::view(snap(s)))`.
   - An earlier revision let a parameter be written with a runtime type, to be read as places inside the body and taken to its model where the body used it as a value. The second round of [the skeleton spike](../../spikes/skeleton-typing-2/README.md) found that two ambiguities came from it: whether an argument is the value or its model, and which type's method a call means. The [third round](../../spikes/skeleton-typing-3/README.md) removed it, and both choices went with it: a place given to a type parameter needs nothing written, where the second round had asked for `model(x)`.
 - The body is logical code. Logic functions never run, so they need not be computable.
-- **They are total.** Every recursive call is on a structurally smaller part of a parameter, exposed by a `match`, or decreases a measure declared with `#[decreases(e)]`, where `e` is a `Nat` or an `Int` (decision 109). At each recursive call, the measure at the call's arguments must be nonnegative, which a `Nat` is by its type, and smaller than at the parameters, which is a proof obligation. For now, no logic function calls itself through another; mutual recursion is [mutual-recursion](../../issues/mutual-recursion.md). A body that proof search completes is held to the same rule, so search never fills a hole in `f` with a call of `f` that is not smaller.
+- **They are total.** Decision 131 permits direct and indirect recursion with checked descent between successive occurrences of the same function on a nested call chain. Structural descent needs no measure annotation; otherwise each function declares its own `#[decreases(e)]` or lexicographic `#[decreases(e1, e2, ...)]`, with `Nat`/`Int` components. The later occurrence must decrease and its `Int` components must be nonnegative. Every possible cycle is covered, including cycles in helpers. Proof-producing functions and proof search obey the same rule. See [recursion through helpers](#recursion-through-helpers-i22) for the user interface and checking boundaries.
 - **Their type parameters range over logical types,** unless bounded by `Snapshot`. A parameter with that bound may denote a runtime or logical type; a value parameter still needs a logical type such as `Snap<T>`. Type arguments may need to be written because distinct source types can share a snapshot type.
 - **They can belong to the program's own types,** in inherent `impl` blocks. One in an `impl` of a logical type may take `self`, and is called as a method on a value of that type. One in an `impl` of a runtime type takes the type's snapshot, or its model, as an ordinary parameter, since `self` there would be a runtime value, and is called by its path: `Stack::room(snap(s))`. Whether it may also be called as a method on the snapshot, `snap(s).room()`, is not decided. That form did not work in the third round of the spike, whose lowering can write the method only where it sees the type declared (item 30).
 - **A logic function that returns a proof is a lemma:** `logic fn add_zero(n: Int) -> @(n + 0 === n)`.
 
 **Logic blocks.** `logic! { e }` in a runtime body evaluates logical code at that point and gives a ghost value, usually bound to a name: `let before = logic! { v.elements().len() };`.
+
+### Recursion through helpers (I22)
+
+**Owner-adopted direction, 30 November 2026.** A function owns its termination
+measure. The compiler connects its invocations through intermediate functions;
+the author does not supply a global predicate over call chains. For example:
+
+```rust prose measured helper cycle; complete version is in the litmus suite
+#[decreases(n)]
+logic fn f(n: Int) -> Int {
+    if n <= 0 { 0 } else { g(n) }
+}
+#[decreases(n, 0 as Nat)]
+logic fn g(n: Int) -> Int {
+    if n <= 0 { 0 } else { f(n - 1) + 1 }
+}
+```
+
+On `f(n) -> g(n) -> f(n - 1)`, compare `f`'s two measures. On
+`g(n) -> f(n - 1) -> g(n - 1)`, compare `g`'s two tuples. There is no
+cross-function comparison, no required phase number, no common tuple length
+and no implicit padding. Within each tuple, comparison is lexicographic; all
+`Int` components at a repeated occurrence need nonnegativity evidence, even
+components after the one that decreases. Two sibling calls following a return
+have no descent obligation relative to one another.
+
+The criterion covers **every** cycle. Checking only returns to `f` would miss
+`f -> g -> g -> ...`. In a finite group an infinite chain revisits some
+function infinitely often, which contradicts descent in that function's
+well-founded order. This explains the policy; an implementation must still
+construct a termination term checked by the kernel. Enumerating finitely many
+paths or having an analyzer report success is not a proof.
+
+Each comparison is a logical obligation. Branch facts, proofs in scope and
+ordinary lemma calls establish the required argument relationships. Automatic
+search must report an unresolved comparison with its originating invocation
+and the intermediate call path. This adds no proof parameter to a public
+function signature and does not silently strengthen the existing `_` search.
+The lexicographic proof construction, path summaries and certificate encoding
+remain implementation work. Measures and supporting lemmas may not depend
+directly or indirectly on the very totality being established, including
+through associated items, callbacks or proof terms. Restricted induction
+hypotheses at already-justified smaller arguments are not circular evidence.
+
+For the first supported form, a recursive group is entirely structural or
+entirely explicitly measured. Comparing measures only within one function
+makes a mixed group conceivable, but its elaboration is not adopted here.
+Ordinary runtime recursion needs no measure: it remains partially correct.
+Productive corecursion, such as an infinite stream, is a separate question.
+
+For nested data such as a tree containing `Seq<Tree>`, support the checked
+induction principle needed to recurse into a child. A proof-carrying library
+traversal, provisionally called `map_members`, supplies each callback with
+membership by `===` in its input. Together with the enclosing constructor,
+that evidence can establish descent. The traversal is checked ordinary logic;
+its name is not privileged, and a callback cannot hide an unrestricted
+recursive function value. A helper's normal-return equation alone is not a
+termination argument for calls made before it returns. Independently total
+helpers are summarized by their callback interface, rather than absorbed into
+every caller's measured group.
+
+Nested inductives may elaborate to mutually inductive definitions checked by
+a small kernel; they need not enlarge the kernel's native syntax. The encoding
+and the callback/proof interface remain gates in [I22](../../issues/mutual-recursion.md).
+Do not justify a size definition with an unproved theorem about that same size.
+An automatic rewrite of ordinary `map` into proof-carrying traversal is later
+work and must use a proved equation. The B-tree study's fuel/worklist remains
+a historical workaround until its replacement is mechanically checked.
+
+This changes `logic.fn.total` and extends RFC 0005's recursive conversion
+restriction to indirect recursion. The old infinite `ping`/`pong` litmus stays
+rejected, now for non-descent rather than a blanket ban on mutual recursion.
+No trust entry or compiler implementation is added.
 
 ### Snapshots and models
 
@@ -1351,7 +1424,7 @@ The rules below go into six new chapters of the specification: [The logical laye
 | `logic.bool.as-proposition` | `logical-layer/bool-connective-is-a-bool.accept.lc`, `logical-layer/bool-result-by-two-implications.accept.lc`, `logical-layer/bool-result-tied-by-iff.accept.lc`, `logical-layer/bool-to-prop-parameter-written.accept.lc`, `logical-layer/bool-where-proposition-wanted.accept.lc`, `traits/parameter-that-converts-to-a-proposition.accept.lc`, `logical-layer/bool-to-prop-local.reject.lc`, `logical-layer/bool-to-prop-parameter.reject.lc`, `logical-layer/connective-beside-comparison-as-bool.reject.lc`, `logical-layer/iff-of-an-integer.reject.lc` |
 | `logic.bool.iff` | `logical-layer/bool-result-tied-by-iff.accept.lc`, `logical-layer/comparison-decided-as-bool.accept.lc`, `logical-layer/iff-of-two-propositions.accept.lc`, `logical-layer/bool-result-equal-to-comparison.reject.lc`, `logical-layer/iff-of-an-integer.reject.lc` |
 | `logic.code.no-runtime-calls` | `logical-layer/logic-calls-logic-function.accept.lc`, `logical-layer/logic-calls-runtime-function.reject.lc`, `snapshots/mint-in-logic.reject.lc`, `traits/method-result-in-a-proposition.reject.lc` |
-| `logic.fn.total` | `logical-layer/measure-is-a-nat.accept.lc`, `logical-layer/measure-is-an-int.accept.lc`, `logical-layer/measure-recursion.accept.lc`, `logical-layer/structural-recursion.accept.lc`, `logical-layer/measure-increases.reject.lc`, `logical-layer/measure-may-be-negative.reject.lc`, `logical-layer/mutual-recursion.reject.lc`, `logical-layer/nonterminating-logic-fn.reject.lc`, `proofs/diverging-logic-proof.reject.lc` |
+| `logic.fn.total` | `logical-layer/measure-is-a-nat.accept.lc`, `logical-layer/measure-is-an-int.accept.lc`, `logical-layer/measure-recursion.accept.lc`, `logical-layer/structural-recursion.accept.lc`, `logical-layer/measure-increases.reject.lc`, `logical-layer/measure-may-be-negative.reject.lc`, `logical-layer/mutual-recursion.reject.lc`, `logical-layer/nonterminating-logic-fn.reject.lc`, `proofs/diverging-logic-proof.reject.lc`, `logical-layer/mutual-local-measures.accept.lc`, `logical-layer/mutual-structural-descent.accept.lc`, `logical-layer/lexicographic-decrease.accept.lc`, `logical-layer/lexicographic-negative-component.reject.lc`, `logical-layer/mutual-increasing-cycle.reject.lc`, `logical-layer/helper-subcycle.reject.lc`, `logical-layer/measure-indirectly-circular.reject.lc`, `logical-layer/mutual-mixed-strategies.reject.lc`, `logical-layer/nested-inductive-descent.accept.lc`, `logical-layer/recursive-parent-callback.reject.lc`, `logical-layer/runtime-recursion-no-measure.accept.lc`, `proofs/circular-termination-evidence.reject.lc`, `core/mutual-call-stays-folded.reject.lc`, `logical-layer/termination-evidence-from-helper.accept.lc` |
 | `logic.const.well-founded` | `logical-layer/logical-constant-chain.accept.lc`, `logical-layer/proof-from-logic-in-associated-constant.accept.lc`, `logical-layer/constant-built-by-a-call.reject.lc`, `logical-layer/logical-constant-cycle.reject.lc`, `logical-layer/runtime-call-in-associated-constant-proof.reject.lc`, `logical-layer/runtime-call-in-const-generic-associated-constant.reject.lc`, `logical-layer/runtime-call-in-constant-proof.reject.lc`, `logical-layer/runtime-call-in-static-proof.reject.lc`, `logical-layer/static-justifies-itself.reject.lc`, `logical-layer/statics-justify-each-other.reject.lc` |
 | `logic.code.statics` | `logical-layer/immutable-static-in-logic.accept.lc`, `logical-layer/sym-static-over-plain-data.accept.lc`, `logical-layer/no-mangle-static-holding-proof.reject.lc`, `logical-layer/static-mut-in-logic.reject.lc`, `logical-layer/sym-static-holding-proof.reject.lc` |
 | `models.snapshots` | `logical-layer/equal-models-equal-field-models.accept.lc`, `models/captured-fields-wrap-written.accept.lc`, `models/derive-model-for-recursive-type.accept.lc`, `models/derive-model-with-cell-field.accept.lc`, `models/derived-model-equal-fields.accept.lc`, `models/derived-model-keeps-proof-holder.accept.lc`, `models/field-of-capture-and-capture-of-field.accept.lc`, `models/generic-snapshot-at-cycle.accept.lc`, `models/integer-snapshots-are-one-type.accept.lc`, `models/read-through-cut-reference.accept.lc`, `models/snapshot-of-vector-without-model.accept.lc`, `models/snapshot-through-generic-view.accept.lc`, `models/snapshot-through-reference.accept.lc`, `models/snapshot-unchanged.accept.lc`, `models/snapshots-equal-fields.accept.lc`, `traits/binding-to-a-snapshot-type.accept.lc`, `collections/vector-snapshot-is-not-a-sequence.reject.lc`, `logical-layer/equal-models-not-equal-fields.reject.lc`, `models/captured-fields-do-not-wrap.reject.lc`, `models/equal-snapshots-say-nothing-of-addresses.reject.lc`, `models/model-through-a-cut.reject.lc`, `models/snapshot-through-generic-cycle.reject.lc`, `models/snapshot-through-reference-cycle.reject.lc` |
@@ -1881,6 +1954,8 @@ Cutting at the field of the type that closes the cycle keeps generic types unifo
 129. **Declared models by default, with closed explicit snapshots.** On 2026-11-28 the owner chose "Sure, let's go with model based capture", then approved the reviewed design and separate `#[model(derive(...))]` helper. The [canonical record](../model-capture.md) specifies no fallback; explicit `snap!` and `model!` on supported inert place paths; model/snapshot selection before `final!` elaboration; historical validity/model evidence; closed generated snapshot identities; bounded integer snapshots with named logical operations; and model-grounded standard-trait refinements. The owner added fixed `==` identical to `===` for the bounded integer snapshot carriers, without reopening their implementation surface or adding equality to all aggregate snapshots. Native derives stay native; requested model-side derives and checked correspondence evidence are independent. This settles I23/I24 and keeps I09 permissions next. It authorizes the design and its publication, not a claim of completed spec, vision or litmus reconciliation: the [inventory](../../issues/model-capture-and-trait-observations.md) tracks changed expectations and the coordinated migration. Existing RFC statuses, rules and decided examples are unchanged by this record; no trusted fact is added.
 
 130. **Explicit scoped editing, including proof-free aggregates.** On 2026-11-29 the owner selected `edit!`, asked whether it applied to types without proofs, and then said: "Great - let's consider it adopted, push it in PR in background and open the next issue". Adopt `edit!(place => fields { result # { invariant_name: _ } })` as recorded in [scoped editing](../scoped-editing.md): one composite acquisition exposes individually valid field places while the certified whole and affected enclosing invariants are unavailable; closing proofs restore every obligation from entry evidence and operation facts; field loans do not escape; and the initial body is synchronous, with no escaping `return`, `?`, `break` or `continue`. Structs and tuples without proof obligations need no closing meta group. Every unwind escaping the protected body and its cleanup aborts, including before mutation and for proof-free types. Ordinary preparation and later operations keep ordinary unwinding. Privacy, field validity, Rust movement and pinning restrictions remain; automatic projection from `Pin<&mut Self>` and enum patterns are deferred. This intentionally revisits decision 67 and extends decision 125 and vision commitment 2. Consuming dismantling and terminal destruction remain separate. The architecture decision closes [invariant-repair-regions](../../issues/invariant-repair-regions.md); unresolved source boundaries, coordinated spec/litmus reconciliation and faithful lowering stay in [edit-elaboration](../../issues/edit-elaboration.md). No existing litmus outcome or active trust entry changes in this recording commit; the RFC remains proposed.
+
+131. **Local measures, checked across successive occurrences of the same function.** On 2026-11-30, the owner asked to compare `f -> g -> f` at the two `f` calls rather than require a decrease on `f -> g`, and adopted the revised proposal: "Sounds good - let's do it". Each function keeps its own structural descent or explicit scalar/lexicographic measure; different functions need neither comparable measures nor equal tuple lengths. Every recursive cycle, including cycles that never return to the original function, must be covered. Ordinary proofs and branch facts supply descent evidence, higher-order helpers carry callback evidence, and the kernel checks the resulting termination construction. Indirect measure/proof dependencies cannot bootstrap their own termination. The first group form remains entirely structural or entirely measured. This replaces the blanket mutual-recursion deferral and the intermediate proposal's cross-function comparison/equal-tuple-length requirement; it does not start compiler implementation. [I22](../../issues/mutual-recursion.md) retains the elaboration, nested-induction and diagnostic gates.
 
 **Still for the owner,** in order of what they block. Each is already written into the spec and the examples as proposed, so accepting this RFC accepts it, and changing one changes its rule and examples:
 1. **Versions,** following the owner's direction toward SSA: every write makes a new version, even of the same value, and a proof never carries over to another version without a new proof.

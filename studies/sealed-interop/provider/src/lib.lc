@@ -1,0 +1,51 @@
+// Future Locus provider. No Rust caller can write either field independently.
+// Model is automatically structural. Copy/Clone still need checked generation;
+// the executable Rust mirror does not validate that generation.
+#[derive(Clone, Copy)]
+pub struct Small {
+    value: u32,
+    bounded: @(value < 100),
+}
+
+impl Small {
+    // Native Rust can call this: its runtime branch establishes the invariant.
+    pub fn try_new(value: u32) -> Option<Self> {
+        if value < 100 {
+            Some(Small { value, bounded: _ })
+        } else {
+            None
+        }
+    }
+
+    pub fn reduced(n: u32) -> Self {
+        let value = n % 100;
+        // OPEN: discharge the understood remainder/range obligation.
+        Small { value, bounded: _ }
+    }
+
+    // Rust export: fn value(&self) -> u32. Locus retains the meta contract.
+    pub fn value(&self) -> (n: u32) # { bounded: @(n < 100) } {
+        self.value # { bounded: self.bounded }
+    }
+
+    // A required input proof cannot disappear from a callable Rust signature.
+    pub(locus) fn from_proven(value: u32, bounded: @(value < 100)) -> Self {
+        Small { value, bounded }
+    }
+}
+
+// A whole-value replacement is permitted; it establishes its own certificate.
+// No mutator exposes &mut value, nor a public mutable field.
+pub fn replace_with_99(slot: &mut Small) {
+    *slot = Small::reduced(99);
+}
+
+pub fn reduce_to_plain(n: u32) -> (out: u32) # { bounded: @(out < 100) } {
+    let s = Small::reduced(n);
+    let out # { bounded: p } = s.value();
+    out # { bounded: p }
+}
+
+// The parent proves nothing relating its child to another field, so native code
+// can construct/reassign this public field using another valid Small.
+pub struct Envelope { pub item: Small }

@@ -4,6 +4,7 @@ import re,tomllib
 root=Path(__file__).resolve().parent
 count=0
 crates=('stdlib','mutable-loans','conditional-refinement','cell-wrapper','locked-resources',
+        'sealed-interop/provider','sealed-interop/native','sealed-interop/client',
         'capture-ergonomics/model-default','capture-ergonomics/snapshot-default')
 for crate in crates:
     directory=root/crate
