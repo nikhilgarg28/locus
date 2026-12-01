@@ -1,0 +1,10 @@
+//~ question: May a measure call a helper whose definition calls the function being justified?
+//~ spec: logic.fn.total
+//~ rfc: 0002
+
+#[decreases(rank(n))] //~ error: the measure depends on descend through rank; its totality cannot justify descend circularly
+logic fn descend(n: Int) -> Nat {
+    if n <= 0 { 0 } else { 1 + descend(n - 1) }
+}
+
+logic fn rank(n: Int) -> Nat { descend(n) + 1 }

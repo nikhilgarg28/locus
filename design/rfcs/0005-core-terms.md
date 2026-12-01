@@ -214,11 +214,19 @@ Two types that hold logical values are the same when they are built the same way
 
 1. arithmetic and comparisons on literals;
 2. an `if` on a literal, a `match` on a constructor, and a field of a constructed value;
-3. a call of a logic function that does not call itself, an explicitly called view included, becomes its body;
-4. a call of a logic function that calls itself becomes its body only when the argument it recurs on is a constructor, or every argument its measure reads is a literal;
+3. a call of a nonrecursive logic function, an explicitly called view included, becomes its body;
+4. a call of a recursive logic function becomes its body only when the argument it recurs on is a constructor, or every argument any component of its own measure reads is a literal;
 5. a constant, and a ghost `let` that is not `mut`, become their values.
 
 Reductions 3 and 4 apply only where every name in the function's body could be written at the point of the call. `eq::unfold(f)` follows the same condition, and so does a term that a hole or a procedure finds: outside the module of a private name that its body reads, a function is known by the lemmas and contracts its module provides, and by no route by its body.
+
+**I22, owner-adopted on 30 November 2026:** indirect recursion counts as recursion
+for this classification. Each member of a recursive group follows reduction 4,
+even if it has no direct self-call. RFC 0002's decision 131 checks decreases
+between successive occurrences of the same function; conversion still has its
+separate bounded unfolding policy. Neither mutual recursion nor a helper hides
+an unfolding cycle. Literal calls may compute; symbolic calls stay folded, with
+`eq::unfold` available under the existing visibility rule.
 
 | Pair | Converts? | Why |
 |---|---|---|
@@ -409,7 +417,7 @@ A new chapter, [Core terms](../../spec/core.md), and changes to five others.
 | `core.elaboration` | `core/congruence-at-the-snapshot.accept.lc`, `core/congruence-through-a-model.reject.lc`, `core/rewrite-misses-a-field-read.reject.lc` |
 | `core.values` | `core/value-known-by-a-fact.accept.lc`, `core/value-name-per-version.reject.lc` |
 | `core.wrap` | `core/cast-in-range.accept.lc`, `core/wrap-written-out.accept.lc`, `models/captured-fields-wrap-written.accept.lc`, `core/cast-wraps.reject.lc`, `core/difference-may-wrap.reject.lc` |
-| `core.conversion` | `core/constant-unfolds.accept.lc`, `core/conversion-by-evaluation.accept.lc`, `core/predicate-used-as-its-body.accept.lc`, `core/unproved-index-of-integers.accept.lc`, `core/conversion-is-not-arithmetic.reject.lc`, `core/private-body-stays-folded.reject.lc`, `core/recursive-call-stays-folded.reject.lc`, `proofs/unfold-private-body.reject.lc` |
+| `core.conversion` | `core/constant-unfolds.accept.lc`, `core/conversion-by-evaluation.accept.lc`, `core/predicate-used-as-its-body.accept.lc`, `core/unproved-index-of-integers.accept.lc`, `core/conversion-is-not-arithmetic.reject.lc`, `core/private-body-stays-folded.reject.lc`, `core/recursive-call-stays-folded.reject.lc`, `proofs/unfold-private-body.reject.lc`, `core/mutual-call-stays-folded.reject.lc`, `logical-layer/mutual-local-measures.accept.lc`, `logical-layer/lexicographic-decrease.accept.lc` |
 | `core.sequences.inductive` | `core/inductive-library-data.accept.lc`, `core/inductive-sequence-negative-position.reject.lc`, `core/index-with-a-proof.accept.lc` |
 | `core.sequences` | `core/index-with-a-proof.accept.lc`, `logical-layer/int-to-nat-with-proof.accept.lc`, `logical-layer/nat-index.accept.lc`, `core/index-without-bounds.reject.lc`, `logical-layer/int-index.reject.lc`, `logical-layer/nat-index-written-as-int.reject.lc` |
 | `core.sequences.default` | `core/predicate-used-as-its-body.accept.lc`, `core/unproved-index-of-integers.accept.lc`, `core/unproved-index-of-units.accept.lc`, `models/model-defined-for-every-snapshot.accept.lc`, `core/index-outside-is-unknown.reject.lc`, `core/unproved-index-of-proofs.reject.lc` |
@@ -534,7 +542,9 @@ A new chapter, [Core terms](../../spec/core.md), and changes to five others.
 
 - Which operations are understood, and on which types, is decided since: [RFC 0004](0004-runtime-code.md#understood-operations) has two closed lists.
 - What a verified function's summary of the places it may write records ([runtime-semantics](../../issues/runtime-semantics.md)).
-- How the measure obligation of a recursive call is written out.
+- Implementing I22's same-function decrease obligations, path summaries and
+  tuple proof construction; the adopted user interface is local `decreases`
+  annotations and ordinary proofs, as RFC 0002 decision 131 records.
 - Shifts and bitwise operations on integers, which RFC 0004 leaves out for now.
 - The lemmas that tie a model to a snapshot's length. [RFC 0002](0002-logical-layer.md) has since decided that the contracts of Locus's library are stated on the elements' snapshots (its decision 117), and has the lemma for a `Vec` of Locus's library, `Vec::<T>::model_len`. The same lemma for an array or a slice, and the lemmas on sequences, are the library's ([standard-library](../../issues/standard-library.md)).
 - A small checked slice of this core, which the second review recommends: arithmetic, a join, one loop, and one mutable reborrow.

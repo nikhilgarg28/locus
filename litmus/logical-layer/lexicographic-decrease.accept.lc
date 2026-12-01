@@ -1,0 +1,16 @@
+//~ question: May a later measure component increase when an earlier component strictly decreases?
+//~ spec: logic.fn.total, core.conversion
+//~ rfc: 0002
+
+#[decreases(rows, remaining)]
+logic fn steps(rows: Int, remaining: Int) -> Nat {
+    if rows <= 0 || remaining < 0 {
+        0
+    } else if remaining > 0 {
+        1 + steps(rows, remaining - 1)
+    } else {
+        1 + steps(rows - 1, 3)
+    }
+}
+
+logic fn example() -> @(steps(2, 0) === 5) { compute() }

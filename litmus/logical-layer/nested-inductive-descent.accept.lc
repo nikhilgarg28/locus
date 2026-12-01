@@ -1,0 +1,21 @@
+//~ question: May checked nested induction justify a tree traversal through a sequence of child trees without fuel?
+//~ spec: logic.fn.total, logic.types.positive
+//~ rfc: 0002
+
+// Ordinary logical inductives, not runtime recursive Rust layouts.
+#[derive(Logical)]
+enum Chain<A: Logical> { Nil, Cons(A, Chain<A>) }
+
+#[derive(Logical)]
+enum Tree { Node(Chain<Tree>) }
+
+logic fn size(tree: Tree) -> Nat {
+    match tree { Tree::Node(children) => 1 + forest_size(children) }
+}
+
+logic fn forest_size(trees: Chain<Tree>) -> Nat {
+    match trees {
+        Chain::Nil => 0,
+        Chain::Cons(child, rest) => size(child) + forest_size(rest),
+    }
+}

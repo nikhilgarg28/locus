@@ -1,0 +1,15 @@
+//~ question: Does a mutually recursive function stay folded on symbolic arguments despite having no direct self-call?
+//~ spec: core.conversion, logic.fn.total
+//~ rfc: 0005
+
+#[decreases(n)]
+logic fn ping(n: Int) -> Int { pong(n) }
+
+#[decreases(n)]
+logic fn pong(n: Int) -> Int {
+    if n <= 0 { 0 } else { ping(n - 1) + 1 }
+}
+
+logic fn equation(n: Int) -> @(ping(n) === pong(n)) {
+    eq::refl(ping(n)) //~ error: ping belongs to a recursive group and does not unfold at symbolic n; use eq::unfold(ping)(n)
+}

@@ -1,0 +1,17 @@
+//~ question: Which checked traversal interface supplies enough membership evidence for structural recursion inside a child callback?
+//~ spec: logic.fn.total, logic.types.positive
+//~ rfc: 0002
+//~ issue: logical-traversal-interface
+
+// Acceptance target; map_members' library signature and elaboration are open.
+// The callback receives membership by === in this particular children sequence.
+// This is not an assumed size law or a privileged method-name recognition rule.
+#[derive(Logical)]
+enum Tree { Node(Seq<Tree>) }
+
+logic fn size(tree: Tree) -> Nat {
+    match tree {
+        Tree::Node(children) =>
+            1 + children.map_members(|child, member| size(child)).sum(),
+    }
+}

@@ -1,0 +1,15 @@
+//~ question: May structural descent be established across a helper that initially receives the same value?
+//~ spec: logic.fn.total
+//~ rfc: 0002
+
+#[derive(Logical)]
+enum Peano { Zero, Succ(Peano) }
+
+logic fn count(n: Peano) -> Nat { step(n) }
+
+logic fn step(n: Peano) -> Nat {
+    match n {
+        Peano::Zero => 0,
+        Peano::Succ(previous) => 1 + count(previous),
+    }
+}

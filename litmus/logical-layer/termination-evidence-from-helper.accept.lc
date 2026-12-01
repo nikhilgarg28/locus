@@ -1,0 +1,25 @@
+//~ question: May evidence returned by an independently total logical helper justify a later recursive call?
+//~ spec: logic.fn.total
+//~ rfc: 0002
+
+#[derive(Logical)]
+struct Step {
+    from: Int,
+    next: Int,
+    bounds: @(0 <= next && next < from),
+}
+
+// This helper is established independently; it never calls walk.
+logic fn predecessor(n: Int, positive: @(n > 0)) -> Step {
+    Step { from: n, next: n - 1, bounds: _ }
+}
+
+#[decreases(n)]
+logic fn walk(n: Int) -> Nat {
+    if n <= 0 { 0 } else {
+        let step = predecessor(n, _);
+        let smaller = step.bounds;
+        // The helper has returned, and its checked evidence is available.
+        1 + walk(step.next)
+    }
+}

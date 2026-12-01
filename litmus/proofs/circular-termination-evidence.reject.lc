@@ -1,0 +1,12 @@
+//~ question: May mutually recursive lemmas manufacture the false decrease used to justify their own recursive calls?
+//~ spec: logic.fn.total
+//~ rfc: 0002
+
+#[decreases(n)]
+logic fn smaller(n: Nat) -> @(n < n) { evidence(n) }
+
+#[decreases(n)]
+logic fn evidence(n: Nat) -> @(n < n) {
+    // The promised result of this very call cannot justify making it.
+    smaller(n) //~ error: circular termination evidence: a proof of `n < n` cannot be obtained by the nondecreasing cycle it would justify
+}

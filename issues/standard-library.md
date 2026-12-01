@@ -627,3 +627,17 @@ the exact backend, first workload and schedule left for later. Updated
 implementation or close its validation obligations. The next numbered design
 topic is I22, recursion through helpers and higher-order logical functions,
 including nested data structures and mutual recursion.
+
+### 2026-11-30, I22 recursion policy adopted; checking gates retained
+
+The owner adopted [I22](mutual-recursion.md): local structural descent or
+explicit scalar/lexicographic measures, compared between successive occurrences
+of the same function along a nested call chain. Intermediate calls need no
+cross-function comparison; tuple lengths may differ. Cover every cycle and
+exclude circular measures/proofs. Ordinary lemmas and proof-carrying traversal
+supply evidence, with kernel-checked elaboration and group-aware conversion.
+The first group form remains all structural or all explicitly measured.
+RFC 0002 decision 131 and RFC 0005 record the change. The design direction is
+settled; nested induction, callback summaries, deterministic analysis and real
+proof replay remain open in I22/I21. The B-tree's historical fuel workaround
+has not been rewritten or mechanically checked. Runtime recursion is unchanged.
